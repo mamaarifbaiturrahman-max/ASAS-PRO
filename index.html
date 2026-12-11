@@ -273,8 +273,9 @@
     }
     .filter-row-2 {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: 1fr 1fr 1.4fr auto;
       gap: 12px;
+      align-items: center;
     }
     .filter-select-active {
       border: 2px solid var(--accent) !important;
@@ -368,6 +369,7 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
+      white-space: nowrap;
     }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-dark); }
@@ -375,6 +377,7 @@
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-warning { background: var(--warning); color: #fff; }
     .btn-light { background: #e2e8f0; color: var(--text); }
+    .btn-light:hover { background: #cbd5e1; }
     .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
 
     .table-wrap { overflow-x: auto; }
@@ -1073,6 +1076,7 @@
                 <option value="Essay">Essay</option>
               </select>
               <input id="filterMateriTopik" type="text" placeholder="Filter materi/topik..." oninput="renderTabelEditorSoal()" />
+              <button class="btn btn-light" type="button" onclick="resetFilterEditorSoal()">Reset Filter</button>
             </div>
           </div>
 
@@ -1730,6 +1734,16 @@
       modalBankSel.innerHTML = bankList.length
         ? bankList.map(v => `<option value="${v}">${v}</option>`).join("")
         : `<option value="Bank Soal Umum">Bank Soal Umum</option>`;
+    }
+
+    function resetFilterEditorSoal() {
+      document.getElementById("filterBankSoal").value = "";
+      document.getElementById("filterMapelSoal").value = "";
+      document.getElementById("filterKelasSoal").value = "";
+      document.getElementById("filterJenisSoal").value = "";
+      document.getElementById("filterMateriTopik").value = "";
+      renderTabelEditorSoal();
+      showToast("Filter butir soal direset.");
     }
 
     function renderTabelEditorSoal() {

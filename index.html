@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CBT PRO — Ujian Semester Siswa (Madrasah)</title>
+  <title>Login — CBT PRO Ujian Semester Siswa</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
@@ -25,9 +25,66 @@
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); }
 
-    .layout { display: flex; min-height: 100vh; }
+    /* Halaman Login */
+    .login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #0f172a 0%, #115e59 100%);
+    }
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 26px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+    }
+    .login-header {
+      text-align: center;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .login-badge {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .login-title { margin: 0; font-size: 1.3rem; }
+    .login-sub { margin: 4px 0 0; font-size: 0.85rem; color: var(--muted); }
+    .login-hint {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: #334155;
+      line-height: 1.5;
+    }
+    .error-msg {
+      background: #fef2f2;
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      margin-bottom: 12px;
+      display: none;
+    }
 
-    /* Sidebar */
+    /* Layout Utama (Tersembunyi sebelum login) */
+    .app-shell { display: none; min-height: 100vh; }
+    .app-shell.active { display: flex; }
+
     .sidebar {
       width: var(--sidebar-w);
       background: #0f172a;
@@ -88,7 +145,6 @@
       font-weight: 600;
     }
 
-    /* Main Content */
     .main-wrap {
       flex: 1;
       margin-left: var(--sidebar-w);
@@ -103,6 +159,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 12px;
       position: sticky;
       top: 0;
@@ -131,6 +188,14 @@
       color: var(--danger);
       border-color: #fecaca;
     }
+    .user-chip {
+      font-size: 0.82rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
 
     .content { padding: 22px; max-width: 1320px; width: 100%; margin: 0 auto; }
     .page-section { display: none; }
@@ -147,7 +212,6 @@
     .page-title { margin: 0; font-size: 1.35rem; }
     .page-desc { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
 
-    /* Cards & Grid */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -167,7 +231,6 @@
     .kpi-value { font-size: 1.65rem; font-weight: 800; margin-top: 6px; }
     .kpi-sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
 
-    /* Forms & Buttons */
     .form-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -195,6 +258,7 @@
       cursor: pointer;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
     }
     .btn-primary { background: var(--primary); color: #fff; }
@@ -205,7 +269,6 @@
     .btn-light { background: #e2e8f0; color: var(--text); }
     .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
 
-    /* Tables */
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
     th, td {
@@ -227,7 +290,6 @@
     .badge-warn { background: #fef3c7; color: #92400e; }
     .badge-bad { background: #fee2e2; color: var(--danger); }
 
-    /* Kartu Siswa & Berita Acara */
     .kartu-peserta {
       border: 2px solid #0f172a;
       border-radius: 12px;
@@ -264,7 +326,8 @@
     }
 
     @media print {
-      .sidebar, .topbar, .no-print { display: none !important; }
+      .sidebar, .topbar, .no-print, .login-screen { display: none !important; }
+      .app-shell { display: block !important; }
       .main-wrap { margin-left: 0 !important; }
       .content { padding: 0 !important; }
       .card { border: none !important; box-shadow: none !important; }
@@ -283,8 +346,41 @@
   </style>
 </head>
 <body>
-  <div class="layout">
-    <!-- SIDEBAR -->
+  <!-- HALAMAN LOGIN -->
+  <section class="login-screen" id="loginScreen">
+    <div class="login-card">
+      <div class="login-header">
+        <div class="login-badge">CBT PRO MADRASAH</div>
+        <h1 class="login-title">Login Sistem Ujian Semester</h1>
+        <p class="login-sub">Masuk untuk mengakses Dasbor, Bank Soal, Monitoring & Laporan</p>
+      </div>
+
+      <div class="error-msg" id="loginError">Username atau password salah.</div>
+
+      <form id="formLogin" onsubmit="prosesLogin(event)">
+        <div class="field">
+          <label for="loginUsername">Username</label>
+          <input id="loginUsername" type="text" placeholder="admin / guru" required />
+        </div>
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" type="password" placeholder="Masukkan password standar" required />
+        </div>
+        <button class="btn btn-primary" type="submit" style="width:100%;margin-top:6px;">
+          Masuk ke Menu Utama
+        </button>
+      </form>
+
+      <div class="login-hint">
+        <strong>Akun & Password Standar:</strong><br />
+        • Admin / Proktor: username <code>admin</code> • password <code>admin123</code><br />
+        • Guru / Pengawas: username <code>guru</code> • password <code>guru123</code>
+      </div>
+    </div>
+  </section>
+
+  <!-- APLIKASI UTAMA (MUNCUL SETELAH LOGIN) -->
+  <div class="app-shell" id="appShell">
     <aside class="sidebar" id="sidebar">
       <div class="brand">
         <div class="brand-badge">CBT PRO</div>
@@ -317,7 +413,6 @@
       <button class="nav-item" data-target="berita-acara">Berita Acara</button>
     </aside>
 
-    <!-- MAIN -->
     <div class="main-wrap">
       <header class="topbar">
         <div class="topbar-left">
@@ -327,9 +422,11 @@
             <div style="font-size:0.78rem;color:var(--muted);" id="topbarSubtitle">Sistem Ujian Semester Berbasis Komputer</div>
           </div>
         </div>
-        <div style="display:flex;align-items:center;gap:10px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="user-chip" id="userInfoChip">User: -</span>
           <span class="status-pill offline" id="dbStatus">Supabase: Belum Terhubung</span>
           <button class="btn btn-light btn-sm no-print" type="button" onclick="muatSemuaData()">Refresh</button>
+          <button class="btn btn-danger btn-sm no-print" type="button" onclick="logoutSistem()">Keluar</button>
         </div>
       </header>
 
@@ -561,18 +658,9 @@
             <h2 class="card-title">Input Butir Soal Baru</h2>
             <form id="formUploadSoal" onsubmit="simpanSoalBaru(event)">
               <div class="form-grid">
-                <div class="field">
-                  <label>Ujian</label>
-                  <select id="so_ujian"></select>
-                </div>
-                <div class="field">
-                  <label>Mata Pelajaran</label>
-                  <select id="so_mapel"></select>
-                </div>
-                <div class="field">
-                  <label>Nomor Urut</label>
-                  <input id="so_nomor" type="number" value="1" />
-                </div>
+                <div class="field"><label>Ujian</label><select id="so_ujian"></select></div>
+                <div class="field"><label>Mata Pelajaran</label><select id="so_mapel"></select></div>
+                <div class="field"><label>Nomor Urut</label><input id="so_nomor" type="number" value="1" /></div>
                 <div class="field">
                   <label>Kunci Jawaban</label>
                   <select id="so_kunci">
@@ -583,14 +671,8 @@
                     <option value="E">E</option>
                   </select>
                 </div>
-                <div class="field">
-                  <label>Bobot Nilai</label>
-                  <input id="so_bobot" type="number" step="0.5" value="1" />
-                </div>
-                <div class="field">
-                  <label>URL Gambar (Opsional)</label>
-                  <input id="so_gambar" placeholder="https://..." />
-                </div>
+                <div class="field"><label>Bobot Nilai</label><input id="so_bobot" type="number" step="0.5" value="1" /></div>
+                <div class="field"><label>URL Gambar (Opsional)</label><input id="so_gambar" placeholder="https://..." /></div>
               </div>
               <div class="field"><label>Teks Pertanyaan</label><textarea id="so_pertanyaan"></textarea></div>
               <div class="form-grid">
@@ -849,10 +931,15 @@
 
   <script>
     // ======================================================
-    // KONFIGURASI SUPABASE (Ganti dengan URL & Anon Key Anda)
+    // KONFIGURASI SUPABASE & PASSWORD STANDAR
     // ======================================================
     const SUPABASE_URL = "https://rkadfdrrutainvpupjge.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_EpfAGfvLMmXDZ06sGiDmTw_ZCFrI24i";
+
+    const AKUN_STANDAR = [
+      { username: "admin", password: "admin123", nama: "Admin / Proktor CBT", role: "admin" },
+      { username: "guru", password: "guru123", nama: "Guru Pengawas", role: "guru" }
+    ];
 
     let supabaseClient = null;
     const isConfigured =
@@ -863,8 +950,8 @@
       supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     }
 
-    // State Lokal
     const state = {
+      sessionUser: null,
       profil: null,
       guru: [],
       siswa: [],
@@ -908,6 +995,70 @@
       el.classList.toggle("offline", !connected);
     }
 
+    function tampilkanErrorLogin(pesan) {
+      const el = document.getElementById("loginError");
+      el.textContent = pesan;
+      el.style.display = "block";
+    }
+
+    async function prosesLogin(e) {
+      e.preventDefault();
+      const username = document.getElementById("loginUsername").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      document.getElementById("loginError").style.display = "none";
+
+      let matchedUser = AKUN_STANDAR.find(
+        u => u.username.toLowerCase() === username.toLowerCase() && u.password === password
+      );
+
+      // Jika Supabase aktif, cek juga kredensial pada tabel data_guru
+      if (!matchedUser && supabaseClient) {
+        const { data, error } = await supabaseClient
+          .from("data_guru")
+          .select("id, nama_lengkap, username, password, role, status")
+          .eq("username", username)
+          .limit(1);
+
+        if (!error && data && data.length > 0) {
+          const g = data[0];
+          if (g.password === password) {
+            matchedUser = {
+              username: g.username,
+              nama: g.nama_lengkap || g.username,
+              role: g.role || "guru"
+            };
+          }
+        }
+      }
+
+      if (!matchedUser) {
+        tampilkanErrorLogin("Username atau password salah. Gunakan password standar (admin123 / guru123).");
+        return;
+      }
+
+      state.sessionUser = matchedUser;
+      sessionStorage.setItem("cbt_pro_user", JSON.stringify(matchedUser));
+      masukKeAplikasi();
+    }
+
+    function masukKeAplikasi() {
+      document.getElementById("loginScreen").style.display = "none";
+      document.getElementById("appShell").classList.add("active");
+      document.getElementById("userInfoChip").textContent =
+        `${state.sessionUser.nama} (${state.sessionUser.role})`;
+      muatSemuaData();
+      showToast(`Selamat datang, ${state.sessionUser.nama}.`);
+    }
+
+    function logoutSistem() {
+      state.sessionUser = null;
+      sessionStorage.removeItem("cbt_pro_user");
+      document.getElementById("appShell").classList.remove("active");
+      document.getElementById("loginScreen").style.display = "flex";
+      document.getElementById("formLogin").reset();
+      document.getElementById("loginError").style.display = "none";
+    }
+
     // Navigasi menu
     document.querySelectorAll(".nav-item").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -929,7 +1080,6 @@
       document.getElementById("sidebar").classList.toggle("open");
     });
 
-    // Muat semua data dari Supabase (atau fallback demo jika belum dikonfigurasi)
     async function muatSemuaData() {
       if (!supabaseClient) {
         setDbStatus(false, "Supabase: Mode Pratinjau (Isi URL & Key)");
@@ -968,7 +1118,6 @@
         state.beritaAcara = resBA.data || [];
 
         renderSemua();
-        showToast("Data berhasil dimuat dari Supabase.");
       } catch (err) {
         console.error(err);
         setDbStatus(false, "Supabase: Gagal Memuat");
@@ -994,7 +1143,7 @@
         { id: 2, kode_mapel: "MTK-12", nama_mapel: "Matematika Wajib", kelompok: "Umum", kkm: 75 }
       ];
       state.guru = [
-        { id: 1, nip: "198201102010012004", nama_lengkap: "Siti Aminah, S.Pd.", mapel_ampuh: "Fikih", username: "siti.fikih", role: "guru" }
+        { id: 1, nip: "198201102010012004", nama_lengkap: "Siti Aminah, S.Pd.", mapel_ampuh: "Fikih", username: "guru", role: "guru" }
       ];
       state.siswa = [
         { id: 1, nisn: "0081234561", nis: "2425001", nomor_peserta: "CBT-26-001", nama_lengkap: "Aulia Rahma", kelas: "XII IPA 1", ruang_ujian: "Ruang 01", jenis_kelamin: "P", password: "siswa123" },
@@ -1655,8 +1804,18 @@
       showToast("Data dihapus.");
     }
 
-    // Inisialisasi awal
-    muatSemuaData();
+    // Cek sesi login aktif saat halaman dibuka
+    const savedSession = sessionStorage.getItem("cbt_pro_user");
+    if (savedSession) {
+      try {
+        state.sessionUser = JSON.parse(savedSession);
+        if (state.sessionUser?.username) {
+          masukKeAplikasi();
+        }
+      } catch (_) {
+        sessionStorage.removeItem("cbt_pro_user");
+      }
+    }
   </script>
 </body>
 </html>

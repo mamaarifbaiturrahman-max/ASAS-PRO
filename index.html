@@ -962,8 +962,76 @@
           </div>
         </section>
 
-        <!-- 7. BANK SOAL (EDITOR & PENGELOLAAN BUTIR SOAL) -->
+        <!-- 7. BANK SOAL (BUAT BANK SOAL & DAFTAR PAKET) -->
         <section class="page-section" id="sec-bank-soal">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Bank Soal</h1>
+              <p class="page-desc">Buat paket bank soal berdasarkan mata pelajaran, tingkat/kelas, guru penyusun, materi, dan TP.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Buat Bank Soal</h2>
+            <form id="formBuatBankSoal" onsubmit="simpanPaketBankSoal(event)">
+              <div class="form-grid">
+                <div class="field">
+                  <label>Judul Bank Soal</label>
+                  <input id="bs_judul" placeholder="Contoh: Bank Soal PAS Fikih Kelas XII" required />
+                </div>
+                <div class="field">
+                  <label>Mata Pelajaran</label>
+                  <input id="bs_mapel" list="listMapelBankSoal" placeholder="Pilih atau ketik mata pelajaran" required />
+                  <datalist id="listMapelBankSoal"></datalist>
+                </div>
+                <div class="field">
+                  <label>Tingkat atau Kelas</label>
+                  <input id="bs_kelas" list="listKelasBankSoal" placeholder="Contoh: XII / XII IPA 1" required />
+                  <datalist id="listKelasBankSoal"></datalist>
+                </div>
+                <div class="field">
+                  <label>Guru Penyusun</label>
+                  <input id="bs_guru" list="listGuruBankSoal" placeholder="Nama guru penyusun" required />
+                  <datalist id="listGuruBankSoal"></datalist>
+                </div>
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label>Materi</label>
+                  <textarea id="bs_materi" placeholder="Pokok materi / bab yang diujikan..." required></textarea>
+                </div>
+                <div class="field">
+                  <label>TP (Tujuan Pembelajaran)</label>
+                  <textarea id="bs_tp" placeholder="Rumusan Tujuan Pembelajaran (TP)..." required></textarea>
+                </div>
+              </div>
+              <button class="btn btn-primary" type="submit">Simpan Bank Soal</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Daftar Bank Soal</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Judul Bank Soal</th>
+                    <th>Mata Pelajaran</th>
+                    <th>Tingkat / Kelas</th>
+                    <th>Guru Penyusun</th>
+                    <th>Materi</th>
+                    <th>TP</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="tabelPaketBankSoalBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. EDIT DAFTAR SOAL (EDITOR & PENGELOLAAN BUTIR SOAL) -->
+        <section class="page-section" id="sec-edit-soal">
           <h1 class="editor-hero-title">Editor &amp; Pengelolaan Butir Soal</h1>
           <p class="editor-hero-sub">
             Mendukung Pilihan Ganda (PG), PG Kompleks (PGK), Menjodohkan, Benar/Salah, dan Essay (Koreksi Manual) beserta gambar &amp; Math Equation.
@@ -971,7 +1039,7 @@
 
           <div class="toolbar-actions no-print">
             <button class="btn-export-word" type="button" onclick="eksporSoalKeWord()">
-              &#8681; Ekspor Soal ke Word (.doc)
+              &#8681; Ekspor Soal ke Word (.docx)
             </button>
             <label class="btn-import-word" for="importWordSoalFile">
               &#128196; Impor dari Word
@@ -1026,108 +1094,6 @@
                 <tbody id="tabelEditorButirSoalBody"></tbody>
               </table>
             </div>
-          </div>
-
-          <!-- Form Buat Paket Bank Soal (Judul, Mapel, Tingkat/Kelas, Guru Penyusun, Materi, TP) -->
-          <div class="card">
-            <h2 class="card-title">Buat Bank Soal</h2>
-            <form id="formBuatBankSoal" onsubmit="simpanPaketBankSoal(event)">
-              <div class="form-grid">
-                <div class="field">
-                  <label>Judul Bank Soal</label>
-                  <input id="bs_judul" placeholder="Contoh: Bank Soal PAS Fikih Kelas XII" required />
-                </div>
-                <div class="field">
-                  <label>Mata Pelajaran</label>
-                  <input id="bs_mapel" list="listMapelBankSoal" placeholder="Pilih atau ketik mata pelajaran" required />
-                  <datalist id="listMapelBankSoal"></datalist>
-                </div>
-                <div class="field">
-                  <label>Tingkat atau Kelas</label>
-                  <input id="bs_kelas" list="listKelasBankSoal" placeholder="Contoh: XII / XII IPA 1" required />
-                  <datalist id="listKelasBankSoal"></datalist>
-                </div>
-                <div class="field">
-                  <label>Guru Penyusun</label>
-                  <input id="bs_guru" list="listGuruBankSoal" placeholder="Nama guru penyusun" required />
-                  <datalist id="listGuruBankSoal"></datalist>
-                </div>
-              </div>
-              <div class="form-grid">
-                <div class="field">
-                  <label>Materi</label>
-                  <textarea id="bs_materi" placeholder="Pokok materi / bab yang diujikan..." required></textarea>
-                </div>
-                <div class="field">
-                  <label>TP (Tujuan Pembelajaran)</label>
-                  <textarea id="bs_tp" placeholder="Rumusan Tujuan Pembelajaran (TP)..." required></textarea>
-                </div>
-              </div>
-              <button class="btn btn-primary" type="submit">Simpan Bank Soal</button>
-            </form>
-          </div>
-
-          <div class="card">
-            <h2 class="card-title">Daftar Paket Bank Soal</h2>
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Judul Bank Soal</th>
-                    <th>Mata Pelajaran</th>
-                    <th>Tingkat / Kelas</th>
-                    <th>Guru Penyusun</th>
-                    <th>Materi</th>
-                    <th>TP</th>
-                    <th>Aksi</th>
-                  </tr>
-                </thead>
-                <tbody id="tabelPaketBankSoalBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <!-- 8. EDIT DAFTAR SOAL -->
-        <section class="page-section" id="sec-edit-soal">
-          <div class="page-header">
-            <div>
-              <h1 class="page-title">Edit Daftar Soal</h1>
-              <p class="page-desc">Pilih soal dari daftar lalu perbarui teks, pilihan jawaban, kunci, atau pembahasan.</p>
-            </div>
-          </div>
-          <div class="card">
-            <div class="field">
-              <label>Pilih Soal untuk Diedit</label>
-              <select id="pilihSoalEdit" onchange="muatFormEditSoal()"></select>
-            </div>
-            <form id="formEditSoal" onsubmit="simpanPerubahanSoal(event)">
-              <input type="hidden" id="es_id" />
-              <div class="form-grid">
-                <div class="field"><label>Nomor Urut</label><input id="es_nomor" type="number" /></div>
-                <div class="field">
-                  <label>Kunci Jawaban</label>
-                  <select id="es_kunci">
-                    <option value="A">A</option>
-                    <option value="B">B</option>
-                    <option value="C">C</option>
-                    <option value="D">D</option>
-                    <option value="E">E</option>
-                  </select>
-                </div>
-                <div class="field"><label>Bobot</label><input id="es_bobot" type="number" step="0.5" /></div>
-              </div>
-              <div class="field"><label>Pertanyaan</label><textarea id="es_pertanyaan"></textarea></div>
-              <div class="form-grid">
-                <div class="field"><label>Opsi A</label><input id="es_a" /></div>
-                <div class="field"><label>Opsi B</label><input id="es_b" /></div>
-                <div class="field"><label>Opsi C</label><input id="es_c" /></div>
-                <div class="field"><label>Opsi D</label><input id="es_d" /></div>
-                <div class="field"><label>Opsi E</label><input id="es_e" /></div>
-              </div>
-              <div class="field"><label>Info Pembahasan</label><input id="es_info" /></div>
-              <button class="btn btn-primary" type="submit">Update Soal</button>
-            </form>
           </div>
         </section>
 
@@ -1429,8 +1395,8 @@
       "data-kelas": ["Data Kelas", "Manajemen rombongan belajar, tingkat, jurusan & jumlah siswa"],
       "mata-pelajaran": ["Mata Pelajaran", "Daftar mata pelajaran, upload Excel & KKM"],
       "upload-soal": ["Upload Soal", "Template soal Word, input satuan & import CSV"],
-      "bank-soal": ["Editor & Pengelolaan Butir Soal", "Kelola butir soal, filter, impor/ekspor Word & paket bank soal"],
-      "edit-soal": ["Edit Daftar Soal", "Perbarui butir soal, opsi, dan kunci"],
+      "bank-soal": ["Bank Soal", "Buat bank soal (TP, materi, penyusun) & daftar paket bank soal"],
+      "edit-soal": ["Editor & Pengelolaan Butir Soal", "Kelola butir soal, filter, impor/ekspor Word & tambah/edit soal"],
       "info-soal": ["Info Soal", "Rekap butir soal dan bobot"],
       "manajemen-ujian": ["Manajemen Ujian", "Jadwal, token, durasi, dan status ujian"],
       "monitoring-reset": ["Monitoring & Reset Peserta", "Pantau sesi peserta & reset login/sesi"],
@@ -1711,7 +1677,6 @@
       renderPaketBankSoal();
       isiFilterEditorSoal();
       renderTabelEditorSoal();
-      renderSoal();
       renderInfoSoal();
       renderMonitoring();
       renderHasil();
@@ -1721,7 +1686,7 @@
     }
 
     // ======================================================
-    // EDITOR & PENGELOLAAN BUTIR SOAL (SESUAI GAMBAR)
+    // EDITOR & PENGELOLAAN BUTIR SOAL (DI MENU EDIT DAFTAR SOAL)
     // ======================================================
     function isiFilterEditorSoal() {
       const bankSel = document.getElementById("filterBankSoal");
@@ -1850,7 +1815,7 @@
         document.getElementById("ms_d").value = item.opsi_d || "";
         document.getElementById("ms_e").value = item.opsi_e || "";
       } else {
-        document.getElementById("modalSoalTitle").textContent = "Tambah Butir Soal Baru";
+        document.getElementById("modalSoalTitle").textContent = "Tambah Soal Baru";
         document.getElementById("ms_mapel").value = state.mapel[0]?.nama_mapel || "";
         document.getElementById("ms_kelas").value = state.kelas[0]?.tingkat_kelas || "XII";
       }
@@ -1935,7 +1900,7 @@
       a.download = "butir-soal-cbt-pro.doc";
       a.click();
       URL.revokeObjectURL(url);
-      showToast("Butir soal diekspor ke Word (.doc).");
+      showToast("Butir soal diekspor ke Word.");
     }
 
     async function imporSoalDariWord(e) {
@@ -2662,7 +2627,6 @@
         await muatSemuaData();
       } else {
         state.soal.push({ id: Date.now(), ...payload });
-        renderSoal();
         renderInfoSoal();
         renderDasbor();
       }
@@ -2711,66 +2675,11 @@
         await muatSemuaData();
       } else {
         rows.forEach((r, i) => state.soal.push({ id: Date.now() + i, ...r }));
-        renderSoal();
         renderInfoSoal();
         renderDasbor();
       }
       fileInput.value = "";
       showToast(`${rows.length} butir soal berhasil diunggah.`);
-    }
-
-    function renderSoal() {
-      const selEdit = document.getElementById("pilihSoalEdit");
-      if (!selEdit) return;
-      selEdit.innerHTML = state.soal.map(s =>
-        `<option value="${s.id}">#${s.nomor_urut || s.id} — ${(s.pertanyaan || "").slice(0, 60)}</option>`
-      ).join("") || `<option value="">Tidak ada soal</option>`;
-      muatFormEditSoal();
-    }
-
-    function muatFormEditSoal() {
-      const id = Number(document.getElementById("pilihSoalEdit").value);
-      const s = state.soal.find(x => x.id === id);
-      if (!s) return;
-      document.getElementById("es_id").value = s.id;
-      document.getElementById("es_nomor").value = s.nomor_urut || 1;
-      document.getElementById("es_kunci").value = s.kunci_jawaban || "A";
-      document.getElementById("es_bobot").value = s.bobot ?? 1;
-      document.getElementById("es_pertanyaan").value = s.pertanyaan || "";
-      document.getElementById("es_a").value = s.opsi_a || "";
-      document.getElementById("es_b").value = s.opsi_b || "";
-      document.getElementById("es_c").value = s.opsi_c || "";
-      document.getElementById("es_d").value = s.opsi_d || "";
-      document.getElementById("es_e").value = s.opsi_e || "";
-      document.getElementById("es_info").value = s.info_pembahasan || "";
-    }
-
-    async function simpanPerubahanSoal(e) {
-      e.preventDefault();
-      const id = Number(document.getElementById("es_id").value);
-      if (!id) return;
-      const payload = {
-        nomor_urut: Number(document.getElementById("es_nomor").value || 1),
-        kunci_jawaban: document.getElementById("es_kunci").value,
-        bobot: Number(document.getElementById("es_bobot").value || 1),
-        pertanyaan: document.getElementById("es_pertanyaan").value,
-        opsi_a: document.getElementById("es_a").value,
-        opsi_b: document.getElementById("es_b").value,
-        opsi_c: document.getElementById("es_c").value,
-        opsi_d: document.getElementById("es_d").value,
-        opsi_e: document.getElementById("es_e").value,
-        info_pembahasan: document.getElementById("es_info").value
-      };
-      if (supabaseClient) {
-        await supabaseClient.from("bank_soal").update(payload).eq("id", id);
-        await muatSemuaData();
-      } else {
-        const idx = state.soal.findIndex(x => x.id === id);
-        if (idx > -1) state.soal[idx] = { ...state.soal[idx], ...payload };
-        renderSoal();
-        renderInfoSoal();
-      }
-      showToast("Perubahan soal tersimpan.");
     }
 
     function renderInfoSoal() {

@@ -1800,25 +1800,40 @@
         <!-- 6. UPLOAD SOAL -->
         <section class="page-section" id="sec-upload-soal">
           <div class="siswa-panel-card">
-            <div class="page-header" style="margin-bottom:12px;">
+            <div class="page-header" style="margin-bottom:14px;">
               <div>
                 <h1 class="siswa-hero-title">Upload Soal</h1>
-                <p class="siswa-hero-sub" style="margin-bottom:0;">Unggah soal massal via CSV atau gunakan template Word (.doc) untuk persiapan soal ujian.</p>
+                <p class="siswa-hero-sub" style="margin-bottom:0;">Pilih bank soal tujuan terlebih dahulu, pilih file Microsoft Word, lalu baca dan validasi dokumen sebelum diimpor.</p>
               </div>
               <div class="no-print">
-                <button class="btn-tpl-siswa" type="button" onclick="downloadTemplateSoalWord()">&#8681; Download Template Soal (Word .doc)</button>
+                <button class="btn-tpl-siswa" type="button" onclick="downloadTemplateSoalWord()">&#8681; Download Template Word (.doc)</button>
               </div>
             </div>
 
             <div class="excel-box" style="margin-bottom:0;">
-              <h2 class="card-title" style="margin-bottom:6px;">Upload Massal via CSV</h2>
-              <p style="margin:0 0 10px;font-size:0.84rem;color:#334155;">
-                Format header kolom CSV: <code>ujian_id,mapel_id,nomor_urut,pertanyaan,opsi_a,opsi_b,opsi_c,opsi_d,opsi_e,kunci_jawaban,bobot,info_pembahasan</code>
-              </p>
-              <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
-                <input type="file" id="csvSoalFile" accept=".csv,text/csv" style="max-width:340px;" />
-                <button class="btn-imp-siswa" type="button" onclick="uploadCsvSoal()">&#128196; Proses Upload CSV</button>
+              <div class="grid-2" style="align-items:end;margin-bottom:12px;">
+                <div class="field" style="margin-bottom:0;">
+                  <label for="up_bank_soal_tujuan">Pilih Bank Soal Tujuan Impor / Upload <span style="color:var(--danger);font-weight:800;">*</span></label>
+                  <select id="up_bank_soal_tujuan" required>
+                    <option value="">-- Pilih Bank Soal Tujuan * --</option>
+                  </select>
+                </div>
+                <div class="field" style="margin-bottom:0;">
+                  <label for="wordUploadSoalFile">Pilih File Microsoft Word (.doc / .docx)</label>
+                  <input type="file" id="wordUploadSoalFile" accept=".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+                </div>
               </div>
+
+              <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+                <button class="btn-imp-siswa" type="button" onclick="bacaDanValidasiDokumenWord()">
+                  <span>&#128269;</span> Baca dan Validasi Dokumen Word
+                </button>
+                <button class="btn btn-primary" type="button" id="btnSimpanHasilValidasiWord" style="display:none;" onclick="simpanHasilValidasiWordKeBankSoal()">
+                  &#10003; Simpan Soal Tervalidasi ke Bank Soal
+                </button>
+              </div>
+
+              <div id="hasilValidasiWordBox" style="display:none;margin-top:14px;padding:12px;border-radius:10px;background:#ffffff;border:1px solid #cbd5e1;"></div>
             </div>
           </div>
         </section>
@@ -1929,39 +1944,15 @@
         <section class="page-section" id="sec-manajemen-ujian">
           <div class="page-header">
             <div>
-              <h1 class="page-title">Manajemen Ujian</h1>
-              <p class="page-desc">Atur jadwal ujian semester, paket bank soal yang diujikan, durasi, token akses, dan status aktif.</p>
+              <h1 class="siswa-hero-title">Manajemen Ujian</h1>
+              <p class="siswa-hero-sub" style="margin-bottom:0;">Kelola jadwal ujian semester, paket bank soal yang diujikan, durasi, token akses, dan status aktif.</p>
+            </div>
+            <div class="no-print">
+              <button class="btn-add-siswa-modal" type="button" onclick="bukaModalUjianBaru()">+ Buat Ujian Baru</button>
             </div>
           </div>
-          <div class="card">
-            <h2 class="card-title">Buat Jadwal Ujian Baru</h2>
-            <form id="formUjian" onsubmit="simpanUjian(event)">
-              <div class="form-grid">
-                <div class="field"><label>Kode Ujian</label><input id="u_kode" placeholder="PAS-GJ-2602" /></div>
-                <div class="field"><label>Judul Ujian</label><input id="u_judul" placeholder="PAS Ganjil Bahasa Arab" required /></div>
-                <div class="field"><label>Mata Pelajaran</label><select id="u_mapel"></select></div>
-                <div class="field"><label>Paket Bank Soal Terhubung</label><select id="u_bank_soal"></select></div>
-                <div class="field"><label>Token Ujian</label><input id="u_token" placeholder="BAR26A" /></div>
-                <div class="field"><label>Durasi (Menit)</label><input id="u_durasi" type="number" value="90" /></div>
-                <div class="field">
-                  <label>Status Ujian</label>
-                  <select id="u_status">
-                    <option value="aktif">Aktif</option>
-                    <option value="draft">Draft</option>
-                    <option value="selesai">Selesai</option>
-                  </select>
-                </div>
-                <div class="field"><label>Tanggal Mulai</label><input id="u_mulai" type="datetime-local" /></div>
-                <div class="field"><label>Tanggal Selesai</label><input id="u_selesai" type="datetime-local" /></div>
-              </div>
-              <div style="display:flex;gap:18px;margin-bottom:12px;">
-                <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="u_acak_soal" /> Acak Soal</label>
-                <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="u_acak_opsi" /> Acak Opsi</label>
-              </div>
-              <button class="btn btn-primary" type="submit">Simpan Jadwal Ujian</button>
-            </form>
-          </div>
-          <div class="card">
+
+          <div class="siswa-panel-card">
             <h2 class="card-title">Daftar Jadwal Ujian</h2>
             <div class="table-wrap">
               <table>
@@ -2235,6 +2226,44 @@
         <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:12px;">
           <button class="btn btn-light" type="button" onclick="tutupModalSoal()">Batal</button>
           <button class="btn btn-blue" type="submit">Simpan Butir Soal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+    <!-- MODAL BUAT UJIAN BARU -->
+  <div class="modal-backdrop" id="modalUjianBaruBackdrop">
+    <div class="modal-card modal-card-bs">
+      <div class="modal-head">
+        <h2 style="margin:0;font-size:1.2rem;font-weight:800;color:#0f172a;">+ Buat Ujian Baru</h2>
+        <button class="modal-close-x" type="button" onclick="tutupModalUjianBaru()">&#10005;</button>
+      </div>
+      <form id="formUjian" onsubmit="simpanUjian(event)">
+        <div class="form-grid">
+          <div class="field"><label>Kode Ujian</label><input id="u_kode" placeholder="PAS-GJ-2602" /></div>
+          <div class="field"><label>Judul Ujian *</label><input id="u_judul" placeholder="PAS Ganjil Bahasa Arab" required /></div>
+          <div class="field"><label>Mata Pelajaran</label><select id="u_mapel"></select></div>
+          <div class="field"><label>Paket Bank Soal Terhubung</label><select id="u_bank_soal"></select></div>
+          <div class="field"><label>Token Ujian</label><input id="u_token" placeholder="BAR26A" /></div>
+          <div class="field"><label>Durasi (Menit)</label><input id="u_durasi" type="number" value="90" /></div>
+          <div class="field">
+            <label>Status Ujian</label>
+            <select id="u_status">
+              <option value="aktif">Aktif</option>
+              <option value="draft">Draft</option>
+              <option value="selesai">Selesai</option>
+            </select>
+          </div>
+          <div class="field"><label>Tanggal Mulai</label><input id="u_mulai" type="datetime-local" /></div>
+          <div class="field"><label>Tanggal Selesai</label><input id="u_selesai" type="datetime-local" /></div>
+        </div>
+        <div style="display:flex;gap:18px;margin-bottom:12px;">
+          <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="u_acak_soal" /> Acak Soal</label>
+          <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="u_acak_opsi" /> Acak Opsi</label>
+        </div>
+        <div class="modal-footer-actions">
+          <button class="btn-modal-batal" type="button" onclick="tutupModalUjianBaru()">Batal</button>
+          <button class="btn-modal-simpan" type="submit">&#10003; Simpan Jadwal Ujian</button>
         </div>
       </form>
     </div>
@@ -3886,7 +3915,7 @@
       };
       if (supabaseClient) { await supabaseClient.from("manajemen_ujian").insert([payload]); await muatSemuaData(); }
       else { state.ujian.push({ id: Date.now(), ...payload }); simpanDataLokalTambahan(); renderUjian(); renderDasbor(); isiDropdownRelasi(); }
-      e.target.reset(); showToast("Jadwal ujian tersimpan.");
+      e.target.reset(); tutupModalUjianBaru(); showToast("Jadwal ujian tersimpan.");
     }
 
     function renderUjian() {
@@ -4084,11 +4113,249 @@
       ` : `<p style="color:var(--muted);">Belum ada berita acara.</p>`;
     }
 
+    let _hasilValidasiWordPending = null;
+
+    function bukaModalUjianBaru() {
+      isiDropdownRelasi();
+      document.getElementById("formUjian").reset();
+      document.getElementById("modalUjianBaruBackdrop").classList.add("open");
+    }
+
+    function tutupModalUjianBaru() {
+      document.getElementById("modalUjianBaruBackdrop").classList.remove("open");
+    }
+
+    function ekstrakTeksDariFileWord(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const buf = e.target.result;
+            const bytes = new Uint8Array(buf);
+            // Deteksi ZIP / DOCX
+            if (bytes[0] === 0x50 && bytes[1] === 0x4b && window.JSZip) {
+              JSZip.loadAsync(buf).then(async (zip) => {
+                const docXmlFile = zip.file("word/document.xml");
+                if (!docXmlFile) { reject(new Error("Dokumen Word (.docx) tidak memiliki word/document.xml.")); return; }
+                const xmlStr = await docXmlFile.async("string");
+                const parser = new DOMParser();
+                const xmlDoc = parser.parseFromString(xmlStr, "application/xml");
+                const paragraphs = Array.from(xmlDoc.getElementsByTagNameNS("*", "p"));
+                const lines = paragraphs.map(p => {
+                  const texts = Array.from(p.getElementsByTagNameNS("*", "t")).map(t => t.textContent || "");
+                  return texts.join("").trim();
+                }).filter(Boolean);
+                resolve(lines.join("\n"));
+              }).catch(reject);
+              return;
+            }
+
+            // Fallback untuk .doc / HTML / teks Word
+            const decoder = new TextDecoder("utf-8", { fatal: false });
+            const rawText = decoder.decode(bytes);
+            if (rawText.includes("<w:t") || rawText.includes("<html") || rawText.includes("<body")) {
+              const cleaned = rawText
+                .replace(/<w:p[^>]*>/gi, "\n")
+                .replace(/<br\s*\/?>/gi, "\n")
+                .replace(/<\/p>/gi, "\n")
+                .replace(/<[^>]+>/g, " ")
+                .replace(/&nbsp;/gi, " ")
+                .replace(/&amp;/gi, "&")
+                .replace(/&lt;/gi, "<")
+                .replace(/&gt;/gi, ">")
+                .replace(/[ \t]+/g, " ")
+                .split(/\r?\n/)
+                .map(l => l.trim())
+                .filter(Boolean);
+              resolve(cleaned.join("\n"));
+              return;
+            }
+
+            const printable = rawText
+              .replace(/[^\x20-\x7E\xA0-\u024F\u0600-\u06FF\r\n]+/g, "\n")
+              .split(/\r?\n/)
+              .map(l => l.trim())
+              .filter(l => l.length >= 6);
+            resolve(printable.join("\n"));
+          } catch (err) {
+            reject(err);
+          }
+        };
+        reader.onerror = reject;
+        reader.readAsArrayBuffer(file);
+      });
+    }
+
+    function parseSoalDariTeksWord(teks, bankSoalJudul, paketObj) {
+      const lines = teks.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const parsed = [];
+      let current = null;
+
+      const pushCurrent = () => {
+        if (current && current.pertanyaan) {
+          parsed.push({
+            id: Date.now() + parsed.length + Math.floor(Math.random() * 100),
+            bank_soal: bankSoalJudul,
+            mapel: paketObj?.mata_pelajaran || "Umum",
+            tingkat_kelas: paketObj?.tingkat_kelas || "Kelas 10",
+            jenis: "PG",
+            materi: paketObj?.materi || "Impor Word",
+            pertanyaan: current.pertanyaan.trim(),
+            gambar_url: "",
+            kunci: (current.kunci || "A").toUpperCase(),
+            bobot: Number(current.bobot || 1),
+            kesulitan: "Sedang",
+            opsi_a: current.opsi_a || "",
+            opsi_b: current.opsi_b || "",
+            opsi_c: current.opsi_c || "",
+            opsi_d: current.opsi_d || "",
+            opsi_e: current.opsi_e || ""
+          });
+        }
+      };
+
+      for (const line of lines) {
+        const qMatch = line.match(/^(?:soal\s*)?(\d+)[\.)\:]\s*(.+)$/i);
+        const optMatch = line.match(/^([A-Ea-e])[\.)\:]\s*(.+)$/);
+        const kunciMatch = line.match(/^(?:kunci(?:\s*jawaban)?|jawaban)\s*[\:\=]\s*([A-Ea-e]|benar|salah)$/i);
+
+        if (qMatch && !line.toLowerCase().startsWith("kunci")) {
+          pushCurrent();
+          current = { pertanyaan: qMatch[2], opsi_a: "", opsi_b: "", opsi_c: "", opsi_d: "", opsi_e: "", kunci: "A", bobot: 1 };
+        } else if (optMatch && current) {
+          const huruf = optMatch[1].toLowerCase();
+          current["opsi_" + huruf] = optMatch[2];
+        } else if (kunciMatch && current) {
+          current.kunci = kunciMatch[1].toUpperCase();
+        } else if (current) {
+          current.pertanyaan += " " + line;
+        } else if (line.length >= 12) {
+          current = { pertanyaan: line, opsi_a: "", opsi_b: "", opsi_c: "", opsi_d: "", opsi_e: "", kunci: "A", bobot: 1 };
+        }
+      }
+      pushCurrent();
+      return parsed;
+    }
+
+    async function bacaDanValidasiDokumenWord() {
+      const bankSelect = document.getElementById("up_bank_soal_tujuan");
+      const bankJudul = (bankSelect?.value || "").trim();
+      if (!bankJudul) {
+        bankSelect?.focus();
+        showToast("Wajib memilih Bank Soal Tujuan Impor / Upload (*) terlebih dahulu.");
+        return;
+      }
+
+      const fileInput = document.getElementById("wordUploadSoalFile");
+      const file = fileInput?.files?.[0];
+      if (!file) {
+        fileInput?.focus();
+        showToast("Pilih file Microsoft Word (.doc / .docx) terlebih dahulu.");
+        return;
+      }
+
+      const hasilBox = document.getElementById("hasilValidasiWordBox");
+      const btnSimpan = document.getElementById("btnSimpanHasilValidasiWord");
+      hasilBox.style.display = "block";
+      hasilBox.innerHTML = `<div style="font-size:0.86rem;color:#334155;">&#128269; Membaca dan memvalidasi dokumen <strong>${file.name}</strong>...</div>`;
+      btnSimpan.style.display = "none";
+      _hasilValidasiWordPending = null;
+
+      try {
+        const teksWord = await ekstrakTeksDariFileWord(file);
+        const paketObj = state.paketBankSoal.find(p => p.judul_bank_soal === bankJudul);
+        const soalTerbaca = parseSoalDariTeksWord(teksWord, bankJudul, paketObj);
+
+        if (!soalTerbaca.length) {
+          hasilBox.innerHTML = `
+            <div style="color:#991b1b;font-weight:700;font-size:0.88rem;margin-bottom:4px;">&#9888; Validasi Gagal: Tidak ditemukan butir soal yang dapat dibaca.</div>
+            <div style="font-size:0.82rem;color:#475569;">Pastikan format soal bernomor (contoh: <code>1. Pertanyaan...</code>, opsi <code>A. ...</code>, dan <code>Kunci: A</code>).</div>
+          `;
+          showToast("Validasi gagal: tidak ada butir soal terbaca.");
+          return;
+        }
+
+        const masalah = [];
+        soalTerbaca.forEach((s, i) => {
+          const punyaOpsi = [s.opsi_a, s.opsi_b, s.opsi_c, s.opsi_d, s.opsi_e].filter(Boolean).length;
+          if (!s.pertanyaan || s.pertanyaan.length < 5) masalah.push(`Soal #${i + 1}: pertanyaan terlalu pendek.`);
+          if (punyaOpsi < 2) masalah.push(`Soal #${i + 1}: opsi jawaban kurang dari 2.`);
+          if (!["A", "B", "C", "D", "E", "BENAR", "SALAH"].includes(String(s.kunci).toUpperCase())) {
+            masalah.push(`Soal #${i + 1}: kunci jawaban "${s.kunci}" tidak standar.`);
+          }
+        });
+
+        _hasilValidasiWordPending = { bankJudul, soalTerbaca, namaFile: file.name };
+
+        hasilBox.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <div>
+              <span class="badge ${masalah.length ? "badge-warn" : "badge-ok"}">
+                ${masalah.length ? "Validasi dengan Catatan" : "Validasi Berhasil"}
+              </span>
+              <strong style="margin-left:6px;font-size:0.9rem;">${file.name}</strong>
+              <span style="font-size:0.82rem;color:var(--muted);"> &rarr; Tujuan: <strong>${bankJudul}</strong></span>
+            </div>
+            <span class="soal-count-pill">${soalTerbaca.length} Butir Soal Terbaca</span>
+          </div>
+          ${masalah.length ? `
+            <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:8px 10px;margin-bottom:10px;font-size:0.8rem;color:#92400e;">
+              <strong>Catatan Validasi:</strong> ${masalah.join(" • ")}
+            </div>
+          ` : ""}
+          <div style="max-height:180px;overflow-y:auto;font-size:0.82rem;border-top:1px solid #e2e8f0;padding-top:8px;">
+            ${soalTerbaca.slice(0, 8).map((s, idx) => `
+              <div style="margin-bottom:6px;">
+                <strong>${idx + 1}.</strong> ${s.pertanyaan} <span class="badge badge-ok">Kunci: ${s.kunci}</span>
+              </div>
+            `).join("")}
+            ${soalTerbaca.length > 8 ? `<div style="color:var(--muted);">...dan ${soalTerbaca.length - 8} butir soal lainnya.</div>` : ""}
+          </div>
+        `;
+        btnSimpan.style.display = "inline-flex";
+        showToast(`Validasi selesai: ${soalTerbaca.length} soal siap disimpan ke "${bankJudul}".`);
+      } catch (err) {
+        console.error(err);
+        hasilBox.innerHTML = `<div style="color:#991b1b;font-weight:700;font-size:0.86rem;">&#10060; Gagal membaca dokumen Word: ${err.message || err}</div>`;
+        showToast("Gagal membaca dan memvalidasi dokumen Word.");
+      }
+    }
+
+    function simpanHasilValidasiWordKeBankSoal() {
+      if (!_hasilValidasiWordPending) {
+        showToast("Jalankan 'Baca dan Validasi Dokumen Word' terlebih dahulu.");
+        return;
+      }
+      const { bankJudul, soalTerbaca } = _hasilValidasiWordPending;
+      state.butirEditor.push(...soalTerbaca);
+      simpanDataLokalTambahan();
+      renderPaketBankSoal();
+      renderTabelEditorSoal();
+      renderDasbor();
+
+      _hasilValidasiWordPending = null;
+      document.getElementById("btnSimpanHasilValidasiWord").style.display = "none";
+      document.getElementById("wordUploadSoalFile").value = "";
+      document.getElementById("hasilValidasiWordBox").innerHTML = `
+        <div style="color:#15803d;font-weight:700;font-size:0.86rem;">
+          &#10003; ${soalTerbaca.length} butir soal berhasil disimpan ke Bank Soal "<strong>${bankJudul}</strong>".
+        </div>
+      `;
+      showToast(`${soalTerbaca.length} soal tersimpan ke "${bankJudul}".`);
+    }
+
     function isiDropdownRelasi() {
       const ujianOpts = state.ujian.map(u => `<option value="${u.id}">${u.judul_ujian}</option>`).join("");
       const mapelOpts = state.mapel.map(m => `<option value="${m.id}">${m.nama_mapel}</option>`).join("");
       const bankOpts = `<option value="">-- Otomatis (Sesuai Mapel / Semua Soal) --</option>` + state.paketBankSoal.map(p => `<option value="${p.judul_bank_soal}">${p.judul_bank_soal}</option>`).join("");
 
+      const upBankSel = document.getElementById("up_bank_soal_tujuan");
+      if (upBankSel) {
+        const prevBank = upBankSel.value;
+        const semuaBank = Array.from(new Set([...state.paketBankSoal.map(p => p.judul_bank_soal), ...state.butirEditor.map(b => b.bank_soal)])).filter(Boolean);
+        upBankSel.innerHTML = `<option value="">-- Pilih Bank Soal Tujuan * --</option>` + semuaBank.map(b => `<option value="${b}">${b}</option>`).join("");
+        if (prevBank && semuaBank.includes(prevBank)) upBankSel.value = prevBank;
+      }
 
       document.getElementById("u_mapel").innerHTML = mapelOpts || `<option value="">-</option>`;
       document.getElementById("u_bank_soal").innerHTML = bankOpts;

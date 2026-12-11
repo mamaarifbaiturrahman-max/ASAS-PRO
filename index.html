@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>e-USEM MADRASAH — MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN</title>
+  <title>e-SUJIAN MADRASAH — MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
@@ -385,8 +385,27 @@
       flex-shrink: 0;
     }
 
-    .brand-title { font-weight: 700; font-size: 0.95rem; line-height: 1.2; }
-    .brand-sub { font-size: 0.75rem; color: var(--muted); }
+    #appShell.active .sidebar {
+      width: 296px;
+    }
+    #appShell.active .main-wrap {
+      margin-left: 296px;
+    }
+    .brand-title {
+      font-weight: 800;
+      font-size: 0.84rem;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 0.73rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
 
     .nav-group-label {
       padding: 14px 16px 6px;
@@ -427,7 +446,7 @@
     }
 
     #appShell.active .sidebar {
-      width: calc(var(--sidebar-w) + 8px);
+      width: 340px;
       background: linear-gradient(180deg, #065f46 0%, #047857 52%, #064e3b 100%);
       color: #ecfdf5;
       border-right: 1px solid rgba(167, 243, 208, 0.28);
@@ -517,6 +536,12 @@
     #appShell.active .sidebar .brand-title {
       color: #ffffff;
       text-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+      font-size: 0.74rem;
+      letter-spacing: -0.015em;
+      white-space: nowrap !important;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: block;
     }
 
     #appShell.active .sidebar .brand-sub {
@@ -579,7 +604,7 @@
     }
 
     #appShell.active .main-wrap {
-      margin-left: calc(var(--sidebar-w) + 8px);
+      margin-left: 340px;
     }
 
     #appShell.active .topbar {
@@ -1205,19 +1230,84 @@
     }
     .kartu-kop {
       border-bottom: 2px solid var(--primary);
-      padding-bottom: 8px;
+      padding-bottom: 10px;
       margin-bottom: 12px;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 12px;
-      text-align: left;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+    }
+    .kartu-kop-logo {
+      width: 46px;
+      height: 46px;
+      object-fit: contain;
+      border-radius: 6px;
+      background: #fff;
+      padding: 2px;
     }
     .ba-box {
       border: 1px solid #94a3b8;
       border-radius: 10px;
-      padding: 20px;
+      padding: 22px 24px;
       background: #fff;
       line-height: 1.6;
+      color: #0f172a;
+    }
+    .ba-kop-resmi {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border-bottom: 2.5px solid #0f172a;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+    .ba-kop-logo {
+      width: 56px;
+      height: 56px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .ba-kop-teks {
+      flex: 1;
+      text-align: center;
+    }
+    .ba-grid-meta {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 18px;
+      margin: 12px 0 14px;
+      font-size: 0.88rem;
+    }
+    .ba-rekap-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .ba-rekap-item {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: #f8fafc;
+      text-align: center;
+    }
+    .ba-ttd-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 22px;
+      text-align: center;
+      font-size: 0.86rem;
+    }
+    .ba-ttd-space {
+      height: 58px;
+    }
+    @media (max-width: 768px) {
+      .ba-grid-meta, .ba-rekap-grid, .ba-ttd-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
     .toast {
@@ -1276,7 +1366,7 @@
           <div class="login-brand-row">
             <div class="login-emblem" id="loginHeroBadge">SM</div>
             <div>
-              <div class="login-brand-kicker">e-USEM MADRASAH</div>
+              <div class="login-brand-kicker">SIKLUS MADRASAH</div>
               <div class="login-brand-school" id="loginHeroMadrasah">MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN</div>
             </div>
           </div>
@@ -1467,8 +1557,8 @@
       <div class="brand">
         <img id="sidebarLogoImg" class="logo-preview-img" style="width:42px;height:42px;display:none;" alt="Logo Madrasah" />
         <div class="brand-badge" id="sidebarBadge">CBT PRO</div>
-        <div>
-          <div class="brand-title" id="sidebarMadrasah">CBT Semester Siswa</div>
+        <div style="flex:1;min-width:0;overflow:hidden;">
+          <div class="brand-title" id="sidebarMadrasah" title="MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN">MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN</div>
           <div class="brand-sub" id="sidebarSemester">TA 2026/2027 &bull; Ganjil</div>
         </div>
       </div>
@@ -1986,12 +2076,17 @@
           <div class="page-header">
             <div>
               <h1 class="page-title">Laporan Hasil Ujian</h1>
-              <p class="page-desc">Kelola jawaban essay, ekspor Excel, pengesahan TTD Kamad, dan laporan hasil ujian per jadwal.</p>
+              <p class="page-desc">Kelola jawaban essay, ekspor Excel, cetak laporan PDF, TTD Kamad, dan laporan hasil ujian per jadwal.</p>
             </div>
-            <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;">
+            <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
               <button class="btn btn-blue" type="button" onclick="bukaModalJawabanEssay()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg><span>Lihat Jawaban Essay</span></button>
               <button class="btn btn-primary" type="button" onclick="eksporHasilExcel()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg><span>Ekspor Hasil Excel</span></button>
-              <button class="btn btn-light" type="button" onclick="bukaModalTtdKamad()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M20 20H7l-4-4 12-12 5 5-8 8"/><path d="M14 20h7"/></svg><span>TTD Kamad</span></button>
+              <button class="btn btn-blue" type="button" onclick="cetakLaporanPdf()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg><span>Cetak Laporan PDF</span></button>
+              <label class="btn btn-light" style="cursor:pointer;margin:0;" title="Sertakan TTD Kepala Madrasah pada hasil cetak/download PDF">
+                <input type="checkbox" id="chkTtdKamadPdf" onchange="onToggleTtdKamadPdf()" style="width:auto;margin:0;cursor:pointer;" />
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M20 20H7l-4-4 12-12 5 5-8 8"/><path d="M14 20h7"/></svg>
+                <span>TTD Kamad</span>
+              </label>
               <button class="btn btn-warning" type="button" onclick="hapusHasilUjianTerpilih()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>Hapus Hasil Ujian</span></button>
               <button class="btn btn-danger" type="button" onclick="hapusSemuaLaporanHasil()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg><span>Hapus Semua Laporan</span></button>
             </div>
@@ -2004,9 +2099,9 @@
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#047857" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l2 2 4-4"/></svg>
                   <span>Pilih Jadwal Ujian</span>
                 </label>
-                <select id="filterJadwalLaporanUjian"></select>
+                <select id="filterJadwalLaporanUjian" onchange="onPilihJadwalLaporanChange()"></select>
               </div>
-              <button class="btn btn-blue" type="button" onclick="tampilkanLaporanBerdasarkanJadwal()">
+              <button id="btnTampilkanLaporanJadwal" class="btn btn-blue" type="button" style="display:none;" onclick="tampilkanLaporanBerdasarkanJadwal()">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
                 <span>Tampilkan Laporan</span>
               </button>
@@ -2020,7 +2115,6 @@
                 <tbody id="tabelHasilBody"></tbody>
               </table>
             </div>
-            <div id="areaTtdKamadPreview" style="margin-top:20px;padding-top:14px;border-top:1px dashed #cbd5e1;display:flex;justify-content:flex-end;"></div>
           </div>
         </section>
 
@@ -2053,19 +2147,28 @@
           </div>
 
           <div class="card no-print">
-            <h2 class="card-title">Form Berita Acara</h2>
+            <h2 class="card-title">Form Berita Acara Ujian Madrasah</h2>
             <form id="formBeritaAcara" onsubmit="simpanBeritaAcara(event)">
               <div class="form-grid">
-                <div class="field"><label>Nomor Berita Acara</label><input id="ba_nomor" placeholder="BA/CBT/XII/2026-01" /></div>
-                <div class="field"><label>Ujian</label><select id="ba_ujian"></select></div>
-                <div class="field"><label>Tanggal Pelaksanaan</label><input id="ba_tanggal" type="date" /></div>
-                <div class="field"><label>Ruang Ujian</label><input id="ba_ruang" placeholder="Ruang 01" /></div>
-                <div class="field"><label>Peserta Terdaftar</label><input id="ba_terdaftar" type="number" value="30" /></div>
-                <div class="field"><label>Peserta Hadir</label><input id="ba_hadir" type="number" value="30" /></div>
-                <div class="field"><label>Pengawas 1</label><input id="ba_pengawas1" /></div>
-                <div class="field"><label>Pengawas 2</label><input id="ba_pengawas2" /></div>
+                <div class="field"><label>Nomor Berita Acara</label><input id="ba_nomor" placeholder="BA/CBT/XII/2026-01" required /></div>
+                <div class="field"><label>Ujian / Mata Pelajaran</label><select id="ba_ujian"></select></div>
+                <div class="field"><label>Hari &amp; Tanggal Pelaksanaan</label><input id="ba_tanggal" type="date" /></div>
+                <div class="field"><label>Waktu Pelaksanaan</label><input id="ba_waktu" placeholder="07.30 - 09.30 WITA" /></div>
+                <div class="field"><label>Ruang Ujian</label><input id="ba_ruang" placeholder="Ruang 01 / Lab Komputer" /></div>
+                <div class="field"><label>Status Sistem / Jaringan CBT</label>
+                  <select id="ba_status_sistem">
+                    <option value="Normal &amp; Lancar">Normal &amp; Lancar</option>
+                    <option value="Sempat Terkendala &amp; Teratasi">Sempat Terkendala &amp; Teratasi</option>
+                    <option value="Gangguan Jaringan / Listrik">Gangguan Jaringan / Listrik</option>
+                  </select>
+                </div>
+                <div class="field"><label>Peserta Terdaftar</label><input id="ba_terdaftar" type="number" min="0" value="30" /></div>
+                <div class="field"><label>Peserta Hadir</label><input id="ba_hadir" type="number" min="0" value="30" /></div>
+                <div class="field"><label>Pengawas Ruang 1</label><input id="ba_pengawas1" placeholder="Nama Pengawas 1" /></div>
+                <div class="field"><label>Pengawas Ruang 2 / Proktor</label><input id="ba_pengawas2" placeholder="Nama Pengawas 2 / Proktor" /></div>
               </div>
-              <div class="field"><label>Catatan Kejadian / Kendala Teknis</label><textarea id="ba_catatan">Pelaksanaan ujian semester berjalan tertib dan lancar.</textarea></div>
+              <div class="field"><label>Daftar Peserta Tidak Hadir &amp; Keterangan (Sakit/Izin/Alpa)</label><input id="ba_tidak_hadir_ket" placeholder="Contoh: Nihil / Ahmad Fauzi (Sakit)" /></div>
+              <div class="field"><label>Kendala Teknis, Pelanggaran Tata Tertib &amp; Tindak Lanjut</label><textarea id="ba_catatan">Pelaksanaan ujian semester berbasis CBT berjalan tertib, aman, dan lancar sesuai tata tertib madrasah. Tidak ada pelanggaran maupun kendala teknis berarti.</textarea></div>
               <button class="btn btn-primary" type="submit">Simpan Berita Acara</button>
             </form>
           </div>
@@ -2357,8 +2460,8 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const SUPABASE_URL = "https://rkadfdrrutainvpupjge.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_EpfAGfvLMmXDZ06sGiDmTw_ZCFrI24i";
+    const SUPABASE_URL = "https://YOUR-PROJECT-ID.supabase.co";
+    const SUPABASE_ANON_KEY = "YOUR-SUPABASE-ANON-KEY";
 
     const AKUN_STANDAR = [
       { username: "admin", password: "admin123", nama: "Administrator CBT", role: "admin" },
@@ -4149,6 +4252,14 @@
       const prev = sel.value;
       sel.innerHTML = `<option value="">-- Pilih Jadwal Ujian --</option>` + state.ujian.map(u => `<option value="${u.id}">${u.judul_ujian} (${u.kode_ujian || "Ujian"})</option>`).join("");
       if (prev && Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
+      onPilihJadwalLaporanChange();
+    }
+
+    function onPilihJadwalLaporanChange() {
+      const sel = document.getElementById("filterJadwalLaporanUjian");
+      const btn = document.getElementById("btnTampilkanLaporanJadwal");
+      if (!sel || !btn) return;
+      btn.style.display = sel.value ? "inline-flex" : "none";
     }
 
     function tampilkanLaporanBerdasarkanJadwal() {
@@ -4164,21 +4275,91 @@
       showToast(`Menampilkan laporan untuk: ${uObj?.judul_ujian || "Jadwal terpilih"}`);
     }
 
-    function renderTtdKamadPreview() {
-      const box = document.getElementById("areaTtdKamadPreview");
-      if (!box) return;
+    function onToggleTtdKamadPdf() {
+      const checked = !!document.getElementById("chkTtdKamadPdf")?.checked;
+      if (checked) {
+        showToast("TTD Kamad diaktifkan untuk disertakan pada hasil cetak/download PDF.");
+      } else {
+        showToast("TTD Kamad disembunyikan dari hasil cetak/download PDF.");
+      }
+    }
+
+    function cetakLaporanPdf() {
+      const sertakanTtd = !!document.getElementById("chkTtdKamadPdf")?.checked;
+      const rows = hitungRekapSiswa();
+      const madrasah = state.profil?.nama_madrasah || "MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN";
+      const periode = `${state.profil?.semester || "Semester"} • TA ${state.profil?.tahun_ajaran || "2026/2027"}`;
+      const jadwalObj = state.ujian.find(u => u.id === (_jadwalLaporanAktifId || Number(document.getElementById("filterJadwalLaporanUjian")?.value || 0)));
       const namaKamad = _ttdKamadConfig?.nama || state.profil?.kepala_madrasah || "Kepala Madrasah";
       const nipKamad = _ttdKamadConfig?.nip || state.profil?.nip_kamad || "-";
       const tempatTanggal = _ttdKamadConfig?.tanggal || `Bagik Papan, ${new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}`;
-      box.innerHTML = `
-        <div style="min-width:240px;text-align:center;font-size:0.85rem;line-height:1.5;">
-          <div>${tempatTanggal}</div>
-          <div style="font-weight:700;">Kepala Madrasah</div>
-          <div style="height:56px;display:flex;align-items:center;justify-content:center;color:#047857;font-style:italic;font-weight:700;">[TTD Disahkan]</div>
-          <div style="font-weight:800;text-decoration:underline;">${namaKamad}</div>
-          <div style="color:var(--muted);font-size:0.78rem;">NIP. ${nipKamad}</div>
+
+      const ttdHtml = sertakanTtd ? `
+        <div style="margin-top:32px;display:flex;justify-content:flex-end;">
+          <div style="min-width:240px;text-align:center;font-size:12px;line-height:1.5;">
+            <div>${tempatTanggal}</div>
+            <div style="font-weight:700;">Kepala Madrasah</div>
+            <div style="height:56px;display:flex;align-items:center;justify-content:center;color:#047857;font-style:italic;font-weight:700;">[TTD Disahkan]</div>
+            <div style="font-weight:800;text-decoration:underline;">${namaKamad}</div>
+            <div style="color:#475569;font-size:11px;">NIP. ${nipKamad}</div>
+          </div>
         </div>
-      `;
+      ` : "";
+
+      const win = window.open("", "_blank", "width=900,height=650");
+      if (!win) {
+        showToast("Izinkan pop-up browser untuk mencetak/menyimpan PDF.");
+        return;
+      }
+
+      win.document.write(`
+        <!DOCTYPE html>
+        <html lang="id">
+        <head>
+          <meta charset="UTF-8" />
+          <title>Laporan Hasil Ujian - ${madrasah}</title>
+          <style>
+            body { font-family: Arial, sans-serif; color: #0f172a; padding: 28px; }
+            h2 { margin: 0 0 4px; font-size: 18px; }
+            .sub { color: #475569; font-size: 12px; margin-bottom: 16px; }
+            table { width: 100%; border-collapse: collapse; font-size: 12px; }
+            th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
+            th { background: #f1f5f9; }
+            @media print { body { padding: 0; } }
+          </style>
+        </head>
+        <body>
+          <h2>LAPORAN HASIL UJIAN SEMESTER</h2>
+          <div class="sub">${madrasah} &bull; ${periode}${jadwalObj ? ` &bull; Jadwal: ${jadwalObj.judul_ujian}` : ""}</div>
+          <table>
+            <thead>
+              <tr><th>No. Peserta</th><th>Nama Siswa</th><th>Kelas</th><th>Benar / Total</th><th>Nilai Akhir</th><th>Keterangan</th></tr>
+            </thead>
+            <tbody>
+              ${rows.map(r => `
+                <tr>
+                  <td>${r.nomor_peserta}</td>
+                  <td>${r.nama_lengkap}</td>
+                  <td>${r.kelas}</td>
+                  <td>${r.benar} / ${r.totalSoal}</td>
+                  <td><strong>${r.nilai.toFixed(2)}</strong></td>
+                  <td>${r.lulus}</td>
+                </tr>
+              `).join("") || `<tr><td colspan="6">Belum ada hasil ujian.</td></tr>`}
+            </tbody>
+          </table>
+          ${ttdHtml}
+          <script>
+            window.onload = function() { window.print(); };
+          <\/script>
+        </body>
+        </html>
+      `);
+      win.document.close();
+    }
+
+    function renderTtdKamadPreview() {
+      // Sengaja dikosongkan agar TTD Kamad tidak muncul di bawah menu layar, melainkan hanya pada hasil cetak/PDF saat dicentang
     }
 
     function bukaModalTtdKamad() {
@@ -4199,9 +4380,8 @@
         nip: document.getElementById("ttd_kamad_nip").value.trim(),
         tanggal: document.getElementById("ttd_kamad_tanggal").value.trim()
       };
-      renderTtdKamadPreview();
       tutupModalTtdKamad();
-      showToast("TTD Kepala Madrasah diperbarui.");
+      showToast("Data TTD Kepala Madrasah disimpan untuk hasil PDF.");
     }
 
     function bukaModalJawabanEssay() {
@@ -4306,10 +4486,21 @@
       sel.innerHTML = state.siswa.map(s => `<option value="${s.id}" ${s.id === currentVal ? "selected" : ""}>${s.nomor_peserta || ""} - ${s.nama_lengkap}</option>`).join("") || `<option value="">Belum ada siswa</option>`;
       const sw = state.siswa.find(x => x.id === Number(sel.value)) || state.siswa[0];
       const madrasah = state.profil?.nama_madrasah || "MADRASAH";
-      const periode = `${state.profil?.semester || "Semester"} • TA ${state.profil?.tahun_ajaran || ""}`;
+      const nsm = state.profil?.nsm ? `NSM: ${state.profil.nsm} • ` : "";
+      const periode = `${nsm}${state.profil?.semester || "Semester"} • TA ${state.profil?.tahun_ajaran || ""}`;
+      const logoHtml = state.profil?.logo_url
+        ? `<img src="${state.profil.logo_url}" alt="Logo Madrasah" class="kartu-kop-logo" />`
+        : `<div style="width:42px;height:42px;border-radius:999px;background:var(--primary);color:#fff;font-weight:800;font-size:0.82rem;display:inline-flex;align-items:center;justify-content:center;">${madrasah.slice(0,2).toUpperCase()}</div>`;
       document.getElementById("areaKartuSiswa").innerHTML = sw ? `
         <div class="kartu-peserta">
-          <div class="kartu-kop"><div><div style="font-weight:800;">KARTU PESERTA UJIAN SEMESTER</div><div style="font-size:0.84rem;color:var(--primary);font-weight:700;">${madrasah}</div><div style="font-size:0.74rem;color:var(--muted);">${periode}</div></div></div>
+          <div class="kartu-kop">
+            ${logoHtml}
+            <div>
+              <div style="font-weight:800;font-size:0.95rem;letter-spacing:0.3px;">KARTU PESERTA UJIAN SEMESTER</div>
+              <div style="font-size:0.86rem;color:var(--primary);font-weight:800;">${madrasah}</div>
+              <div style="font-size:0.74rem;color:var(--muted);">${periode}</div>
+            </div>
+          </div>
           <table style="font-size:0.85rem;">
             <tr><td style="border:none;padding:4px 0;width:120px;color:var(--muted);">No. Peserta</td><td style="border:none;padding:4px 0;"><strong>${sw.nomor_peserta || "-"}</strong></td></tr>
             <tr><td style="border:none;padding:4px 0;color:var(--muted);">Nama Lengkap</td><td style="border:none;padding:4px 0;"><strong>${sw.nama_lengkap || "-"}</strong></td></tr>
@@ -4320,40 +4511,151 @@
       ` : `<div class="card">Belum ada data siswa.</div>`;
     }
 
+    function formatTanggalIndo(tglStr) {
+      if (!tglStr) return "-";
+      const dt = new Date(tglStr + "T00:00:00");
+      if (isNaN(dt.getTime())) return tglStr;
+      return dt.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    }
+
     async function simpanBeritaAcara(e) {
       e.preventDefault();
-      const payload = {
-        nomor_ba: document.getElementById("ba_nomor").value,
+      const terdaftar = Math.max(0, Number(document.getElementById("ba_terdaftar").value || 0));
+      const hadir = Math.max(0, Number(document.getElementById("ba_hadir").value || 0));
+      const tidakHadir = Math.max(0, terdaftar - hadir);
+      const waktu = document.getElementById("ba_waktu").value.trim();
+      const statusSistem = document.getElementById("ba_status_sistem").value;
+      const ketTidakHadir = document.getElementById("ba_tidak_hadir_ket").value.trim();
+
+      const basePayload = {
+        nomor_ba: document.getElementById("ba_nomor").value.trim(),
         ujian_id: Number(document.getElementById("ba_ujian").value) || null,
         tanggal_pelaksanaan: document.getElementById("ba_tanggal").value || null,
-        ruang: document.getElementById("ba_ruang").value,
-        jumlah_peserta_terdaftar: Number(document.getElementById("ba_terdaftar").value || 0),
-        jumlah_hadir: Number(document.getElementById("ba_hadir").value || 0),
-        jumlah_tidak_hadir: Math.max(0, Number(document.getElementById("ba_terdaftar").value || 0) - Number(document.getElementById("ba_hadir").value || 0)),
-        pengawas_1: document.getElementById("ba_pengawas1").value,
-        pengawas_2: document.getElementById("ba_pengawas2").value,
-        catatan_kejadian: document.getElementById("ba_catatan").value
+        ruang: document.getElementById("ba_ruang").value.trim(),
+        jumlah_peserta_terdaftar: terdaftar,
+        jumlah_hadir: hadir,
+        jumlah_tidak_hadir: tidakHadir,
+        pengawas_1: document.getElementById("ba_pengawas1").value.trim(),
+        pengawas_2: document.getElementById("ba_pengawas2").value.trim(),
+        catatan_kejadian: document.getElementById("ba_catatan").value.trim()
       };
-      if (supabaseClient) { await supabaseClient.from("berita_acara").insert([payload]); await muatSemuaData(); }
-      else { state.beritaAcara.unshift({ id: Date.now(), ...payload }); renderBeritaAcara(); }
-      showToast("Berita acara disimpan.");
+
+      const extendedPayload = {
+        ...basePayload,
+        waktu_pelaksanaan: waktu,
+        status_sistem: statusSistem,
+        keterangan_tidak_hadir: ketTidakHadir
+      };
+
+      if (supabaseClient) {
+        let { error } = await supabaseClient.from("berita_acara").insert([extendedPayload]);
+        if (error) {
+          const fallback = await supabaseClient.from("berita_acara").insert([basePayload]);
+          error = fallback.error;
+        }
+        if (error) {
+          showToast("Gagal menyimpan ke database: " + error.message);
+          return;
+        }
+        await muatSemuaData();
+      } else {
+        state.beritaAcara.unshift({ id: Date.now(), ...extendedPayload });
+        renderBeritaAcara();
+      }
+      showToast("Berita acara ujian disimpan.");
     }
 
     function renderBeritaAcara() {
       const ba = state.beritaAcara[0];
       const u = state.ujian.find(x => x.id === ba?.ujian_id);
-      const m = state.profil;
+      const mapelObj = state.mapel.find(mp => mp.id === u?.mapel_id);
+      const m = state.profil || {};
+      const terdaftar = Number(ba?.jumlah_peserta_terdaftar ?? 0);
+      const hadir = Number(ba?.jumlah_hadir ?? 0);
+      const tidakHadir = Number(ba?.jumlah_tidak_hadir ?? Math.max(0, terdaftar - hadir));
+      const tglTeks = formatTanggalIndo(ba?.tanggal_pelaksanaan);
+      const waktuTeks = ba?.waktu_pelaksanaan || "Sesuai Jadwal Sesi Ujian";
+      const statusSistem = ba?.status_sistem || "Normal & Lancar";
+      const ketAbsen = ba?.keterangan_tidak_hadir || (tidakHadir === 0 ? "Nihil (Semua peserta hadir)" : "Belum dirinci");
+      const namaMapel = mapelObj?.nama_mapel || "-";
+      const judulUjian = u?.judul_ujian || "-";
+      const tokenUjian = u?.token_ujian ? ` (Token: <code>${u.token_ujian}</code>)` : "";
+      const kamadNama = m.kepala_madrasah || m.nama_kepala_madrasah || "Kepala Madrasah";
+      const kamadNip = m.nip_kamad ? `NIP. ${m.nip_kamad}` : "";
+      const logoBa = m.logo_url
+        ? `<img src="${m.logo_url}" alt="Logo Madrasah" class="ba-kop-logo" />`
+        : "";
+
       document.getElementById("areaPreviewBA").innerHTML = ba ? `
         <div class="ba-box">
-          <div style="text-align:center;border-bottom:2px solid #0f172a;padding-bottom:10px;margin-bottom:14px;">
-            <div style="font-weight:800;font-size:1.05rem;">BERITA ACARA PELAKSANAAN UJIAN SEMESTER</div>
-            <div style="font-size:0.9rem;">${m?.nama_madrasah || "Madrasah"} • TA ${m?.tahun_ajaran || "-"} (${m?.semester || "-"})</div>
-            <div style="font-size:0.82rem;color:var(--muted);">Nomor: ${ba.nomor_ba || "-"}</div>
+          <div class="ba-kop-resmi">
+            ${logoBa}
+            <div class="ba-kop-teks">
+              <div style="font-weight:800;font-size:1.08rem;letter-spacing:0.4px;">BERITA ACARA PELAKSANAAN UJIAN SEMESTER (CBT)</div>
+              <div style="font-weight:700;font-size:0.94rem;color:var(--primary);">${m.nama_madrasah || "Madrasah"}</div>
+              <div style="font-size:0.78rem;color:var(--muted);">${m.alamat || ""} ${m.nsm ? "• NSM: " + m.nsm : ""} • TA ${m.tahun_ajaran || "-"} (${m.semester || "-"})</div>
+            </div>
           </div>
-          <p>Pada tanggal <strong>${ba.tanggal_pelaksanaan || "-"}</strong>, di <strong>${ba.ruang || "-"}</strong>, berlangsung ujian <strong>${u?.judul_ujian || "-"}</strong>.</p>
-          <p><strong>Catatan:</strong> ${ba.catatan_kejadian || "-"}</p>
+
+          <div style="text-align:center;font-size:0.86rem;margin-bottom:12px;">
+            <strong>Nomor Berita Acara:</strong> ${ba.nomor_ba || "-"}
+          </div>
+
+          <p style="font-size:0.9rem;text-align:justify;">
+            Pada hari/tanggal <strong>${tglTeks}</strong>, pukul <strong>${waktuTeks}</strong>, bertempat di <strong>${ba.ruang || "-"}</strong>, telah berlangsung pelaksanaan ujian <strong>${judulUjian}</strong> — Mata Pelajaran <strong>${namaMapel}</strong>${tokenUjian} dengan kondisi sistem/jaringan <strong>${statusSistem}</strong>.
+          </p>
+
+          <div class="ba-rekap-grid">
+            <div class="ba-rekap-item">
+              <div style="font-size:0.75rem;color:var(--muted);">Peserta Terdaftar</div>
+              <div style="font-size:1.1rem;font-weight:800;">${terdaftar}</div>
+            </div>
+            <div class="ba-rekap-item">
+              <div style="font-size:0.75rem;color:var(--muted);">Peserta Hadir</div>
+              <div style="font-size:1.1rem;font-weight:800;color:#047857;">${hadir}</div>
+            </div>
+            <div class="ba-rekap-item">
+              <div style="font-size:0.75rem;color:var(--muted);">Tidak Hadir</div>
+              <div style="font-size:1.1rem;font-weight:800;color:#b91c1c;">${tidakHadir}</div>
+            </div>
+          </div>
+
+          <div class="ba-grid-meta">
+            <div><strong>Keterangan Tidak Hadir:</strong> ${ketAbsen}</div>
+            <div><strong>Kondisi Teknis / CBT:</strong> ${statusSistem}</div>
+            <div><strong>Pengawas Ruang 1:</strong> ${ba.pengawas_1 || "-"}</div>
+            <div><strong>Pengawas Ruang 2 / Proktor:</strong> ${ba.pengawas_2 || "-"}</div>
+          </div>
+
+          <div style="font-size:0.9rem;margin-top:8px;">
+            <strong>Catatan Kejadian / Kendala Teknis / Tindak Lanjut:</strong>
+            <div style="margin-top:4px;padding:8px 12px;background:#f8fafc;border-left:3px solid var(--primary);border-radius:4px;">${ba.catatan_kejadian || "-"}</div>
+          </div>
+
+          <p style="font-size:0.86rem;margin-top:12px;">
+            Demikian Berita Acara ini dibuat dengan sebenar-benarnya untuk dapat dipergunakan sebagaimana mestinya.
+          </p>
+
+          <div class="ba-ttd-grid">
+            <div>
+              <div>Pengawas Ruang 1,</div>
+              <div class="ba-ttd-space"></div>
+              <div><strong><u>${ba.pengawas_1 || "........................."}</u></strong></div>
+            </div>
+            <div>
+              <div>Pengawas Ruang 2 / Proktor,</div>
+              <div class="ba-ttd-space"></div>
+              <div><strong><u>${ba.pengawas_2 || "........................."}</u></strong></div>
+            </div>
+            <div>
+              <div>Mengetahui,<br/>Kepala Madrasah,</div>
+              <div class="ba-ttd-space"></div>
+              <div><strong><u>${kamadNama}</u></strong></div>
+              <div style="font-size:0.78rem;color:var(--muted);">${kamadNip}</div>
+            </div>
+          </div>
         </div>
-      ` : `<p style="color:var(--muted);">Belum ada berita acara.</p>`;
+      ` : `<p style="color:var(--muted);">Belum ada berita acara tersimpan. Isi form di atas lalu klik <strong>Simpan Berita Acara</strong>.</p>`;
     }
 
     let _hasilValidasiWordPending = null;

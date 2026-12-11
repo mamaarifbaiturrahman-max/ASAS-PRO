@@ -361,8 +361,9 @@
       border-right: 1px solid var(--border);
       position: fixed;
       top: 0; left: 0; bottom: 0;
-      overflow-y: auto;
-      z-index: 30;
+      height: 100vh;
+      overflow: hidden;
+      z-index: 40;
       transition: transform 0.2s ease;
     }
 
@@ -387,6 +388,13 @@
 
     #appShell.active .sidebar {
       width: 296px;
+    
+      position: fixed !important;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      height: 100vh;
+      z-index: 40;
     }
     #appShell.active .main-wrap {
       margin-left: 296px;
@@ -536,12 +544,14 @@
     #appShell.active .sidebar .brand-title {
       color: #ffffff;
       text-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
-      font-size: 0.74rem;
-      letter-spacing: -0.015em;
-      white-space: nowrap !important;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      font-size: 0.76rem;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+      white-space: normal !important;
+      overflow: visible;
+      text-overflow: clip;
       display: block;
+      word-break: break-word;
     }
 
     #appShell.active .sidebar .brand-sub {
@@ -1233,11 +1243,11 @@
       padding-bottom: 10px;
       margin-bottom: 12px;
       display: flex;
-      flex-direction: column;
+      flex-direction: row;
       align-items: center;
-      justify-content: center;
-      gap: 6px;
-      text-align: center;
+      justify-content: flex-start;
+      gap: 12px;
+      text-align: left;
     }
     .kartu-kop-logo {
       width: 46px;
@@ -2460,8 +2470,8 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const SUPABASE_URL = "https://YOUR-PROJECT-ID.supabase.co";
-    const SUPABASE_ANON_KEY = "YOUR-SUPABASE-ANON-KEY";
+    const SUPABASE_URL = "https://rkadfdrrutainvpupjge.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_EpfAGfvLMmXDZ06sGiDmTw_ZCFrI24i";
 
     const AKUN_STANDAR = [
       { username: "admin", password: "admin123", nama: "Administrator CBT", role: "admin" },
@@ -3133,6 +3143,7 @@
       document.getElementById("topbarTitle").textContent = title;
       document.getElementById("topbarSubtitle").textContent = sub;
       document.getElementById("sidebar").classList.remove("open");
+      window.scrollTo({ top: 0, behavior: "instant" });
     }
 
     async function refreshHalamanAktif() {
@@ -3949,10 +3960,24 @@
       reader.readAsDataURL(file);
     }
 
+    function formatNamaMadrasahDuaBaris(nama) {
+      const clean = String(nama || "MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN").trim();
+      const upper = clean.toUpperCase();
+      const idxBagik = upper.indexOf("BAGIK PAPAN");
+      const idxBagek = upper.indexOf("BAGEK PAPAN");
+      const splitIdx = idxBagik > 0 ? idxBagik : (idxBagek > 0 ? idxBagek : -1);
+      if (splitIdx > 0) {
+        const line1 = clean.slice(0, splitIdx).trim();
+        const line2 = clean.slice(splitIdx).trim();
+        return `${line1}<br/>${line2}`;
+      }
+      return clean;
+    }
+
     function renderProfil() {
       const p = state.profil;
       if (!p) return;
-      document.getElementById("sidebarMadrasah").textContent = p.nama_madrasah || "CBT Semester Siswa";
+      document.getElementById("sidebarMadrasah").innerHTML = formatNamaMadrasahDuaBaris(p.nama_madrasah || "MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN");
       document.getElementById("sidebarSemester").textContent = `TA ${p.tahun_ajaran || "-"} • ${p.semester || "-"}`;
       document.getElementById("loginHeroMadrasah").textContent = p.nama_madrasah || "MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN";
       document.getElementById("loginPanelSchool").textContent = p.nama_madrasah || "MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN";
@@ -4584,7 +4609,7 @@
       const kamadNip = m.nip_kamad ? `NIP. ${m.nip_kamad}` : "";
       const logoBa = m.logo_url
         ? `<img src="${m.logo_url}" alt="Logo Madrasah" class="ba-kop-logo" />`
-        : "";
+        : `<div class="ba-kop-logo" style="width:54px;height:54px;border-radius:999px;background:var(--primary);color:#fff;font-weight:800;font-size:0.95rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${(m.nama_madrasah || "MA").slice(0,2).toUpperCase()}</div>`;
 
       document.getElementById("areaPreviewBA").innerHTML = ba ? `
         <div class="ba-box">

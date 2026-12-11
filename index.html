@@ -1222,16 +1222,21 @@
 
     .toast {
       position: fixed;
-      right: 18px;
-      bottom: 18px;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
       background: #0f172a;
-      color: #fff;
-      padding: 11px 16px;
-      border-radius: 10px;
+      color: #ffffff;
+      border: 1px solid rgba(167, 243, 208, 0.45);
+      padding: 11px 20px;
+      border-radius: 12px;
       font-size: 0.88rem;
-      z-index: 99;
+      font-weight: 700;
+      z-index: 120;
       display: none;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      max-width: min(92vw, 560px);
+      text-align: center;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.28);
     }
 
     @media print {
@@ -1624,35 +1629,19 @@
 
         <!-- 3. DATA GURU -->
         <section class="page-section" id="sec-data-guru">
-          <div class="page-header">
-            <div>
-              <h1 class="page-title">Data Guru</h1>
-              <p class="page-desc">Kelola data guru mata pelajaran, pengawas, proktor, dan upload Excel.</p>
-            </div>
-          </div>
+          <h1 class="siswa-hero-title">Manajemen Data Guru</h1>
+          <p class="siswa-hero-sub">Kelola data guru mata pelajaran, pengawas, dan proktor secara manual.</p>
 
-          <div class="card">
-            <h2 class="card-title">Upload Data Guru (Excel .xlsx / .xls / .csv)</h2>
-            <div class="excel-box">
-              <p style="margin:0 0 8px;font-size:0.84rem;color:#334155;">
-                Kolom header Excel yang didukung: <code>nip</code>, <code>nama_lengkap</code>, <code>jabatan</code>, <code>mapel_ampuh</code>, <code>username</code>, <code>password</code>, <code>role</code>
-              </p>
-              <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
-                <input type="file" id="excelGuruFile" accept=".xlsx,.xls,.csv" style="max-width:340px;" />
-                <button class="btn btn-blue" type="button" onclick="uploadExcelGuru()">Upload Excel Guru</button>
-                <button class="btn btn-light btn-sm" type="button" onclick="unduhTemplateExcel('guru')">Download Template Excel</button>
-              </div>
-            </div>
-
-            <h2 class="card-title">Tambah / Simpan Guru Manual</h2>
+          <div class="siswa-panel-card" style="margin-bottom:16px;">
+            <h2 class="card-title">Tambah Manual Data Guru</h2>
             <form id="formGuru" onsubmit="simpanGuru(event)">
               <div class="form-grid">
-                <div class="field"><label>NIP</label><input id="g_nip" /></div>
-                <div class="field"><label>Nama Lengkap</label><input id="g_nama" /></div>
+                <div class="field"><label>NIP</label><input id="g_nip" placeholder="Contoh: 198501012015011001" /></div>
+                <div class="field"><label>Nama Lengkap *</label><input id="g_nama" placeholder="Nama lengkap guru" required /></div>
                 <div class="field"><label>Jabatan</label><input id="g_jabatan" placeholder="Guru Mata Pelajaran" /></div>
-                <div class="field"><label>Mapel Ampuh</label><input id="g_mapel" /></div>
-                <div class="field"><label>Username</label><input id="g_user" /></div>
-                <div class="field"><label>Password</label><input id="g_pass" type="password" /></div>
+                <div class="field"><label>Mapel Ampuh</label><input id="g_mapel" placeholder="Contoh: Informatika" /></div>
+                <div class="field"><label>Username</label><input id="g_user" placeholder="Username login" /></div>
+                <div class="field"><label>Password</label><input id="g_pass" type="password" placeholder="Password guru" /></div>
                 <div class="field">
                   <label>Role</label>
                   <select id="g_role">
@@ -1662,15 +1651,15 @@
                   </select>
                 </div>
               </div>
-              <button class="btn btn-primary" type="submit">Simpan Guru</button>
+              <button class="btn-add-siswa-modal" type="submit">&#10003; Simpan Guru Manual</button>
             </form>
           </div>
 
-          <div class="card">
+          <div class="siswa-panel-card">
             <h2 class="card-title">Daftar Guru</h2>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>NIP</th><th>Nama Lengkap</th><th>Mapel Ampuh</th><th>Username</th><th>Role</th><th>Aksi</th></tr></thead>
+                <thead><tr><th>NIP</th><th>Nama Lengkap</th><th>Jabatan</th><th>Mapel Ampuh</th><th>Username</th><th>Role</th><th>Aksi</th></tr></thead>
                 <tbody id="tabelGuruBody"></tbody>
               </table>
             </div>
@@ -1810,56 +1799,27 @@
 
         <!-- 6. UPLOAD SOAL -->
         <section class="page-section" id="sec-upload-soal">
-          <div class="page-header">
-            <div>
-              <h1 class="page-title">Upload Soal</h1>
-              <p class="page-desc">Soal yang disimpan di sini langsung terhubung ke jadwal ujian &amp; bisa dikerjakan siswa saat login.</p>
-            </div>
-            <div class="no-print">
-              <button class="btn btn-blue" type="button" onclick="downloadTemplateSoalWord()">Download Template Soal (Word .doc)</button>
-            </div>
-          </div>
-
-          <div class="card">
-            <h2 class="card-title">Input Butir Soal Baru</h2>
-            <form id="formUploadSoal" onsubmit="simpanSoalBaru(event)">
-              <div class="form-grid">
-                <div class="field"><label>Ujian</label><select id="so_ujian"></select></div>
-                <div class="field"><label>Mata Pelajaran</label><select id="so_mapel"></select></div>
-                <div class="field"><label>Nomor Urut</label><input id="so_nomor" type="number" value="1" /></div>
-                <div class="field">
-                  <label>Kunci Jawaban</label>
-                  <select id="so_kunci">
-                    <option value="A">A</option>
-                    <option value="B">B</option>
-                    <option value="C">C</option>
-                    <option value="D">D</option>
-                    <option value="E">E</option>
-                  </select>
-                </div>
-                <div class="field"><label>Bobot Nilai</label><input id="so_bobot" type="number" step="0.5" value="1" /></div>
-                <div class="field"><label>URL Gambar (Opsional)</label><input id="so_gambar" placeholder="https://..." /></div>
+          <div class="siswa-panel-card">
+            <div class="page-header" style="margin-bottom:12px;">
+              <div>
+                <h1 class="siswa-hero-title">Upload Soal</h1>
+                <p class="siswa-hero-sub" style="margin-bottom:0;">Unggah soal massal via CSV atau gunakan template Word (.doc) untuk persiapan soal ujian.</p>
               </div>
-              <div class="field"><label>Teks Pertanyaan</label><textarea id="so_pertanyaan" required></textarea></div>
-              <div class="form-grid">
-                <div class="field"><label>Opsi A</label><input id="so_a" required /></div>
-                <div class="field"><label>Opsi B</label><input id="so_b" required /></div>
-                <div class="field"><label>Opsi C</label><input id="so_c" /></div>
-                <div class="field"><label>Opsi D</label><input id="so_d" /></div>
-                <div class="field"><label>Opsi E</label><input id="so_e" /></div>
+              <div class="no-print">
+                <button class="btn-tpl-siswa" type="button" onclick="downloadTemplateSoalWord()">&#8681; Download Template Soal (Word .doc)</button>
               </div>
-              <div class="field"><label>Info / Pembahasan Soal</label><input id="so_info" /></div>
-              <button class="btn btn-primary" type="submit">Simpan Soal ke Bank Soal</button>
-            </form>
-          </div>
+            </div>
 
-          <div class="card">
-            <h2 class="card-title">Upload Massal via CSV</h2>
-            <p style="font-size:0.85rem;color:var(--muted);">
-              Format header kolom CSV: <code>ujian_id,mapel_id,nomor_urut,pertanyaan,opsi_a,opsi_b,opsi_c,opsi_d,opsi_e,kunci_jawaban,bobot,info_pembahasan</code>
-            </p>
-            <input type="file" id="csvSoalFile" accept=".csv,text/csv" style="margin-bottom:10px;" />
-            <div><button class="btn btn-blue" type="button" onclick="uploadCsvSoal()">Proses Upload CSV</button></div>
+            <div class="excel-box" style="margin-bottom:0;">
+              <h2 class="card-title" style="margin-bottom:6px;">Upload Massal via CSV</h2>
+              <p style="margin:0 0 10px;font-size:0.84rem;color:#334155;">
+                Format header kolom CSV: <code>ujian_id,mapel_id,nomor_urut,pertanyaan,opsi_a,opsi_b,opsi_c,opsi_d,opsi_e,kunci_jawaban,bobot,info_pembahasan</code>
+              </p>
+              <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+                <input type="file" id="csvSoalFile" accept=".csv,text/csv" style="max-width:340px;" />
+                <button class="btn-imp-siswa" type="button" onclick="uploadCsvSoal()">&#128196; Proses Upload CSV</button>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -3871,8 +3831,8 @@
 
     function renderGuru() {
       document.getElementById("tabelGuruBody").innerHTML = state.guru.map(g => `
-        <tr><td>${g.nip || "-"}</td><td>${g.nama_lengkap || "-"}</td><td>${g.mapel_ampuh || "-"}</td><td>${g.username || "-"}</td><td>${g.role || "-"}</td><td><button class="btn btn-danger btn-sm" onclick="hapusRecord('data_guru', 'guru', ${g.id})">Hapus</button></td></tr>
-      `).join("") || `<tr><td colspan="6">Belum ada data guru.</td></tr>`;
+        <tr><td><strong>${g.nip || "-"}</strong></td><td>${g.nama_lengkap || "-"}</td><td>${g.jabatan || "Guru Mapel"}</td><td><span class="mapel-pill">${g.mapel_ampuh || "-"}</span></td><td>${g.username || "-"}</td><td><span class="badge badge-info">${g.role || "-"}</span></td><td><button class="btn-s-del" type="button" title="Hapus Guru" onclick="hapusRecord('data_guru', 'guru', ${g.id})">&#128465;</button></td></tr>
+      `).join("") || `<tr><td colspan="7" style="text-align:center;padding:20px;color:var(--muted);">Belum ada data guru.</td></tr>`;
     }
 
     async function simpanMapel(e) {
@@ -4129,8 +4089,7 @@
       const mapelOpts = state.mapel.map(m => `<option value="${m.id}">${m.nama_mapel}</option>`).join("");
       const bankOpts = `<option value="">-- Otomatis (Sesuai Mapel / Semua Soal) --</option>` + state.paketBankSoal.map(p => `<option value="${p.judul_bank_soal}">${p.judul_bank_soal}</option>`).join("");
 
-      document.getElementById("so_ujian").innerHTML = ujianOpts || `<option value="">-</option>`;
-      document.getElementById("so_mapel").innerHTML = mapelOpts || `<option value="">-</option>`;
+
       document.getElementById("u_mapel").innerHTML = mapelOpts || `<option value="">-</option>`;
       document.getElementById("u_bank_soal").innerHTML = bankOpts;
       document.getElementById("ba_ujian").innerHTML = ujianOpts || `<option value="">-</option>`;

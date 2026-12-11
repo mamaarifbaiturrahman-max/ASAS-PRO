@@ -217,7 +217,213 @@
     .page-title { margin: 0; font-size: 1.35rem; }
     .page-desc { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
 
-    /* Manajemen Bank Soal Style (Gambar 1) */
+    /* Manajemen Data Siswa Style */
+    .siswa-hero-title { margin: 0; font-size: 1.65rem; font-weight: 800; color: #0f172a; }
+    .siswa-hero-sub { margin: 4px 0 16px; font-size: 0.9rem; color: var(--muted); }
+    .siswa-toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+
+    .btn-tpl-siswa {
+      background: #fff;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 10px 15px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-tpl-siswa:hover { background: #f8fafc; }
+
+    .btn-imp-siswa {
+      background: var(--green);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 10px 16px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-imp-siswa:hover { background: var(--green-dark); }
+
+    .btn-add-siswa-modal {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 10px 16px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-add-siswa-modal:hover { background: var(--accent-dark); }
+
+    .siswa-panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .siswa-filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .siswa-search-input {
+      width: 220px;
+      max-width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 0.88rem;
+    }
+    .siswa-kelas-select {
+      width: 165px;
+      max-width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 0.88rem;
+    }
+    .siswa-show-pass-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 13px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      background: #fff;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #0f172a;
+      cursor: pointer;
+      user-select: none;
+    }
+    .siswa-show-pass-box input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      margin: 0;
+      cursor: pointer;
+    }
+    .btn-hapus-kelas {
+      background: #d97706;
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 9px 14px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-hapus-kelas:hover { background: #b45309; }
+
+    .btn-hapus-semua {
+      background: var(--danger);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 9px 14px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-hapus-semua:hover { background: #b91c1c; }
+
+    .siswa-table th {
+      background: #fff;
+      color: #1e293b;
+      font-weight: 700;
+      font-size: 0.85rem;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 13px 12px;
+    }
+    .siswa-table td {
+      padding: 15px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+      font-size: 0.88rem;
+    }
+    .kelas-circle-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-weight: 800;
+      font-size: 0.8rem;
+    }
+    .pass-text {
+      font-weight: 700;
+      color: #1e3a8a;
+      letter-spacing: 0.03em;
+    }
+    .status-offline-pill {
+      display: inline-block;
+      background: #f1f5f9;
+      color: #64748b;
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .status-online-pill {
+      display: inline-block;
+      background: #dcfce7;
+      color: #15803d;
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .siswa-aksi-btns { display: inline-flex; gap: 6px; align-items: center; }
+    .btn-s-lock {
+      background: #d97706;
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      width: 32px;
+      height: 30px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn-s-edit {
+      background: #fff;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      width: 32px;
+      height: 30px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn-s-del {
+      background: var(--danger);
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      width: 32px;
+      height: 30px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    /* Manajemen Bank Soal Style */
     .bs-header {
       display: flex;
       justify-content: space-between;
@@ -343,6 +549,27 @@
       flex: 1;
     }
     .btn-bs-del:hover { background: #b91c1c; }
+
+    .bs-search-bottom {
+      margin-top: 12px;
+      padding: 12px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .bs-search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 240px;
+      max-width: 440px;
+    }
 
     /* Editor Butir Soal Style */
     .editor-hero-title { margin: 0; font-size: 1.55rem; font-weight: 800; color: #0f172a; }
@@ -920,52 +1147,61 @@
           </div>
         </section>
 
-        <!-- 4. DATA SISWA -->
+        <!-- 4. DATA SISWA (MANAJEMEN DATA SISWA) -->
         <section class="page-section" id="sec-data-siswa">
-          <div class="page-header">
-            <div>
-              <h1 class="page-title">Data Siswa</h1>
-             </div>
-            <div class="no-print">
-              <button class="btn btn-primary" type="button" onclick="downloadExcelSiswa()">Download Data Siswa (Excel)</button>
-            </div>
+          <h1 class="siswa-hero-title">Manajemen Data Siswa</h1>
+          <p class="siswa-hero-sub">Kelola peserta ujian secara manual atau impor massal menggunakan file Excel (.xlsx).</p>
+
+          <div class="siswa-toolbar no-print">
+            <button class="btn-tpl-siswa" type="button" onclick="unduhTemplateExcel('siswa')">
+              &#8681; Download Template Excel Siswa
+            </button>
+            <label class="btn-imp-siswa" for="excelSiswaFile">
+              &#128196; Impor File Excel (.xlsx)
+              <input type="file" id="excelSiswaFile" accept=".xlsx,.xls,.csv" style="display:none;" onchange="uploadExcelSiswa(event)" />
+            </label>
+            <button class="btn-add-siswa-modal" type="button" onclick="bukaModalSiswa()">
+              &#128100;+ Tambah Siswa
+            </button>
           </div>
 
-              <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
-                <input type="file" id="excelSiswaFile" accept=".xlsx,.xls,.csv" style="max-width:340px;" />
-                <button class="btn btn-blue" type="button" onclick="uploadExcelSiswa()">Upload Excel Siswa</button>
-                <button class="btn btn-light btn-sm" type="button" onclick="unduhTemplateExcel('siswa')">Download Template Excel</button>
-              </div>
+          <div class="siswa-panel-card">
+            <div class="siswa-filter-row no-print">
+              <input
+                id="cariSiswaInput"
+                type="text"
+                class="siswa-search-input"
+                placeholder="Cari NIS, NISN, atau Nama S"
+                oninput="renderSiswa()"
+              />
+              <select id="filterKelasSiswa" class="siswa-kelas-select" onchange="renderSiswa()">
+                <option value="">-- Semua Kelas --</option>
+              </select>
+              <label class="siswa-show-pass-box">
+                <input id="chkTampilkanPassword" type="checkbox" checked onchange="renderSiswa()" />
+                <span>Tampilkan Password</span>
+              </label>
+              <button class="btn-hapus-kelas" type="button" onclick="hapusSiswaKelasIni()">
+                &#128100;- Hapus Siswa Kelas Ini
+              </button>
+              <button class="btn-hapus-semua" type="button" onclick="hapusSemuaSiswa()">
+                &#128465; Hapus Semua Siswa
+              </button>
             </div>
 
-            <h2 class="card-title">Tambah Siswa Manual</h2>
-            <form id="formSiswa" onsubmit="simpanSiswa(event)">
-              <div class="form-grid">
-                <div class="field"><label>NISN</label><input id="s_nisn" /></div>
-                <div class="field"><label>NIS</label><input id="s_nis" /></div>
-                <div class="field"><label>Nomor Peserta</label><input id="s_nopes" placeholder="CBT-26-003" /></div>
-                <div class="field"><label>Nama Lengkap</label><input id="s_nama" /></div>
-                <div class="field"><label>Kelas</label><input id="s_kelas" placeholder="XII IPA 1" /></div>
-                <div class="field"><label>Ruang Ujian</label><input id="s_ruang" placeholder="Ruang 01" /></div>
-                <div class="field">
-                  <label>Jenis Kelamin</label>
-                  <select id="s_jk">
-                    <option value="L">Laki-laki (L)</option>
-                    <option value="P">Perempuan (P)</option>
-                  </select>
-                </div>
-                <div class="field"><label>Password Ujian</label><input id="s_pass" value="siswa123" /></div>
-              </div>
-              <button class="btn btn-primary" type="submit">Simpan Siswa</button>
-            </form>
-          </div>
-
-          <div class="card">
-            <h2 class="card-title">Daftar Siswa</h2>
             <div class="table-wrap">
-              <table>
+              <table class="siswa-table">
                 <thead>
-                  <tr><th>No. Peserta</th><th>NISN</th><th>Nama Siswa</th><th>Kelas</th><th>Ruang</th><th>Aksi</th></tr>
+                  <tr>
+                    <th>NIS</th>
+                    <th>NISN</th>
+                    <th>Nama Lengkap Siswa</th>
+                    <th>Kelas</th>
+                    <th>Username Login</th>
+                    <th>Password</th>
+                    <th>Status Login</th>
+                    <th>Aksi</th>
+                  </tr>
                 </thead>
                 <tbody id="tabelSiswaBody"></tbody>
               </table>
@@ -986,7 +1222,7 @@
             <h2 class="card-title">Tambah Data Kelas</h2>
             <form id="formKelas" onsubmit="simpanKelas(event)">
               <div class="form-grid">
-                <div class="field"><label>Nama Kelas</label><input id="k_nama" placeholder="XII IPA 1" required /></div>
+                <div class="field"><label>Nama Kelas</label><input id="k_nama" placeholder="X" required /></div>
                 <div class="field">
                   <label>Tingkat Kelas</label>
                   <select id="k_tingkat">
@@ -1132,7 +1368,7 @@
           </div>
         </section>
 
-        <!-- 7. BANK SOAL (MANAJEMEN BANK SOAL - GAMBAR 1 & 2) -->
+        <!-- 7. BANK SOAL (MANAJEMEN BANK SOAL) -->
         <section class="page-section" id="sec-bank-soal">
           <div class="bs-header">
             <div>
@@ -1163,6 +1399,19 @@
               </table>
             </div>
           </div>
+
+          <div class="bs-search-bottom no-print">
+            <div class="bs-search-box">
+              <input
+                id="cariBankSoalBawah"
+                type="search"
+                placeholder="Cari bank soal, mapel, kelas, materi, TP, atau guru..."
+                oninput="renderPaketBankSoal()"
+              />
+              <button class="btn btn-light btn-sm" type="button" onclick="resetCariBankSoalBawah()">Reset</button>
+            </div>
+            <div id="infoJumlahBankSoal" style="font-size:0.82rem;color:var(--muted);"></div>
+          </div>
         </section>
 
         <!-- 8. EDIT DAFTAR SOAL (EDITOR & PENGELOLAAN BUTIR SOAL) -->
@@ -1185,7 +1434,6 @@
             </button>
           </div>
 
-          <!-- Filter Bar -->
           <div class="filter-bar-card no-print">
             <div class="filter-row-1">
               <select id="filterBankSoal" class="filter-select-active" onchange="renderTabelEditorSoal()">
@@ -1212,7 +1460,6 @@
             </div>
           </div>
 
-          <!-- Tabel Butir Soal -->
           <div class="card" style="padding:0;overflow:hidden;">
             <div class="table-wrap">
               <table>
@@ -1398,7 +1645,69 @@
     </div>
   </div>
 
-  <!-- MODAL BUAT / EDIT BANK SOAL BARU (GAMBAR 2) -->
+  <!-- MODAL TAMBAH / EDIT SISWA -->
+  <div class="modal-backdrop" id="modalSiswaBackdrop">
+    <div class="modal-card modal-card-bs">
+      <div class="modal-head">
+        <h2 id="modalSiswaTitle" style="margin:0;font-size:1.2rem;font-weight:800;color:#0f172a;">Tambah Siswa</h2>
+        <button class="modal-close-x" type="button" onclick="tutupModalSiswa()">&#10005;</button>
+      </div>
+      <form id="formModalSiswa" onsubmit="simpanModalSiswa(event)">
+        <input type="hidden" id="ms_siswa_id" />
+        <div class="grid-2">
+          <div class="field">
+            <label for="ms_s_nis">NIS</label>
+            <input id="ms_s_nis" placeholder="Contoh: infor260003" />
+          </div>
+          <div class="field">
+            <label for="ms_s_nisn">NISN *</label>
+            <input id="ms_s_nisn" placeholder="Contoh: 0114418405" required />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="ms_s_nama">Nama Lengkap Siswa *</label>
+            <input id="ms_s_nama" placeholder="Nama lengkap siswa" required />
+          </div>
+          <div class="field">
+            <label for="ms_s_kelas">Kelas *</label>
+            <input id="ms_s_kelas" list="listKelasModalSiswa" placeholder="Contoh: X" required />
+            <datalist id="listKelasModalSiswa"></datalist>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="ms_s_user">Username Login</label>
+            <input id="ms_s_user" placeholder="Default: NISN jika kosong" />
+          </div>
+          <div class="field">
+            <label for="ms_s_pass">Password *</label>
+            <input id="ms_s_pass" value="siswa123" required />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="ms_s_ruang">Ruang Ujian</label>
+            <input id="ms_s_ruang" placeholder="Ruang 01" />
+          </div>
+          <div class="field">
+            <label for="ms_s_status">Status Login</label>
+            <select id="ms_s_status">
+              <option value="Offline">Offline</option>
+              <option value="Online">Online</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-footer-actions">
+          <button class="btn-modal-batal" type="button" onclick="tutupModalSiswa()">Batal</button>
+          <button class="btn-modal-simpan" type="submit">&#10003; Simpan Siswa</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL BUAT / EDIT BANK SOAL BARU -->
   <div class="modal-backdrop" id="modalBankSoalBackdrop">
     <div class="modal-card modal-card-bs">
       <div class="modal-head">
@@ -1550,7 +1859,7 @@
     // KONFIGURASI SUPABASE & PASSWORD STANDAR
     // ======================================================
     const SUPABASE_URL = "https://rkadfdrrutainvpupjge.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_EpfAGfvLMmXDZ06sGiDmTw_ZCFrI24i";
+    const SUPABASE_ANON_KEY = "Ysb_publishable_EpfAGfvLMmXDZ06sGiDmTw_ZCFrI24i";
 
     const AKUN_STANDAR = [
       { username: "admin", password: "admin123", nama: "Administrator CBT", role: "admin" },
@@ -1567,9 +1876,9 @@
     }
 
     const STORAGE_KEYS = {
-      kelas: "cbt_pro_data_kelas_v2",
-      paketBankSoal: "cbt_pro_paket_bank_soal_v2",
-      butirEditor: "cbt_pro_butir_editor_v2"
+      kelas: "cbt_pro_data_kelas_v3",
+      paketBankSoal: "cbt_pro_paket_bank_soal_v3",
+      butirEditor: "cbt_pro_butir_editor_v3"
     };
 
     const state = {
@@ -1593,7 +1902,7 @@
       "dasbor": ["Dasbor", "Ringkasan sistem CBT PRO ujian semester"],
       "profil-madrasah": ["Profil Madrasah", "Pengaturan identitas madrasah, logo & semester"],
       "data-guru": ["Data Guru", "Manajemen data guru, pengawas & upload Excel"],
-      "data-siswa": ["Data Siswa", "Manajemen peserta ujian, upload & download Excel"],
+      "data-siswa": ["Manajemen Data Siswa", "Kelola peserta ujian secara manual atau impor massal menggunakan file Excel (.xlsx)"],
       "data-kelas": ["Data Kelas", "Manajemen rombongan belajar, tingkat, jurusan & jumlah siswa"],
       "mata-pelajaran": ["Mata Pelajaran", "Daftar mata pelajaran, upload Excel & KKM"],
       "upload-soal": ["Upload Soal", "Template soal Word, input satuan & import CSV"],
@@ -1709,7 +2018,7 @@
       try {
         const savedKelas = JSON.parse(localStorage.getItem(STORAGE_KEYS.kelas) || "null");
         state.kelas = Array.isArray(savedKelas) ? savedKelas : [
-          { id: 1, nama_kelas: "X MIA 1", tingkat_kelas: "Kelas 10", jurusan: "MIA", jumlah_siswa_manual: null },
+          { id: 1, nama_kelas: "X", tingkat_kelas: "Kelas 10", jurusan: "Reguler", jumlah_siswa_manual: null },
           { id: 2, nama_kelas: "XII IPA 1", tingkat_kelas: "Kelas 12", jurusan: "IPA", jumlah_siswa_manual: null }
         ];
       } catch (_) {
@@ -1865,8 +2174,18 @@
         { id: 2, nip: "198503122015011002", nama_lengkap: "ROHENDI", mapel_ampuh: "Informatika", username: "guru", role: "guru" }
       ];
       state.siswa = [
-        { id: 1, nisn: "0081234561", nis: "2425001", nomor_peserta: "CBT-26-001", nama_lengkap: "Aulia Rahma", kelas: "X MIA 1", ruang_ujian: "Ruang 01", jenis_kelamin: "P", password: "siswa123" },
-        { id: 2, nisn: "0081234562", nis: "2425002", nomor_peserta: "CBT-26-002", nama_lengkap: "Zaki Mubarak", kelas: "X MIA 1", ruang_ujian: "Ruang 01", jenis_kelamin: "L", password: "siswa123" }
+        {
+          id: 1,
+          nis: "infor260003",
+          nisn: "0114418405",
+          nomor_peserta: "CBT-26-001",
+          nama_lengkap: "ABDUL MALIK",
+          kelas: "X",
+          username_login: "0114418405",
+          password: "96307490",
+          status_login: "Offline",
+          ruang_ujian: "Ruang 01"
+        }
       ];
       state.ujian = [
         { id: 1, kode_ujian: "PAS-GJ-2601", judul_ujian: "PAS Ganjil Bahasa Arab", mapel_id: 2, token_ujian: "BAR26A", durasi_menit: 90, status_ujian: "aktif" }
@@ -1875,14 +2194,13 @@
         { id: 1, ujian_id: 1, mapel_id: 2, nomor_urut: 1, pertanyaan: "Arti kata التحية adalah...", opsi_a: "Salam hormat", opsi_b: "Perkenalan", opsi_c: "Pertemuan", opsi_d: "Perpisahan", opsi_e: "Ucapan terima kasih", kunci_jawaban: "A", bobot: 1, info_pembahasan: "At-tahiyyah berarti salam/penghormatan." }
       ];
       state.sesi = [
-        { id: 1, ujian_id: 1, siswa_id: 1, status_sesi: "mengerjakan", pelanggaran_count: 0, catatan_monitoring: "Normal" },
-        { id: 2, ujian_id: 1, siswa_id: 2, status_sesi: "terkunci", pelanggaran_count: 2, catatan_monitoring: "Keluar layar penuh 2x" }
+        { id: 1, ujian_id: 1, siswa_id: 1, status_sesi: "mengerjakan", pelanggaran_count: 0, catatan_monitoring: "Normal" }
       ];
       state.jawaban = [
         { ujian_id: 1, siswa_id: 1, soal_id: 1, jawaban_dipilih: "A" }
       ];
       state.beritaAcara = [
-        { id: 1, nomor_ba: "BA/CBT/2026-01", ujian_id: 1, tanggal_pelaksanaan: "2026-12-11", ruang: "Ruang 01", jumlah_peserta_terdaftar: 2, jumlah_hadir: 2, pengawas_1: "Administrator CBT", pengawas_2: "ROHENDI", catatan_kejadian: "Berjalan lancar." }
+        { id: 1, nomor_ba: "BA/CBT/2026-01", ujian_id: 1, tanggal_pelaksanaan: "2026-12-11", ruang: "Ruang 01", jumlah_peserta_terdaftar: 1, jumlah_hadir: 1, pengawas_1: "Administrator CBT", pengawas_2: "ROHENDI", catatan_kejadian: "Berjalan lancar." }
       ];
     }
 
@@ -1890,6 +2208,7 @@
       renderProfil();
       renderDasbor();
       renderGuru();
+      isiFilterKelasSiswa();
       renderSiswa();
       renderKelas();
       renderMapel();
@@ -1907,7 +2226,274 @@
     }
 
     // ======================================================
-    // MANAJEMEN BANK SOAL (GAMBAR 1 & GAMBAR 2)
+    // MANAJEMEN DATA SISWA (SESUAI GAMBAR)
+    // ======================================================
+    function isiFilterKelasSiswa() {
+      const sel = document.getElementById("filterKelasSiswa");
+      const prev = sel.value;
+      const kelasList = Array.from(new Set([
+        ...state.kelas.map(k => k.nama_kelas),
+        ...state.siswa.map(s => s.kelas)
+      ])).filter(Boolean);
+
+      sel.innerHTML = `<option value="">-- Semua Kelas --</option>` +
+        kelasList.map(k => `<option value="${k}">${k}</option>`).join("");
+      if (prev && kelasList.includes(prev)) sel.value = prev;
+
+      document.getElementById("listKelasModalSiswa").innerHTML =
+        kelasList.map(k => `<option value="${k}"></option>`).join("");
+    }
+
+    function renderSiswa() {
+      const q = (document.getElementById("cariSiswaInput")?.value || "").trim().toLowerCase();
+      const fKelas = document.getElementById("filterKelasSiswa")?.value || "";
+      const showPass = document.getElementById("chkTampilkanPassword")?.checked ?? true;
+
+      const filtered = state.siswa.filter(s => {
+        if (fKelas && (s.kelas || "") !== fKelas) return false;
+        if (q) {
+          const hay = `${s.nis || ""} ${s.nisn || ""} ${s.nama_lengkap || ""} ${s.username_login || ""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const tbody = document.getElementById("tabelSiswaBody");
+      tbody.innerHTML = filtered.map(s => {
+        const passPlain = s.password || "siswa123";
+        const passMasked = "•".repeat(Math.min(Math.max(passPlain.length, 6), 10));
+        const passHtml = showPass
+          ? `<span class="pass-text">${passPlain}</span>`
+          : `<span style="color:var(--muted);">${passMasked}</span>`;
+
+        const statusLogin = s.status_login || "Offline";
+        const statusBadge = statusLogin.toLowerCase() === "online"
+          ? `<span class="status-online-pill">Online</span>`
+          : `<span class="status-offline-pill">Offline</span>`;
+
+        return `
+          <tr>
+            <td><strong>${s.nis || "-"}</strong></td>
+            <td>${s.nisn || "-"}</td>
+            <td>${s.nama_lengkap || "-"}</td>
+            <td><span class="kelas-circle-badge">${s.kelas || "-"}</span></td>
+            <td>${s.username_login || s.nisn || "-"}</td>
+            <td>${passHtml}</td>
+            <td>${statusBadge}</td>
+            <td>
+              <div class="siswa-aksi-btns no-print">
+                <button class="btn-s-lock" type="button" title="Reset Login / Kunci Sesi" onclick="resetLoginSiswa(${s.id})">&#128274;</button>
+                <button class="btn-s-edit" type="button" title="Edit Siswa" onclick="bukaModalSiswa(${s.id})">&#9998;</button>
+                <button class="btn-s-del" type="button" title="Hapus Siswa" onclick="hapusRecord('data_siswa', 'siswa', ${s.id})">&#128465;</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="8" style="text-align:center;padding:20px;color:var(--muted);">Belum ada data siswa sesuai filter.</td></tr>`;
+    }
+
+    function bukaModalSiswa(id = null) {
+      isiFilterKelasSiswa();
+      const form = document.getElementById("formModalSiswa");
+      form.reset();
+      document.getElementById("ms_siswa_id").value = "";
+
+      if (id !== null) {
+        const s = state.siswa.find(x => x.id === id);
+        if (!s) return;
+        document.getElementById("modalSiswaTitle").textContent = "Edit Data Siswa";
+        document.getElementById("ms_siswa_id").value = s.id;
+        document.getElementById("ms_s_nis").value = s.nis || "";
+        document.getElementById("ms_s_nisn").value = s.nisn || "";
+        document.getElementById("ms_s_nama").value = s.nama_lengkap || "";
+        document.getElementById("ms_s_kelas").value = s.kelas || "";
+        document.getElementById("ms_s_user").value = s.username_login || s.nisn || "";
+        document.getElementById("ms_s_pass").value = s.password || "siswa123";
+        document.getElementById("ms_s_ruang").value = s.ruang_ujian || "";
+        document.getElementById("ms_s_status").value = s.status_login || "Offline";
+      } else {
+        document.getElementById("modalSiswaTitle").textContent = "Tambah Siswa";
+        document.getElementById("ms_s_pass").value = "siswa123";
+        document.getElementById("ms_s_status").value = "Offline";
+      }
+
+      document.getElementById("modalSiswaBackdrop").classList.add("open");
+    }
+
+    function tutupModalSiswa() {
+      document.getElementById("modalSiswaBackdrop").classList.remove("open");
+    }
+
+    async function simpanModalSiswa(e) {
+      e.preventDefault();
+      const editId = Number(document.getElementById("ms_siswa_id").value);
+      const nisnVal = document.getElementById("ms_s_nisn").value.trim();
+      const userVal = document.getElementById("ms_s_user").value.trim() || nisnVal;
+
+      const payload = {
+        nis: document.getElementById("ms_s_nis").value.trim() || null,
+        nisn: nisnVal || null,
+        nama_lengkap: document.getElementById("ms_s_nama").value.trim(),
+        kelas: document.getElementById("ms_s_kelas").value.trim(),
+        username_login: userVal || null,
+        password: document.getElementById("ms_s_pass").value.trim() || "siswa123",
+        ruang_ujian: document.getElementById("ms_s_ruang").value.trim() || "Ruang 01",
+        status_login: document.getElementById("ms_s_status").value || "Offline"
+      };
+
+      if (supabaseClient) {
+        if (editId) {
+          const { error } = await supabaseClient.from("data_siswa").update(payload).eq("id", editId);
+          if (error) {
+            showToast("Gagal memperbarui siswa: " + error.message);
+            return;
+          }
+        } else {
+          const { error } = await supabaseClient.from("data_siswa").insert([payload]);
+          if (error) {
+            showToast("Gagal menambah siswa: " + error.message);
+            return;
+          }
+        }
+        await muatSemuaData();
+      } else {
+        if (editId) {
+          const idx = state.siswa.findIndex(x => x.id === editId);
+          if (idx > -1) state.siswa[idx] = { ...state.siswa[idx], ...payload };
+        } else {
+          state.siswa.push({ id: Date.now(), nomor_peserta: `CBT-26-${String(state.siswa.length + 1).padStart(3, "0")}`, ...payload });
+        }
+        isiFilterKelasSiswa();
+        renderSiswa();
+        renderKelas();
+        renderDasbor();
+        renderKartuSiswa();
+      }
+
+      tutupModalSiswa();
+      showToast(editId ? "Data siswa diperbarui." : "Siswa baru ditambahkan.");
+    }
+
+    async function resetLoginSiswa(id) {
+      const sw = state.siswa.find(x => x.id === id);
+      if (!sw) return;
+      if (supabaseClient) {
+        await supabaseClient.from("data_siswa").update({ status_login: "Offline", status_ujian: "belum_mulai" }).eq("id", id);
+        await muatSemuaData();
+      } else {
+        sw.status_login = "Offline";
+        renderSiswa();
+      }
+      showToast(`Status login ${sw.nama_lengkap} direset ke Offline.`);
+    }
+
+    async function hapusSiswaKelasIni() {
+      const fKelas = document.getElementById("filterKelasSiswa")?.value || "";
+      if (!fKelas) {
+        showToast("Pilih kelas pada dropdown '-- Semua Kelas --' terlebih dahulu.");
+        return;
+      }
+      if (!confirm(`Yakin ingin menghapus semua siswa pada kelas "${fKelas}"?`)) return;
+
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from("data_siswa").delete().eq("kelas", fKelas);
+        if (error) {
+          showToast("Gagal hapus siswa kelas ini: " + error.message);
+          return;
+        }
+        await muatSemuaData();
+      } else {
+        state.siswa = state.siswa.filter(s => (s.kelas || "") !== fKelas);
+        isiFilterKelasSiswa();
+        renderSiswa();
+        renderKelas();
+        renderDasbor();
+        renderKartuSiswa();
+      }
+      showToast(`Semua siswa kelas "${fKelas}" dihapus.`);
+    }
+
+    async function hapusSemuaSiswa() {
+      if (!state.siswa.length) {
+        showToast("Data siswa sudah kosong.");
+        return;
+      }
+      if (!confirm("Yakin ingin menghapus SEMUA data siswa?")) return;
+
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from("data_siswa").delete().neq("id", 0);
+        if (error) {
+          showToast("Gagal hapus semua siswa: " + error.message);
+          return;
+        }
+        await muatSemuaData();
+      } else {
+        state.siswa = [];
+        isiFilterKelasSiswa();
+        renderSiswa();
+        renderKelas();
+        renderDasbor();
+        renderKartuSiswa();
+      }
+      showToast("Semua data siswa dihapus.");
+    }
+
+    async function uploadExcelSiswa(e) {
+      const input = e?.target || document.getElementById("excelSiswaFile");
+      const file = input?.files?.[0];
+      if (!file) {
+        showToast("Pilih file Excel siswa terlebih dahulu.");
+        return;
+      }
+      try {
+        const rawRows = await bacaFileExcel(file);
+        const rows = rawRows
+          .filter(r => String(r.nama_lengkap || r.nama || r.nama_lengkap_siswa || "").trim() !== "")
+          .map((r, idx) => {
+            const nisnStr = String(r.nisn || "").trim() || null;
+            return {
+              nis: String(r.nis || "").trim() || null,
+              nisn: nisnStr,
+              nomor_peserta: String(r.nomor_peserta || r.no_peserta || `CBT-26-${idx + 1}`).trim(),
+              nama_lengkap: String(r.nama_lengkap || r.nama || r.nama_lengkap_siswa || "").trim(),
+              kelas: String(r.kelas || "").trim(),
+              username_login: String(r.username_login || r.username || nisnStr || "").trim() || null,
+              password: String(r.password || "siswa123").trim(),
+              status_login: String(r.status_login || "Offline").trim() || "Offline",
+              ruang_ujian: String(r.ruang_ujian || r.ruang || "Ruang 01").trim()
+            };
+          });
+
+        if (!rows.length) {
+          showToast("Tidak ada baris data siswa valid di file Excel.");
+          return;
+        }
+
+        if (supabaseClient) {
+          const { error } = await supabaseClient.from("data_siswa").insert(rows);
+          if (error) {
+            showToast("Gagal upload siswa: " + error.message);
+            return;
+          }
+          await muatSemuaData();
+        } else {
+          rows.forEach((r, idx) => state.siswa.push({ id: Date.now() + idx, ...r }));
+          isiFilterKelasSiswa();
+          renderSiswa();
+          renderKelas();
+          renderDasbor();
+          renderKartuSiswa();
+        }
+        input.value = "";
+        showToast(`${rows.length} data siswa berhasil diimpor dari Excel.`);
+      } catch (err) {
+        console.error(err);
+        showToast("Gagal membaca file Excel siswa.");
+      }
+    }
+
+    // ======================================================
+    // MANAJEMEN BANK SOAL
     // ======================================================
     function isiDropdownBankSoalModal() {
       const mapelSel = document.getElementById("bs_mapel");
@@ -2021,6 +2607,12 @@
       showToast("Bank soal dihapus.");
     }
 
+    function resetCariBankSoalBawah() {
+      const inp = document.getElementById("cariBankSoalBawah");
+      if (inp) inp.value = "";
+      renderPaketBankSoal();
+    }
+
     function bukaSoalDariBankSoal(judulBankSoal) {
       isiFilterEditorSoal();
       document.getElementById("filterBankSoal").value = judulBankSoal;
@@ -2061,8 +2653,20 @@
     }
 
     function renderPaketBankSoal() {
+      const q = (document.getElementById("cariBankSoalBawah")?.value || "").trim().toLowerCase();
+      const filteredPaket = state.paketBankSoal.filter(p => {
+        if (!q) return true;
+        const hay = `${p.judul_bank_soal || ""} ${p.mata_pelajaran || ""} ${p.tingkat_kelas || ""} ${p.materi || ""} ${p.tp || ""} ${p.guru_penyusun || ""}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      const infoEl = document.getElementById("infoJumlahBankSoal");
+      if (infoEl) {
+        infoEl.textContent = `Menampilkan ${filteredPaket.length} dari ${state.paketBankSoal.length} bank soal`;
+      }
+
       const body = document.getElementById("tabelPaketBankSoalBody");
-      body.innerHTML = state.paketBankSoal.map(p => {
+      body.innerHTML = filteredPaket.map(p => {
         const jumlahSoal = state.butirEditor.filter(b => b.bank_soal === p.judul_bank_soal).length;
         const safeJudul = String(p.judul_bank_soal || "").replace(/'/g, "\\'");
 
@@ -2087,7 +2691,7 @@
             </td>
           </tr>
         `;
-      }).join("") || `<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--muted);">Belum ada bank soal. Klik tombol <strong>+ Buat Bank Soal Baru</strong> untuk membuat.</td></tr>`;
+      }).join("") || `<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--muted);">Tidak ada bank soal yang cocok dengan pencarian.</td></tr>`;
     }
 
     // ======================================================
@@ -2416,6 +3020,7 @@
       });
       simpanDataLokalTambahan();
       renderKelas();
+      isiFilterKelasSiswa();
       isiDropdownBankSoalModal();
       isiFilterEditorSoal();
       isiDropdownRelasi();
@@ -2428,6 +3033,7 @@
       state.kelas = state.kelas.filter(k => k.id !== id);
       simpanDataLokalTambahan();
       renderKelas();
+      isiFilterKelasSiswa();
       isiDropdownBankSoalModal();
       isiFilterEditorSoal();
       isiDropdownRelasi();
@@ -2512,14 +3118,13 @@
       } else if (jenis === "siswa") {
         filename = "template-data-siswa.xlsx";
         rows = [{
-          nisn: "0089988771",
-          nis: "2425010",
-          nomor_peserta: "CBT-26-010",
+          nis: "infor260004",
+          nisn: "0114418406",
           nama_lengkap: "Nadia Putri",
-          kelas: "XII IPA 1",
-          ruang_ujian: "Ruang 01",
-          jenis_kelamin: "P",
-          password: "siswa123"
+          kelas: "X",
+          username_login: "0114418406",
+          password: "siswa123",
+          status_login: "Offline"
         }];
       } else if (jenis === "mapel") {
         filename = "template-mata-pelajaran.xlsx";
@@ -2743,120 +3348,6 @@
           <td><button class="btn btn-danger btn-sm" onclick="hapusRecord('data_guru', 'guru', ${g.id})">Hapus</button></td>
         </tr>
       `).join("") || `<tr><td colspan="6">Belum ada data guru.</td></tr>`;
-    }
-
-    async function simpanSiswa(e) {
-      e.preventDefault();
-      const payload = {
-        nisn: document.getElementById("s_nisn").value || null,
-        nis: document.getElementById("s_nis").value || null,
-        nomor_peserta: document.getElementById("s_nopes").value || null,
-        nama_lengkap: document.getElementById("s_nama").value,
-        kelas: document.getElementById("s_kelas").value,
-        ruang_ujian: document.getElementById("s_ruang").value,
-        jenis_kelamin: document.getElementById("s_jk").value,
-        password: document.getElementById("s_pass").value
-      };
-      if (supabaseClient) {
-        const { error } = await supabaseClient.from("data_siswa").insert([payload]);
-        if (error) {
-          showToast("Gagal simpan siswa: " + error.message);
-          return;
-        }
-        await muatSemuaData();
-      } else {
-        state.siswa.push({ id: Date.now(), ...payload });
-        renderSiswa();
-        renderKelas();
-        renderDasbor();
-        renderKartuSiswa();
-      }
-      e.target.reset();
-      showToast("Data siswa tersimpan.");
-    }
-
-    async function uploadExcelSiswa() {
-      const input = document.getElementById("excelSiswaFile");
-      const file = input.files?.[0];
-      if (!file) {
-        showToast("Pilih file Excel siswa terlebih dahulu.");
-        return;
-      }
-      try {
-        const rawRows = await bacaFileExcel(file);
-        const rows = rawRows
-          .filter(r => String(r.nama_lengkap || r.nama || "").trim() !== "")
-          .map(r => ({
-            nisn: String(r.nisn || "").trim() || null,
-            nis: String(r.nis || "").trim() || null,
-            nomor_peserta: String(r.nomor_peserta || r.no_peserta || "").trim() || null,
-            nama_lengkap: String(r.nama_lengkap || r.nama || "").trim(),
-            kelas: String(r.kelas || "").trim(),
-            ruang_ujian: String(r.ruang_ujian || r.ruang || "").trim(),
-            jenis_kelamin: String(r.jenis_kelamin || r.jk || "L").trim(),
-            password: String(r.password || "siswa123").trim()
-          }));
-
-        if (!rows.length) {
-          showToast("Tidak ada baris data siswa valid di file Excel.");
-          return;
-        }
-
-        if (supabaseClient) {
-          const { error } = await supabaseClient.from("data_siswa").insert(rows);
-          if (error) {
-            showToast("Gagal upload siswa: " + error.message);
-            return;
-          }
-          await muatSemuaData();
-        } else {
-          rows.forEach((r, idx) => state.siswa.push({ id: Date.now() + idx, ...r }));
-          renderSiswa();
-          renderKelas();
-          renderDasbor();
-          renderKartuSiswa();
-        }
-        input.value = "";
-        showToast(`${rows.length} data siswa berhasil diupload dari Excel.`);
-      } catch (err) {
-        console.error(err);
-        showToast("Gagal membaca file Excel siswa.");
-      }
-    }
-
-    function downloadExcelSiswa() {
-      if (!window.XLSX) {
-        showToast("Library XLSX tidak tersedia.");
-        return;
-      }
-      const exportRows = state.siswa.map(s => ({
-        nomor_peserta: s.nomor_peserta || "",
-        nisn: s.nisn || "",
-        nis: s.nis || "",
-        nama_lengkap: s.nama_lengkap || "",
-        kelas: s.kelas || "",
-        ruang_ujian: s.ruang_ujian || "",
-        jenis_kelamin: s.jenis_kelamin || "",
-        password: s.password || "siswa123"
-      }));
-      const ws = XLSX.utils.json_to_sheet(exportRows);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "Data Siswa");
-      XLSX.writeFile(wb, "data-siswa-cbt-pro.xlsx");
-      showToast("Data siswa berhasil didownload ke Excel.");
-    }
-
-    function renderSiswa() {
-      document.getElementById("tabelSiswaBody").innerHTML = state.siswa.map(s => `
-        <tr>
-          <td>${s.nomor_peserta || "-"}</td>
-          <td>${s.nisn || "-"}</td>
-          <td>${s.nama_lengkap || "-"}</td>
-          <td>${s.kelas || "-"}</td>
-          <td>${s.ruang_ujian || "-"}</td>
-          <td><button class="btn btn-danger btn-sm" onclick="hapusRecord('data_siswa', 'siswa', ${s.id})">Hapus</button></td>
-        </tr>
-      `).join("") || `<tr><td colspan="6">Belum ada data siswa.</td></tr>`;
     }
 
     async function simpanMapel(e) {

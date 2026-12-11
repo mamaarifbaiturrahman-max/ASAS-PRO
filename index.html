@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Login — CBT PRO Ujian Semester Siswa</title>
+  <title>CBT PRO — Ujian Semester Siswa (Madrasah)</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -81,7 +82,7 @@
       display: none;
     }
 
-    /* Layout Utama (Tersembunyi sebelum login) */
+    /* Layout Utama */
     .app-shell { display: none; min-height: 100vh; }
     .app-shell.active { display: flex; }
 
@@ -108,12 +109,13 @@
       background: var(--primary);
       color: #fff;
       font-weight: 800;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       padding: 8px 10px;
       border-radius: 8px;
+      flex-shrink: 0;
     }
-    .brand-title { font-weight: 700; font-size: 1rem; line-height: 1.2; }
-    .brand-sub { font-size: 0.75rem; color: #94a3b8; }
+    .brand-title { font-weight: 700; font-size: 0.98rem; line-height: 1.2; }
+    .brand-sub { font-size: 0.74rem; color: #94a3b8; }
 
     .nav-group-label {
       font-size: 0.7rem;
@@ -249,6 +251,34 @@
     }
     textarea { min-height: 82px; resize: vertical; }
 
+    .logo-preview-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      background: var(--surface-2);
+      margin-bottom: 12px;
+    }
+    .logo-preview-img {
+      width: 68px;
+      height: 68px;
+      object-fit: contain;
+      border-radius: 8px;
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 4px;
+    }
+
+    .excel-box {
+      padding: 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: var(--surface-2);
+      margin-bottom: 16px;
+    }
+
     .btn {
       border: none;
       border-radius: 8px;
@@ -301,7 +331,10 @@
       border-bottom: 2px solid var(--primary);
       padding-bottom: 8px;
       margin-bottom: 12px;
-      text-align: center;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
     }
     .ba-box {
       border: 1px solid #94a3b8;
@@ -350,8 +383,8 @@
   <section class="login-screen" id="loginScreen">
     <div class="login-card">
       <div class="login-header">
-        <div class="login-badge">CBT PRO MADRASAH</div>
-        <h1 class="login-title">Login Sistem Ujian Semester</h1>
+        <div class="login-badge">MA MA'ARIF BAITURRAHMAN BAGIK PAPAN</div>
+        <h1 class="login-title">Sistem Ujian Semester</h1>
         <p class="login-sub">Masuk untuk mengakses Dasbor, Bank Soal, Monitoring & Laporan</p>
       </div>
 
@@ -379,13 +412,14 @@
     </div>
   </section>
 
-  <!-- APLIKASI UTAMA (MUNCUL SETELAH LOGIN) -->
+  <!-- APLIKASI UTAMA -->
   <div class="app-shell" id="appShell">
     <aside class="sidebar" id="sidebar">
       <div class="brand">
-        <div class="brand-badge">CBT PRO</div>
+        <img id="sidebarLogoImg" class="logo-preview-img" style="width:42px;height:42px;display:none;" alt="Logo Madrasah" />
+        <div class="brand-badge" id="sidebarBadge">CBT PRO</div>
         <div>
-          <div class="brand-title" id="sidebarMadrasah">CBT Semester Siswa</div>
+          <div class="brand-title" id="sidebarMadrasah">MA MA'ARIF BAITURRAHMAN BAGIK PAPAN</div>
           <div class="brand-sub" id="sidebarSemester">TA 2026/2027 • Ganjil</div>
         </div>
       </div>
@@ -494,11 +528,25 @@
           <div class="page-header">
             <div>
               <h1 class="page-title">Profil Madrasah</h1>
-              <p class="page-desc">Identitas lembaga, kepala madrasah, dan periode semester ujian.</p>
+              <p class="page-desc">Identitas lembaga, kepala madrasah, logo madrasah, dan periode semester ujian.</p>
             </div>
           </div>
           <div class="card">
             <form id="formProfilMadrasah" onsubmit="simpanProfilMadrasah(event)">
+              <div class="logo-preview-box">
+                <img id="previewLogoMadrasah" class="logo-preview-img" src="" alt="Preview Logo Madrasah" style="display:none;" />
+                <div style="flex:1;">
+                  <div class="field" style="margin-bottom:4px;">
+                    <label for="pm_logo_file">Upload Logo Madrasah (PNG / JPG / WEBP)</label>
+                    <input id="pm_logo_file" type="file" accept="image/*" onchange="handleUploadLogo(event)" />
+                  </div>
+                  <div style="font-size:0.78rem;color:var(--muted);">
+                    Logo otomatis tampil di sidebar, kartu peserta siswa, dan berita acara.
+                  </div>
+                </div>
+              </div>
+              <input type="hidden" id="pm_logo_url" />
+
               <div class="form-grid">
                 <div class="field"><label>Nama Madrasah</label><input id="pm_nama" /></div>
                 <div class="field"><label>NSM</label><input id="pm_nsm" /></div>
@@ -533,11 +581,24 @@
           <div class="page-header">
             <div>
               <h1 class="page-title">Data Guru</h1>
-              <p class="page-desc">Kelola data guru mata pelajaran, pengawas, dan proktor CBT.</p>
+              <p class="page-desc">Kelola data guru mata pelajaran, pengawas, proktor, dan upload Excel.</p>
             </div>
           </div>
+
           <div class="card">
-            <h2 class="card-title">Tambah / Simpan Guru</h2>
+            <h2 class="card-title">Upload Data Guru (Excel .xlsx / .xls / .csv)</h2>
+            <div class="excel-box">
+              <p style="margin:0 0 8px;font-size:0.84rem;color:#334155;">
+                Kolom header Excel yang didukung: <code>nip</code>, <code>nama_lengkap</code>, <code>jabatan</code>, <code>mapel_ampuh</code>, <code>username</code>, <code>password</code>, <code>role</code>
+              </p>
+              <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+                <input type="file" id="excelGuruFile" accept=".xlsx,.xls,.csv" style="max-width:340px;" />
+                <button class="btn btn-blue" type="button" onclick="uploadExcelGuru()">Upload Excel Guru</button>
+                <button class="btn btn-light btn-sm" type="button" onclick="unduhTemplateExcel('guru')">Download Template Excel</button>
+              </div>
+            </div>
+
+            <h2 class="card-title">Tambah / Simpan Guru Manual</h2>
             <form id="formGuru" onsubmit="simpanGuru(event)">
               <div class="form-grid">
                 <div class="field"><label>NIP</label><input id="g_nip" /></div>
@@ -558,6 +619,7 @@
               <button class="btn btn-primary" type="submit">Simpan Guru</button>
             </form>
           </div>
+
           <div class="card">
             <h2 class="card-title">Daftar Guru</h2>
             <div class="table-wrap">
@@ -576,11 +638,27 @@
           <div class="page-header">
             <div>
               <h1 class="page-title">Data Siswa</h1>
-              <p class="page-desc">Kelola peserta ujian semester, kelas, ruang ujian, dan akun login siswa.</p>
+              <p class="page-desc">Kelola peserta ujian semester, upload format Excel, dan download data siswa ke Excel.</p>
+            </div>
+            <div class="no-print">
+              <button class="btn btn-primary" type="button" onclick="downloadExcelSiswa()">Download Data Siswa (Excel)</button>
             </div>
           </div>
+
           <div class="card">
-            <h2 class="card-title">Tambah Siswa</h2>
+            <h2 class="card-title">Upload Data Siswa (Excel .xlsx / .xls / .csv)</h2>
+            <div class="excel-box">
+              <p style="margin:0 0 8px;font-size:0.84rem;color:#334155;">
+                Kolom header Excel yang didukung: <code>nisn</code>, <code>nis</code>, <code>nomor_peserta</code>, <code>nama_lengkap</code>, <code>kelas</code>, <code>ruang_ujian</code>, <code>jenis_kelamin</code>, <code>password</code>
+              </p>
+              <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+                <input type="file" id="excelSiswaFile" accept=".xlsx,.xls,.csv" style="max-width:340px;" />
+                <button class="btn btn-blue" type="button" onclick="uploadExcelSiswa()">Upload Excel Siswa</button>
+                <button class="btn btn-light btn-sm" type="button" onclick="unduhTemplateExcel('siswa')">Download Template Excel</button>
+              </div>
+            </div>
+
+            <h2 class="card-title">Tambah Siswa Manual</h2>
             <form id="formSiswa" onsubmit="simpanSiswa(event)">
               <div class="form-grid">
                 <div class="field"><label>NISN</label><input id="s_nisn" /></div>
@@ -601,6 +679,7 @@
               <button class="btn btn-primary" type="submit">Simpan Siswa</button>
             </form>
           </div>
+
           <div class="card">
             <h2 class="card-title">Daftar Siswa</h2>
             <div class="table-wrap">
@@ -619,11 +698,24 @@
           <div class="page-header">
             <div>
               <h1 class="page-title">Mata Pelajaran</h1>
-              <p class="page-desc">Daftar mata pelajaran yang diujikan beserta nilai KKM/kriteria ketuntasan.</p>
+              <p class="page-desc">Daftar mata pelajaran yang diujikan, upload format Excel, dan nilai KKM.</p>
             </div>
           </div>
+
           <div class="card">
-            <h2 class="card-title">Tambah Mata Pelajaran</h2>
+            <h2 class="card-title">Upload Mata Pelajaran (Excel .xlsx / .xls / .csv)</h2>
+            <div class="excel-box">
+              <p style="margin:0 0 8px;font-size:0.84rem;color:#334155;">
+                Kolom header Excel yang didukung: <code>kode_mapel</code>, <code>nama_mapel</code>, <code>kelompok</code>, <code>kkm</code>
+              </p>
+              <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+                <input type="file" id="excelMapelFile" accept=".xlsx,.xls,.csv" style="max-width:340px;" />
+                <button class="btn btn-blue" type="button" onclick="uploadExcelMapel()">Upload Excel Mapel</button>
+                <button class="btn btn-light btn-sm" type="button" onclick="unduhTemplateExcel('mapel')">Download Template Excel</button>
+              </div>
+            </div>
+
+            <h2 class="card-title">Tambah Mata Pelajaran Manual</h2>
             <form id="formMapel" onsubmit="simpanMapel(event)">
               <div class="form-grid">
                 <div class="field"><label>Kode Mapel</label><input id="m_kode" placeholder="QH-12" /></div>
@@ -634,6 +726,7 @@
               <button class="btn btn-primary" type="submit">Simpan Mata Pelajaran</button>
             </form>
           </div>
+
           <div class="card">
             <h2 class="card-title">Daftar Mata Pelajaran</h2>
             <div class="table-wrap">
@@ -966,10 +1059,10 @@
 
     const pageMeta = {
       "dasbor": ["Dasbor", "Ringkasan sistem CBT PRO ujian semester"],
-      "profil-madrasah": ["Profil Madrasah", "Pengaturan identitas madrasah & semester"],
-      "data-guru": ["Data Guru", "Manajemen data guru dan pengawas"],
-      "data-siswa": ["Data Siswa", "Manajemen peserta ujian semester"],
-      "mata-pelajaran": ["Mata Pelajaran", "Daftar mata pelajaran dan KKM"],
+      "profil-madrasah": ["Profil Madrasah", "Pengaturan identitas madrasah, logo & semester"],
+      "data-guru": ["Data Guru", "Manajemen data guru, pengawas & upload Excel"],
+      "data-siswa": ["Data Siswa", "Manajemen peserta ujian, upload & download Excel"],
+      "mata-pelajaran": ["Mata Pelajaran", "Daftar mata pelajaran, upload Excel & KKM"],
       "upload-soal": ["Upload Soal", "Input soal satuan & import CSV"],
       "bank-soal": ["Bank Soal", "Seluruh butir soal ujian"],
       "edit-soal": ["Edit Daftar Soal", "Perbarui butir soal, opsi, dan kunci"],
@@ -986,7 +1079,7 @@
       el.textContent = msg;
       el.style.display = "block";
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 3000);
+      window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 3200);
     }
 
     function setDbStatus(connected, text) {
@@ -1011,7 +1104,6 @@
         u => u.username.toLowerCase() === username.toLowerCase() && u.password === password
       );
 
-      // Jika Supabase aktif, cek juga kredensial pada tabel data_guru
       if (!matchedUser && supabaseClient) {
         const { data, error } = await supabaseClient
           .from("data_guru")
@@ -1059,7 +1151,6 @@
       document.getElementById("loginError").style.display = "none";
     }
 
-    // Navigasi menu
     document.querySelectorAll(".nav-item").forEach(btn => {
       btn.addEventListener("click", () => {
         const target = btn.dataset.target;
@@ -1136,7 +1227,8 @@
         kepala_madrasah: "H. Ahmad Fauzi, M.Pd.",
         nip_kamad: "197504122005011003",
         tahun_ajaran: "2026/2027",
-        semester: "Ganjil"
+        semester: "Ganjil",
+        logo_url: ""
       };
       state.mapel = [
         { id: 1, kode_mapel: "FIQ-12", nama_mapel: "Fikih", kelompok: "Agama", kkm: 78 },
@@ -1187,6 +1279,114 @@
       isiDropdownRelasi();
     }
 
+    // Helper baca file Excel (.xlsx, .xls, .csv)
+    function bacaFileExcel(file) {
+      return new Promise((resolve, reject) => {
+        if (!window.XLSX) {
+          reject(new Error("Library XLSX belum termuat."));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const data = new Uint8Array(e.target.result);
+            const workbook = XLSX.read(data, { type: "array" });
+            const firstSheetName = workbook.SheetNames[0];
+            const worksheet = workbook.Sheets[firstSheetName];
+            const jsonRows = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
+            resolve(jsonRows);
+          } catch (err) {
+            reject(err);
+          }
+        };
+        reader.onerror = reject;
+        reader.readAsArrayBuffer(file);
+      });
+    }
+
+    function unduhTemplateExcel(jenis) {
+      if (!window.XLSX) {
+        showToast("Library XLSX tidak tersedia.");
+        return;
+      }
+      let rows = [];
+      let filename = "template.xlsx";
+
+      if (jenis === "guru") {
+        filename = "template-data-guru.xlsx";
+        rows = [{
+          nip: "198501012015011001",
+          nama_lengkap: "Ahmad Fauzi, S.Pd.",
+          jabatan: "Guru Mata Pelajaran",
+          mapel_ampuh: "Fikih",
+          username: "ahmad.fikih",
+          password: "guru123",
+          role: "guru"
+        }];
+      } else if (jenis === "siswa") {
+        filename = "template-data-siswa.xlsx";
+        rows = [{
+          nisn: "0089988771",
+          nis: "2425010",
+          nomor_peserta: "CBT-26-010",
+          nama_lengkap: "Nadia Putri",
+          kelas: "XII IPA 1",
+          ruang_ujian: "Ruang 01",
+          jenis_kelamin: "P",
+          password: "siswa123"
+        }];
+      } else if (jenis === "mapel") {
+        filename = "template-mata-pelajaran.xlsx";
+        rows = [{
+          kode_mapel: "SKI-12",
+          nama_mapel: "Sejarah Kebudayaan Islam",
+          kelompok: "Agama",
+          kkm: 75
+        }];
+      }
+
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Data");
+      XLSX.writeFile(wb, filename);
+      showToast(`Template ${filename} diunduh.`);
+    }
+
+    // Logo Madrasah
+    function terapkanLogoKeUi(logoDataUrl) {
+      const sideImg = document.getElementById("sidebarLogoImg");
+      const sideBadge = document.getElementById("sidebarBadge");
+      const prevImg = document.getElementById("previewLogoMadrasah");
+      document.getElementById("pm_logo_url").value = logoDataUrl || "";
+
+      if (logoDataUrl) {
+        sideImg.src = logoDataUrl;
+        sideImg.style.display = "block";
+        sideBadge.style.display = "none";
+        prevImg.src = logoDataUrl;
+        prevImg.style.display = "block";
+      } else {
+        sideImg.style.display = "none";
+        sideBadge.style.display = "inline-block";
+        prevImg.style.display = "none";
+      }
+    }
+
+    function handleUploadLogo(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (file.size > 1024 * 1024) {
+        showToast("Ukuran logo maksimal 1 MB agar penyimpanan lancar.");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        terapkanLogoKeUi(reader.result);
+        showToast("Logo madrasah dipilih. Klik 'Simpan Profil Madrasah' untuk menyimpan.");
+      };
+      reader.readAsDataURL(file);
+    }
+
     function renderProfil() {
       const p = state.profil;
       if (!p) return;
@@ -1202,6 +1402,7 @@
       document.getElementById("pm_ta").value = p.tahun_ajaran || "";
       document.getElementById("pm_semester").value = p.semester || "Ganjil";
       document.getElementById("pm_alamat").value = p.alamat || "";
+      terapkanLogoKeUi(p.logo_url || "");
     }
 
     async function simpanProfilMadrasah(e) {
@@ -1215,7 +1416,8 @@
         nip_kamad: document.getElementById("pm_nip").value,
         tahun_ajaran: document.getElementById("pm_ta").value,
         semester: document.getElementById("pm_semester").value,
-        alamat: document.getElementById("pm_alamat").value
+        alamat: document.getElementById("pm_alamat").value,
+        logo_url: document.getElementById("pm_logo_url").value || null
       };
 
       if (supabaseClient) {
@@ -1228,9 +1430,10 @@
       } else {
         state.profil = { id: 1, ...payload };
         renderProfil();
+        renderKartuSiswa();
         renderBeritaAcara();
       }
-      showToast("Profil madrasah disimpan.");
+      showToast("Profil madrasah & logo disimpan.");
     }
 
     function renderDasbor() {
@@ -1284,6 +1487,49 @@
       showToast("Data guru tersimpan.");
     }
 
+    async function uploadExcelGuru() {
+      const input = document.getElementById("excelGuruFile");
+      const file = input.files?.[0];
+      if (!file) {
+        showToast("Pilih file Excel guru terlebih dahulu.");
+        return;
+      }
+      try {
+        const rawRows = await bacaFileExcel(file);
+        const rows = rawRows
+          .filter(r => r.nama_lengkap || r.nama)
+          .map(r => ({
+            nip: String(r.nip || "").trim() || null,
+            nama_lengkap: String(r.nama_lengkap || r.nama || "").trim(),
+            jabatan: String(r.jabatan || "Guru Mata Pelajaran").trim(),
+            mapel_ampuh: String(r.mapel_ampuh || r.mapel || "").trim(),
+            username: String(r.username || "").trim() || null,
+            password: String(r.password || "guru123").trim(),
+            role: String(r.role || "guru").trim(),
+            status: "aktif"
+          }));
+
+        if (!rows.length) {
+          showToast("Tidak ada baris data guru valid di file Excel.");
+          return;
+        }
+
+        if (supabaseClient) {
+          await supabaseClient.from("data_guru").insert(rows);
+          await muatSemuaData();
+        } else {
+          rows.forEach((r, idx) => state.guru.push({ id: Date.now() + idx, ...r }));
+          renderGuru();
+          renderDasbor();
+        }
+        input.value = "";
+        showToast(`${rows.length} data guru berhasil diupload dari Excel.`);
+      } catch (err) {
+        console.error(err);
+        showToast("Gagal membaca file Excel guru.");
+      }
+    }
+
     function renderGuru() {
       document.getElementById("tabelGuruBody").innerHTML = state.guru.map(g => `
         <tr>
@@ -1322,6 +1568,72 @@
       showToast("Data siswa tersimpan.");
     }
 
+    async function uploadExcelSiswa() {
+      const input = document.getElementById("excelSiswaFile");
+      const file = input.files?.[0];
+      if (!file) {
+        showToast("Pilih file Excel siswa terlebih dahulu.");
+        return;
+      }
+      try {
+        const rawRows = await bacaFileExcel(file);
+        const rows = rawRows
+          .filter(r => r.nama_lengkap || r.nama)
+          .map(r => ({
+            nisn: String(r.nisn || "").trim() || null,
+            nis: String(r.nis || "").trim() || null,
+            nomor_peserta: String(r.nomor_peserta || r.no_peserta || "").trim() || null,
+            nama_lengkap: String(r.nama_lengkap || r.nama || "").trim(),
+            kelas: String(r.kelas || "").trim(),
+            ruang_ujian: String(r.ruang_ujian || r.ruang || "").trim(),
+            jenis_kelamin: String(r.jenis_kelamin || r.jk || "L").trim(),
+            password: String(r.password || "siswa123").trim()
+          }));
+
+        if (!rows.length) {
+          showToast("Tidak ada baris data siswa valid di file Excel.");
+          return;
+        }
+
+        if (supabaseClient) {
+          await supabaseClient.from("data_siswa").insert(rows);
+          await muatSemuaData();
+        } else {
+          rows.forEach((r, idx) => state.siswa.push({ id: Date.now() + idx, ...r }));
+          renderSiswa();
+          renderDasbor();
+          renderKartuSiswa();
+        }
+        input.value = "";
+        showToast(`${rows.length} data siswa berhasil diupload dari Excel.`);
+      } catch (err) {
+        console.error(err);
+        showToast("Gagal membaca file Excel siswa.");
+      }
+    }
+
+    function downloadExcelSiswa() {
+      if (!window.XLSX) {
+        showToast("Library XLSX tidak tersedia.");
+        return;
+      }
+      const exportRows = state.siswa.map(s => ({
+        nomor_peserta: s.nomor_peserta || "",
+        nisn: s.nisn || "",
+        nis: s.nis || "",
+        nama_lengkap: s.nama_lengkap || "",
+        kelas: s.kelas || "",
+        ruang_ujian: s.ruang_ujian || "",
+        jenis_kelamin: s.jenis_kelamin || "",
+        password: s.password || "siswa123"
+      }));
+      const ws = XLSX.utils.json_to_sheet(exportRows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Data Siswa");
+      XLSX.writeFile(wb, "data-siswa-cbt-pro.xlsx");
+      showToast("Data siswa berhasil didownload ke Excel.");
+    }
+
     function renderSiswa() {
       document.getElementById("tabelSiswaBody").innerHTML = state.siswa.map(s => `
         <tr>
@@ -1353,6 +1665,45 @@
       }
       e.target.reset();
       showToast("Mata pelajaran tersimpan.");
+    }
+
+    async function uploadExcelMapel() {
+      const input = document.getElementById("excelMapelFile");
+      const file = input.files?.[0];
+      if (!file) {
+        showToast("Pilih file Excel mata pelajaran terlebih dahulu.");
+        return;
+      }
+      try {
+        const rawRows = await bacaFileExcel(file);
+        const rows = rawRows
+          .filter(r => r.nama_mapel || r.mapel)
+          .map(r => ({
+            kode_mapel: String(r.kode_mapel || r.kode || "").trim() || null,
+            nama_mapel: String(r.nama_mapel || r.mapel || "").trim(),
+            kelompok: String(r.kelompok || "Umum").trim(),
+            kkm: Number(r.kkm || 75)
+          }));
+
+        if (!rows.length) {
+          showToast("Tidak ada baris mata pelajaran valid di file Excel.");
+          return;
+        }
+
+        if (supabaseClient) {
+          await supabaseClient.from("mata_pelajaran").insert(rows);
+          await muatSemuaData();
+        } else {
+          rows.forEach((r, idx) => state.mapel.push({ id: Date.now() + idx, ...r }));
+          renderMapel();
+          isiDropdownRelasi();
+        }
+        input.value = "";
+        showToast(`${rows.length} mata pelajaran berhasil diupload dari Excel.`);
+      } catch (err) {
+        console.error(err);
+        showToast("Gagal membaca file Excel mata pelajaran.");
+      }
     }
 
     function renderMapel() {
@@ -1703,13 +2054,19 @@
       const sw = state.siswa.find(x => x.id === Number(sel.value)) || state.siswa[0];
       const madrasah = state.profil?.nama_madrasah || "MADRASAH";
       const periode = `${state.profil?.semester || "Semester"} • TA ${state.profil?.tahun_ajaran || ""}`;
+      const logoHtml = state.profil?.logo_url
+        ? `<img src="${state.profil.logo_url}" alt="Logo" class="logo-preview-img" style="width:48px;height:48px;" />`
+        : "";
 
       document.getElementById("areaKartuSiswa").innerHTML = sw ? `
         <div class="kartu-peserta">
           <div class="kartu-kop">
-            <div style="font-weight:800;font-size:1rem;">KARTU PESERTA UJIAN SEMESTER</div>
-            <div style="font-size:0.85rem;color:var(--primary);font-weight:700;">${madrasah}</div>
-            <div style="font-size:0.75rem;color:var(--muted);">${periode}</div>
+            ${logoHtml}
+            <div>
+              <div style="font-weight:800;font-size:0.98rem;">KARTU PESERTA UJIAN SEMESTER</div>
+              <div style="font-size:0.84rem;color:var(--primary);font-weight:700;">${madrasah}</div>
+              <div style="font-size:0.74rem;color:var(--muted);">${periode}</div>
+            </div>
           </div>
           <table style="font-size:0.85rem;">
             <tr><td style="border:none;padding:4px 0;width:120px;color:var(--muted);">No. Peserta</td><td style="border:none;padding:4px 0;"><strong>${sw.nomor_peserta || "-"}</strong></td></tr>
@@ -1751,9 +2108,14 @@
       const ba = state.beritaAcara[0];
       const u = state.ujian.find(x => x.id === ba?.ujian_id);
       const m = state.profil;
+      const logoHtml = m?.logo_url
+        ? `<img src="${m.logo_url}" alt="Logo Madrasah" style="width:54px;height:54px;object-fit:contain;margin-bottom:6px;" /><br/>`
+        : "";
+
       document.getElementById("areaPreviewBA").innerHTML = ba ? `
         <div class="ba-box">
           <div style="text-align:center;border-bottom:2px solid #0f172a;padding-bottom:10px;margin-bottom:14px;">
+            ${logoHtml}
             <div style="font-weight:800;font-size:1.05rem;">BERITA ACARA PELAKSANAAN UJIAN SEMESTER (CBT PRO)</div>
             <div style="font-size:0.9rem;">${m?.nama_madrasah || "Madrasah"} • TA ${m?.tahun_ajaran || "-"} (${m?.semester || "-"})</div>
             <div style="font-size:0.82rem;color:var(--muted);">Nomor: ${ba.nomor_ba || "-"}</div>
@@ -1804,7 +2166,6 @@
       showToast("Data dihapus.");
     }
 
-    // Cek sesi login aktif saat halaman dibuka
     const savedSession = sessionStorage.getItem("cbt_pro_user");
     if (savedSession) {
       try {

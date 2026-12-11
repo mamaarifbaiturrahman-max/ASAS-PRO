@@ -383,8 +383,8 @@
   <section class="login-screen" id="loginScreen">
     <div class="login-card">
       <div class="login-header">
-        <div class="login-badge">MA MA'ARIF BAITURRAHMAN BAGIK PAPAN</div>
-        <h1 class="login-title">Sistem Ujian Semester</h1>
+        <div class="login-badge">CBT PRO MADRASAH</div>
+        <h1 class="login-title">Login Sistem Ujian Semester</h1>
         <p class="login-sub">Masuk untuk mengakses Dasbor, Bank Soal, Monitoring & Laporan</p>
       </div>
 
@@ -419,7 +419,7 @@
         <img id="sidebarLogoImg" class="logo-preview-img" style="width:42px;height:42px;display:none;" alt="Logo Madrasah" />
         <div class="brand-badge" id="sidebarBadge">CBT PRO</div>
         <div>
-          <div class="brand-title" id="sidebarMadrasah">MA MA'ARIF BAITURRAHMAN BAGIK PAPAN</div>
+          <div class="brand-title" id="sidebarMadrasah">CBT Semester Siswa</div>
           <div class="brand-sub" id="sidebarSemester">TA 2026/2027 • Ganjil</div>
         </div>
       </div>
@@ -431,6 +431,7 @@
       <div class="nav-group-label">Master Data</div>
       <button class="nav-item" data-target="data-guru">Data Guru</button>
       <button class="nav-item" data-target="data-siswa">Data Siswa</button>
+      <button class="nav-item" data-target="data-kelas">Data Kelas</button>
       <button class="nav-item" data-target="mata-pelajaran">Mata Pelajaran</button>
 
       <div class="nav-group-label">Soal & Ujian</div>
@@ -693,6 +694,60 @@
           </div>
         </section>
 
+        <!-- MASTER DATA: DATA KELAS -->
+        <section class="page-section" id="sec-data-kelas">
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Data Kelas</h1>
+              <p class="page-desc">Kelola rombongan belajar / kelas beserta tingkat, jurusan, dan jumlah siswa.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Tambah Data Kelas</h2>
+            <form id="formKelas" onsubmit="simpanKelas(event)">
+              <div class="form-grid">
+                <div class="field"><label>Nama Kelas</label><input id="k_nama" placeholder="XII IPA 1" required /></div>
+                <div class="field">
+                  <label>Tingkat Kelas</label>
+                  <select id="k_tingkat">
+                    <option value="X">X</option>
+                    <option value="XI">XI</option>
+                    <option value="XII">XII</option>
+                    <option value="VII">VII</option>
+                    <option value="VIII">VIII</option>
+                    <option value="IX">IX</option>
+                  </select>
+                </div>
+                <div class="field"><label>Jurusan</label><input id="k_jurusan" placeholder="IPA / IPS / Keagamaan / Reguler" /></div>
+                <div class="field">
+                  <label>Jumlah Siswa Manual (Opsional jika otomatis dari Data Siswa)</label>
+                  <input id="k_jumlah" type="number" min="0" placeholder="Otomatis dari Data Siswa jika kosong" />
+                </div>
+              </div>
+              <button class="btn btn-primary" type="submit">Simpan Data Kelas</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Daftar Kelas</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nama Kelas</th>
+                    <th>Tingkat Kelas</th>
+                    <th>Jurusan</th>
+                    <th>Jumlah Siswa</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="tabelKelasBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
         <!-- 5. MATA PELAJARAN -->
         <section class="page-section" id="sec-mata-pelajaran">
           <div class="page-header">
@@ -743,7 +798,12 @@
           <div class="page-header">
             <div>
               <h1 class="page-title">Upload Soal</h1>
-              <p class="page-desc">Input soal satuan atau import massal soal berformat CSV ke Supabase.</p>
+              <p class="page-desc">Download template soal Word, input soal satuan, atau import massal soal CSV.</p>
+            </div>
+            <div class="no-print">
+              <button class="btn btn-blue" type="button" onclick="downloadTemplateSoalWord()">
+                Download Template Soal (Word .doc)
+              </button>
             </div>
           </div>
 
@@ -797,10 +857,70 @@
           <div class="page-header">
             <div>
               <h1 class="page-title">Bank Soal</h1>
-              <p class="page-desc">Arsip seluruh soal ujian semester yang tersimpan di database.</p>
+              <p class="page-desc">Buat paket bank soal kurikulum & arsip seluruh butir soal ujian semester.</p>
             </div>
           </div>
+
           <div class="card">
+            <h2 class="card-title">Buat Bank Soal</h2>
+            <form id="formBuatBankSoal" onsubmit="simpanPaketBankSoal(event)">
+              <div class="form-grid">
+                <div class="field">
+                  <label>Judul Bank Soal</label>
+                  <input id="bs_judul" placeholder="Contoh: Bank Soal PAS Fikih Kelas XII" required />
+                </div>
+                <div class="field">
+                  <label>Mata Pelajaran</label>
+                  <input id="bs_mapel" list="listMapelBankSoal" placeholder="Pilih atau ketik mata pelajaran" required />
+                  <datalist id="listMapelBankSoal"></datalist>
+                </div>
+                <div class="field">
+                  <label>Tingkat atau Kelas</label>
+                  <input id="bs_kelas" list="listKelasBankSoal" placeholder="Contoh: XII / XII IPA 1" required />
+                  <datalist id="listKelasBankSoal"></datalist>
+                </div>
+                <div class="field">
+                  <label>Guru Penyusun</label>
+                  <input id="bs_guru" list="listGuruBankSoal" placeholder="Nama guru penyusun" required />
+                  <datalist id="listGuruBankSoal"></datalist>
+                </div>
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label>Materi</label>
+                  <textarea id="bs_materi" placeholder="Pokok materi / bab yang diujikan..." required></textarea>
+                </div>
+                <div class="field">
+                  <label>TP (Tujuan Pembelajaran)</label>
+                  <textarea id="bs_tp" placeholder="Rumusan Tujuan Pembelajaran (TP)..." required></textarea>
+                </div>
+              </div>
+              <button class="btn btn-primary" type="submit">Simpan Bank Soal</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Daftar Bank Soal Tersimpan</h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Judul Bank Soal</th>
+                    <th>Mata Pelajaran</th>
+                    <th>Tingkat / Kelas</th>
+                    <th>Guru Penyusun</th>
+                    <th>Materi</th>
+                    <th>TP</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="tabelPaketBankSoalBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Daftar Butir Soal</h2>
             <div class="table-wrap">
               <table>
                 <thead>
@@ -1043,14 +1163,21 @@
       supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     }
 
+    const STORAGE_KEYS = {
+      kelas: "cbt_pro_data_kelas_v1",
+      paketBankSoal: "cbt_pro_paket_bank_soal_v1"
+    };
+
     const state = {
       sessionUser: null,
       profil: null,
       guru: [],
       siswa: [],
+      kelas: [],
       mapel: [],
       ujian: [],
       soal: [],
+      paketBankSoal: [],
       sesi: [],
       jawaban: [],
       hasil: [],
@@ -1062,9 +1189,10 @@
       "profil-madrasah": ["Profil Madrasah", "Pengaturan identitas madrasah, logo & semester"],
       "data-guru": ["Data Guru", "Manajemen data guru, pengawas & upload Excel"],
       "data-siswa": ["Data Siswa", "Manajemen peserta ujian, upload & download Excel"],
+      "data-kelas": ["Data Kelas", "Manajemen rombongan belajar, tingkat, jurusan & jumlah siswa"],
       "mata-pelajaran": ["Mata Pelajaran", "Daftar mata pelajaran, upload Excel & KKM"],
-      "upload-soal": ["Upload Soal", "Input soal satuan & import CSV"],
-      "bank-soal": ["Bank Soal", "Seluruh butir soal ujian"],
+      "upload-soal": ["Upload Soal", "Template soal Word, input satuan & import CSV"],
+      "bank-soal": ["Bank Soal", "Buat bank soal (TP, materi, penyusun) & daftar butir soal"],
       "edit-soal": ["Edit Daftar Soal", "Perbarui butir soal, opsi, dan kunci"],
       "info-soal": ["Info Soal", "Rekap butir soal dan bobot"],
       "manajemen-ujian": ["Manajemen Ujian", "Jadwal, token, durasi, dan status ujian"],
@@ -1171,7 +1299,42 @@
       document.getElementById("sidebar").classList.toggle("open");
     });
 
+    function muatDataLokalTambahan() {
+      try {
+        const savedKelas = JSON.parse(localStorage.getItem(STORAGE_KEYS.kelas) || "null");
+        state.kelas = Array.isArray(savedKelas) ? savedKelas : [
+          { id: 1, nama_kelas: "XII IPA 1", tingkat_kelas: "XII", jurusan: "IPA", jumlah_siswa_manual: null }
+        ];
+      } catch (_) {
+        state.kelas = [{ id: 1, nama_kelas: "XII IPA 1", tingkat_kelas: "XII", jurusan: "IPA", jumlah_siswa_manual: null }];
+      }
+
+      try {
+        const savedPaket = JSON.parse(localStorage.getItem(STORAGE_KEYS.paketBankSoal) || "null");
+        state.paketBankSoal = Array.isArray(savedPaket) ? savedPaket : [
+          {
+            id: 1,
+            judul_bank_soal: "Bank Soal PAS Ganjil Fikih",
+            mata_pelajaran: "Fikih",
+            tingkat_kelas: "XII / XII IPA 1",
+            guru_penyusun: "Siti Aminah, S.Pd.",
+            materi: "Ketentuan Shalat, Zakat Mal, dan Muamalah",
+            tp: "Menganalisis ketentuan hukum ibadah dan muamalah dalam kehidupan sehari-hari"
+          }
+        ];
+      } catch (_) {
+        state.paketBankSoal = [];
+      }
+    }
+
+    function simpanDataLokalTambahan() {
+      localStorage.setItem(STORAGE_KEYS.kelas, JSON.stringify(state.kelas));
+      localStorage.setItem(STORAGE_KEYS.paketBankSoal, JSON.stringify(state.paketBankSoal));
+    }
+
     async function muatSemuaData() {
+      muatDataLokalTambahan();
+
       if (!supabaseClient) {
         setDbStatus(false, "Supabase: Mode Pratinjau (Isi URL & Key)");
         muatDataPratinjau();
@@ -1268,8 +1431,10 @@
       renderDasbor();
       renderGuru();
       renderSiswa();
+      renderKelas();
       renderMapel();
       renderUjian();
+      renderPaketBankSoal();
       renderSoal();
       renderInfoSoal();
       renderMonitoring();
@@ -1277,6 +1442,165 @@
       renderKartuSiswa();
       renderBeritaAcara();
       isiDropdownRelasi();
+    }
+
+    // Download Template Soal Format Word (.doc)
+    function downloadTemplateSoalWord() {
+      const namaMadrasah = state.profil?.nama_madrasah || "Madrasah";
+      const htmlDoc = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:w="urn:schemas-microsoft-com:office:word"
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head>
+          <meta charset="utf-8" />
+          <title>Template Soal CBT PRO</title>
+          <style>
+            body { font-family: Calibri, Arial, sans-serif; line-height: 1.5; color: #0f172a; }
+            h1 { font-size: 16pt; margin-bottom: 4px; }
+            .meta { font-size: 10pt; color: #475569; margin-bottom: 14px; }
+            .soal-block { border: 1px solid #cbd5e1; padding: 10px; margin-bottom: 12px; }
+            .kunci { font-weight: bold; color: #0f766e; }
+          </style>
+        </head>
+        <body>
+          <h1>TEMPLATE SOAL UJIAN SEMESTER (CBT PRO)</h1>
+          <div class="meta">Satuan Pendidikan: ${namaMadrasah} • Format Dokumen Word (.doc)</div>
+          <p><strong>Petunjuk Pengisian:</strong> Salin blok soal di bawah ini untuk menyusun naskah soal sebelum dipindahkan ke sistem/CSV.</p>
+
+          <div class="soal-block">
+            <p><strong>Nomor Soal:</strong> 1 &nbsp;|&nbsp; <strong>Bobot:</strong> 1.0 &nbsp;|&nbsp; <span class="kunci">Kunci Jawaban: B</span></p>
+            <p><strong>Pertanyaan:</strong> Tuliskan teks pertanyaan di sini...</p>
+            <p>A. Pilihan jawaban A<br/>
+               B. Pilihan jawaban B<br/>
+               C. Pilihan jawaban C<br/>
+               D. Pilihan jawaban D<br/>
+               E. Pilihan jawaban E</p>
+            <p><em>Info / Pembahasan: Tuliskan pembahasan singkat soal di sini.</em></p>
+          </div>
+
+          <div class="soal-block">
+            <p><strong>Nomor Soal:</strong> 2 &nbsp;|&nbsp; <strong>Bobot:</strong> 1.0 &nbsp;|&nbsp; <span class="kunci">Kunci Jawaban: A</span></p>
+            <p><strong>Pertanyaan:</strong> Tuliskan pertanyaan nomor berikutnya...</p>
+            <p>A. Pilihan jawaban A<br/>
+               B. Pilihan jawaban B<br/>
+               C. Pilihan jawaban C<br/>
+               D. Pilihan jawaban D<br/>
+               E. Pilihan jawaban E</p>
+            <p><em>Info / Pembahasan: Tuliskan pembahasan singkat soal di sini.</em></p>
+          </div>
+        </body>
+        </html>
+      `;
+
+      const blob = new Blob(["\ufeff", htmlDoc], { type: "application/msword;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "template-soal-cbt-pro.doc";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Template soal format Word (.doc) diunduh.");
+    }
+
+    // Data Kelas
+    function simpanKelas(e) {
+      e.preventDefault();
+      const namaKelas = document.getElementById("k_nama").value.trim();
+      const tingkatKelas = document.getElementById("k_tingkat").value;
+      const jurusan = document.getElementById("k_jurusan").value.trim();
+      const jumlahRaw = document.getElementById("k_jumlah").value;
+      const jumlahManual = jumlahRaw !== "" ? Math.max(0, Number(jumlahRaw)) : null;
+
+      if (!namaKelas) return;
+      state.kelas.push({
+        id: Date.now(),
+        nama_kelas: namaKelas,
+        tingkat_kelas: tingkatKelas,
+        jurusan: jurusan || "-",
+        jumlah_siswa_manual: jumlahManual
+      });
+      simpanDataLokalTambahan();
+      renderKelas();
+      isiDropdownRelasi();
+      e.target.reset();
+      showToast("Data kelas disimpan.");
+    }
+
+    function hapusKelas(id) {
+      if (!confirm("Yakin ingin menghapus data kelas ini?")) return;
+      state.kelas = state.kelas.filter(k => k.id !== id);
+      simpanDataLokalTambahan();
+      renderKelas();
+      isiDropdownRelasi();
+      showToast("Data kelas dihapus.");
+    }
+
+    function renderKelas() {
+      const body = document.getElementById("tabelKelasBody");
+      body.innerHTML = state.kelas.map(k => {
+        const jumlahDariSiswa = state.siswa.filter(
+          s => (s.kelas || "").trim().toLowerCase() === (k.nama_kelas || "").trim().toLowerCase()
+        ).length;
+        const jumlahTampil = k.jumlah_siswa_manual !== null && k.jumlah_siswa_manual !== undefined
+          ? k.jumlah_siswa_manual
+          : jumlahDariSiswa;
+
+        return `
+          <tr>
+            <td><strong>${k.nama_kelas || "-"}</strong></td>
+            <td>${k.tingkat_kelas || "-"}</td>
+            <td>${k.jurusan || "-"}</td>
+            <td><span class="badge badge-ok">${jumlahTampil} siswa</span></td>
+            <td>
+              <button class="btn btn-danger btn-sm" type="button" onclick="hapusKelas(${k.id})">Hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="5">Belum ada data kelas.</td></tr>`;
+    }
+
+    // Buat Bank Soal (Paket Bank Soal)
+    function simpanPaketBankSoal(e) {
+      e.preventDefault();
+      const paket = {
+        id: Date.now(),
+        judul_bank_soal: document.getElementById("bs_judul").value.trim(),
+        mata_pelajaran: document.getElementById("bs_mapel").value.trim(),
+        tingkat_kelas: document.getElementById("bs_kelas").value.trim(),
+        guru_penyusun: document.getElementById("bs_guru").value.trim(),
+        materi: document.getElementById("bs_materi").value.trim(),
+        tp: document.getElementById("bs_tp").value.trim()
+      };
+      state.paketBankSoal.unshift(paket);
+      simpanDataLokalTambahan();
+      renderPaketBankSoal();
+      e.target.reset();
+      showToast("Bank soal berhasil dibuat dan disimpan.");
+    }
+
+    function hapusPaketBankSoal(id) {
+      if (!confirm("Yakin ingin menghapus bank soal ini?")) return;
+      state.paketBankSoal = state.paketBankSoal.filter(p => p.id !== id);
+      simpanDataLokalTambahan();
+      renderPaketBankSoal();
+      showToast("Bank soal dihapus.");
+    }
+
+    function renderPaketBankSoal() {
+      const body = document.getElementById("tabelPaketBankSoalBody");
+      body.innerHTML = state.paketBankSoal.map(p => `
+        <tr>
+          <td><strong>${p.judul_bank_soal || "-"}</strong></td>
+          <td>${p.mata_pelajaran || "-"}</td>
+          <td>${p.tingkat_kelas || "-"}</td>
+          <td>${p.guru_penyusun || "-"}</td>
+          <td>${p.materi || "-"}</td>
+          <td>${p.tp || "-"}</td>
+          <td>
+            <button class="btn btn-danger btn-sm" type="button" onclick="hapusPaketBankSoal(${p.id})">Hapus</button>
+          </td>
+        </tr>
+      `).join("") || `<tr><td colspan="7">Belum ada bank soal dibuat.</td></tr>`;
     }
 
     // Helper baca file Excel (.xlsx, .xls, .csv)
@@ -1293,8 +1617,16 @@
             const workbook = XLSX.read(data, { type: "array" });
             const firstSheetName = workbook.SheetNames[0];
             const worksheet = workbook.Sheets[firstSheetName];
-            const jsonRows = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
-            resolve(jsonRows);
+            const rawRows = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
+            const normalizedRows = rawRows.map(row => {
+              const clean = {};
+              Object.keys(row).forEach(k => {
+                const key = String(k).trim().toLowerCase().replace(/\s+/g, "_");
+                clean[key] = row[k];
+              });
+              return clean;
+            });
+            resolve(normalizedRows);
           } catch (err) {
             reject(err);
           }
@@ -1421,10 +1753,16 @@
       };
 
       if (supabaseClient) {
+        let res;
         if (state.profil?.id) {
-          await supabaseClient.from("profil_madrasah").update(payload).eq("id", state.profil.id);
+          res = await supabaseClient.from("profil_madrasah").update(payload).eq("id", state.profil.id).select();
         } else {
-          await supabaseClient.from("profil_madrasah").insert([payload]);
+          res = await supabaseClient.from("profil_madrasah").insert([payload]).select();
+        }
+        if (res.error) {
+          console.error(res.error);
+          showToast("Gagal simpan profil: " + res.error.message);
+          return;
         }
         await muatSemuaData();
       } else {
@@ -1476,12 +1814,17 @@
         status: "aktif"
       };
       if (supabaseClient) {
-        await supabaseClient.from("data_guru").insert([payload]);
+        const { error } = await supabaseClient.from("data_guru").insert([payload]);
+        if (error) {
+          showToast("Gagal simpan guru: " + error.message);
+          return;
+        }
         await muatSemuaData();
       } else {
         state.guru.push({ id: Date.now(), ...payload });
         renderGuru();
         renderDasbor();
+        isiDropdownRelasi();
       }
       e.target.reset();
       showToast("Data guru tersimpan.");
@@ -1497,7 +1840,7 @@
       try {
         const rawRows = await bacaFileExcel(file);
         const rows = rawRows
-          .filter(r => r.nama_lengkap || r.nama)
+          .filter(r => String(r.nama_lengkap || r.nama || "").trim() !== "")
           .map(r => ({
             nip: String(r.nip || "").trim() || null,
             nama_lengkap: String(r.nama_lengkap || r.nama || "").trim(),
@@ -1515,12 +1858,17 @@
         }
 
         if (supabaseClient) {
-          await supabaseClient.from("data_guru").insert(rows);
+          const { error } = await supabaseClient.from("data_guru").insert(rows);
+          if (error) {
+            showToast("Gagal upload guru: " + error.message);
+            return;
+          }
           await muatSemuaData();
         } else {
           rows.forEach((r, idx) => state.guru.push({ id: Date.now() + idx, ...r }));
           renderGuru();
           renderDasbor();
+          isiDropdownRelasi();
         }
         input.value = "";
         showToast(`${rows.length} data guru berhasil diupload dari Excel.`);
@@ -1556,11 +1904,16 @@
         password: document.getElementById("s_pass").value
       };
       if (supabaseClient) {
-        await supabaseClient.from("data_siswa").insert([payload]);
+        const { error } = await supabaseClient.from("data_siswa").insert([payload]);
+        if (error) {
+          showToast("Gagal simpan siswa: " + error.message);
+          return;
+        }
         await muatSemuaData();
       } else {
         state.siswa.push({ id: Date.now(), ...payload });
         renderSiswa();
+        renderKelas();
         renderDasbor();
         renderKartuSiswa();
       }
@@ -1578,7 +1931,7 @@
       try {
         const rawRows = await bacaFileExcel(file);
         const rows = rawRows
-          .filter(r => r.nama_lengkap || r.nama)
+          .filter(r => String(r.nama_lengkap || r.nama || "").trim() !== "")
           .map(r => ({
             nisn: String(r.nisn || "").trim() || null,
             nis: String(r.nis || "").trim() || null,
@@ -1596,11 +1949,16 @@
         }
 
         if (supabaseClient) {
-          await supabaseClient.from("data_siswa").insert(rows);
+          const { error } = await supabaseClient.from("data_siswa").insert(rows);
+          if (error) {
+            showToast("Gagal upload siswa: " + error.message);
+            return;
+          }
           await muatSemuaData();
         } else {
           rows.forEach((r, idx) => state.siswa.push({ id: Date.now() + idx, ...r }));
           renderSiswa();
+          renderKelas();
           renderDasbor();
           renderKartuSiswa();
         }
@@ -1656,7 +2014,11 @@
         kkm: Number(document.getElementById("m_kkm").value || 75)
       };
       if (supabaseClient) {
-        await supabaseClient.from("mata_pelajaran").insert([payload]);
+        const { error } = await supabaseClient.from("mata_pelajaran").insert([payload]);
+        if (error) {
+          showToast("Gagal simpan mapel: " + error.message);
+          return;
+        }
         await muatSemuaData();
       } else {
         state.mapel.push({ id: Date.now(), ...payload });
@@ -1677,7 +2039,7 @@
       try {
         const rawRows = await bacaFileExcel(file);
         const rows = rawRows
-          .filter(r => r.nama_mapel || r.mapel)
+          .filter(r => String(r.nama_mapel || r.mapel || "").trim() !== "")
           .map(r => ({
             kode_mapel: String(r.kode_mapel || r.kode || "").trim() || null,
             nama_mapel: String(r.nama_mapel || r.mapel || "").trim(),
@@ -1691,7 +2053,11 @@
         }
 
         if (supabaseClient) {
-          await supabaseClient.from("mata_pelajaran").insert(rows);
+          const { error } = await supabaseClient.from("mata_pelajaran").insert(rows);
+          if (error) {
+            showToast("Gagal upload mapel: " + error.message);
+            return;
+          }
           await muatSemuaData();
         } else {
           rows.forEach((r, idx) => state.mapel.push({ id: Date.now() + idx, ...r }));
@@ -2152,12 +2518,23 @@
       document.getElementById("so_mapel").innerHTML = mapelOpts || `<option value="">-</option>`;
       document.getElementById("u_mapel").innerHTML = mapelOpts || `<option value="">-</option>`;
       document.getElementById("ba_ujian").innerHTML = ujianOpts || `<option value="">-</option>`;
+
+      document.getElementById("listMapelBankSoal").innerHTML = state.mapel
+        .map(m => `<option value="${m.nama_mapel || ""}"></option>`).join("");
+      document.getElementById("listKelasBankSoal").innerHTML = state.kelas
+        .map(k => `<option value="${k.nama_kelas || ""}"></option>`).join("");
+      document.getElementById("listGuruBankSoal").innerHTML = state.guru
+        .map(g => `<option value="${g.nama_lengkap || ""}"></option>`).join("");
     }
 
     async function hapusRecord(tableName, stateKey, id) {
       if (!confirm("Yakin ingin menghapus data ini?")) return;
       if (supabaseClient) {
-        await supabaseClient.from(tableName).delete().eq("id", id);
+        const { error } = await supabaseClient.from(tableName).delete().eq("id", id);
+        if (error) {
+          showToast("Gagal menghapus: " + error.message);
+          return;
+        }
         await muatSemuaData();
       } else {
         state[stateKey] = state[stateKey].filter(item => item.id !== id);

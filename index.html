@@ -420,6 +420,140 @@
       border-left-color: var(--primary);
     }
 
+    /* ================= MENU ADMIN KIRI HIJAU 3D ================= */
+    #appShell.active {
+      perspective: 1400px;
+      background: linear-gradient(145deg, #e7f5ee 0%, #f1f5f9 55%, #e2ece7 100%);
+    }
+
+    #appShell.active .sidebar {
+      width: calc(var(--sidebar-w) + 8px);
+      background: linear-gradient(180deg, #065f46 0%, #047857 52%, #064e3b 100%);
+      color: #ecfdf5;
+      border-right: 1px solid rgba(167, 243, 208, 0.28);
+      transform-style: preserve-3d;
+      transform: translateZ(0) rotateY(1.2deg);
+      box-shadow:
+        10px 0 28px rgba(6, 78, 59, 0.24),
+        inset -2px 0 6px rgba(0, 0, 0, 0.22),
+        inset 1px 0 0 rgba(167, 243, 208, 0.24);
+      padding-bottom: 20px;
+    }
+
+    #appShell.active .sidebar .brand {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(6, 78, 59, 0.35));
+      border-bottom: 1px solid rgba(167, 243, 208, 0.22);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 6px 14px rgba(2, 44, 34, 0.25);
+      margin: 12px 12px 6px;
+      border-radius: 14px;
+    }
+
+    #appShell.active .sidebar .brand-badge {
+      background: linear-gradient(145deg, #34d399, #059669);
+      color: #052e16;
+      font-weight: 800;
+      box-shadow:
+        0 4px 0 #064e3b,
+        0 8px 16px rgba(2, 44, 34, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      transform: translateY(-1px);
+    }
+
+    #appShell.active .sidebar .brand-title {
+      color: #ffffff;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+    }
+
+    #appShell.active .sidebar .brand-sub {
+      color: #a7f3d0;
+    }
+
+    #appShell.active .sidebar .nav-group-label {
+      color: #a7f3d0;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+      padding: 14px 18px 6px;
+      letter-spacing: 0.08em;
+    }
+
+    #appShell.active .sidebar .nav-item {
+      width: calc(100% - 20px);
+      margin: 3px 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border-left: none;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(4, 57, 43, 0.28));
+      color: #ecfdf5;
+      font-weight: 600;
+      border-top: 1px solid rgba(167, 243, 208, 0.16);
+      border-bottom: 1px solid rgba(2, 44, 34, 0.45);
+      box-shadow:
+        0 3px 0 rgba(2, 44, 34, 0.55),
+        0 6px 12px rgba(2, 44, 34, 0.22);
+      transform: translateZ(0);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease, color 0.16s ease;
+    }
+
+    #appShell.active .sidebar .nav-item:hover {
+      background: linear-gradient(180deg, rgba(167, 243, 208, 0.22), rgba(5, 150, 105, 0.42));
+      color: #ffffff;
+      transform: translateX(3px) translateY(-1px);
+      box-shadow:
+        0 4px 0 rgba(2, 44, 34, 0.65),
+        0 9px 18px rgba(2, 44, 34, 0.32);
+    }
+
+    #appShell.active .sidebar .nav-item:active {
+      transform: translateY(2px);
+      box-shadow:
+        0 1px 0 rgba(2, 44, 34, 0.6),
+        0 2px 6px rgba(2, 44, 34, 0.25);
+    }
+
+    #appShell.active .sidebar .nav-item.active {
+      background: linear-gradient(145deg, #34d399 0%, #10b981 55%, #059669 100%);
+      color: #052e16;
+      font-weight: 800;
+      border-left: none;
+      border-top: 1px solid rgba(255, 255, 255, 0.65);
+      border-bottom: 1px solid #065f46;
+      box-shadow:
+        0 4px 0 #064e3b,
+        0 10px 20px rgba(16, 185, 129, 0.38),
+        inset 0 1px 0 rgba(255, 255, 255, 0.6);
+      transform: translateX(4px) translateY(-1px);
+    }
+
+    #appShell.active .main-wrap {
+      margin-left: calc(var(--sidebar-w) + 8px);
+    }
+
+    #appShell.active .topbar {
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+
+    #appShell.active .card,
+    #appShell.active .siswa-panel-card,
+    #appShell.active .bs-table-card,
+    #appShell.active .filter-bar-card {
+      box-shadow:
+        0 6px 18px rgba(15, 23, 42, 0.06),
+        0 2px 0 rgba(203, 213, 225, 0.65);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    @media (max-width: 768px) {
+      #appShell.active .sidebar {
+        transform: translateX(-105%);
+      }
+      #appShell.active .sidebar.open {
+        transform: translateX(0) rotateY(0deg);
+      }
+      #appShell.active .main-wrap {
+        margin-left: 0;
+      }
+    }
+
     .main-wrap {
       margin-left: var(--sidebar-w);
       flex: 1;
@@ -1082,7 +1216,7 @@
           <div class="login-brand-row">
             <div class="login-emblem" id="loginHeroBadge">SM</div>
             <div>
-              <div class="login-brand-kicker">e-SUJIAN MADRASAH</div>
+              <div class="login-brand-kicker">SIKLUS MADRASAH</div>
               <div class="login-brand-school" id="loginHeroMadrasah">MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN</div>
             </div>
           </div>
@@ -1091,7 +1225,7 @@
 
         <div class="login-hero-box">
           <h1 class="login-hero-title">
-            Elektronik Sistem Ujian Semester
+            Sistem Ujian Semester
             <span class="login-hero-highlight">Madrasah Hebat Bermartabat</span>
           </h1>
         </div>
@@ -1133,7 +1267,7 @@
 
     <div class="login-right">
       <div class="login-form-wrap">
-        <h2 class="login-panel-title" id="loginPanelTitle">Elektronik Sistem Ujian Semester</h2>
+        <h2 class="login-panel-title" id="loginPanelTitle">Sistem Ujian Semester</h2>
         <div class="login-panel-school" id="loginPanelSchool">MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN</div>
         <div class="login-panel-sub">Pilih jalur akses sesuai peran Anda di bawah ini</div>
 
@@ -1208,7 +1342,7 @@
       <div style="display:flex;align-items:center;gap:10px;">
         <img id="studentLogoImg" class="logo-preview-img" style="width:38px;height:38px;display:none;" alt="Logo" />
         <div>
-          <strong>Portal Ujian Siswa &mdash; e-SUJIAN MADRASAH</strong>
+          <strong>Portal Ujian Siswa &mdash; SIKLUS MADRASAH</strong>
           <div style="font-size:0.78rem;color:var(--muted);" id="studentPortalMeta">MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN</div>
         </div>
       </div>

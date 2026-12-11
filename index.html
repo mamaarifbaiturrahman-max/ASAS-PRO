@@ -437,7 +437,62 @@
         10px 0 28px rgba(6, 78, 59, 0.24),
         inset -2px 0 6px rgba(0, 0, 0, 0.22),
         inset 1px 0 0 rgba(167, 243, 208, 0.24);
-      padding-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding-bottom: 0;
+    }
+
+    .sidebar-menu-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding-bottom: 14px;
+    }
+
+    .sidebar-logout-footer {
+      flex-shrink: 0;
+      padding: 12px;
+      background: linear-gradient(180deg, rgba(6, 78, 59, 0.92) 0%, #450a0a 100%);
+      border-top: 1px solid rgba(254, 202, 202, 0.25);
+      box-shadow: 0 -6px 16px rgba(2, 44, 34, 0.35);
+      z-index: 5;
+    }
+
+    .btn-sidebar-logout-red {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      background: linear-gradient(145deg, #ef4444 0%, #dc2626 60%, #991b1b 100%);
+      color: #ffffff;
+      font-size: 0.88rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-top: 1px solid rgba(254, 202, 202, 0.55);
+      box-shadow:
+        0 4px 0 #7f1d1d,
+        0 8px 16px rgba(127, 29, 29, 0.45);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+    }
+
+    .btn-sidebar-logout-red:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+      box-shadow:
+        0 5px 0 #7f1d1d,
+        0 10px 20px rgba(127, 29, 29, 0.55);
+    }
+
+    .btn-sidebar-logout-red:active {
+      transform: translateY(2px);
+      box-shadow:
+        0 1px 0 #7f1d1d,
+        0 3px 8px rgba(127, 29, 29, 0.35);
     }
 
     #appShell.active .sidebar .brand {
@@ -1413,28 +1468,36 @@
         </div>
       </div>
 
-      <div class="nav-group-label">Utama</div>
-      <button class="nav-item active" data-target="dasbor">Dasbor</button>
-      <button class="nav-item" data-target="profil-madrasah">Profil Madrasah</button>
+      <div class="sidebar-menu-scroll" id="sidebarMenuScroll">
+        <div class="nav-group-label">Utama</div>
+        <button class="nav-item active" data-target="dasbor">Dasbor</button>
+        <button class="nav-item" data-target="profil-madrasah">Profil Madrasah</button>
 
-      <div class="nav-group-label">Master Data</div>
-      <button class="nav-item" data-target="data-guru">Data Guru</button>
-      <button class="nav-item" data-target="data-siswa">Data Siswa</button>
-      <button class="nav-item" data-target="data-kelas">Data Kelas</button>
-      <button class="nav-item" data-target="mata-pelajaran">Mata Pelajaran</button>
+        <div class="nav-group-label">Master Data</div>
+        <button class="nav-item" data-target="data-guru">Data Guru</button>
+        <button class="nav-item" data-target="data-siswa">Data Siswa</button>
+        <button class="nav-item" data-target="data-kelas">Data Kelas</button>
+        <button class="nav-item" data-target="mata-pelajaran">Mata Pelajaran</button>
 
-      <div class="nav-group-label">Soal &amp; Ujian</div>
-      <button class="nav-item" data-target="upload-soal">Upload Soal</button>
-      <button class="nav-item" data-target="bank-soal">Bank Soal</button>
-      <button class="nav-item" data-target="edit-soal">Edit Daftar Soal</button>
-      <button class="nav-item" data-target="info-soal">Info Soal</button>
-      <button class="nav-item" data-target="manajemen-ujian">Manajemen Ujian</button>
+        <div class="nav-group-label">Soal &amp; Ujian</div>
+        <button class="nav-item" data-target="upload-soal">Upload Soal</button>
+        <button class="nav-item" data-target="bank-soal">Bank Soal</button>
+        <button class="nav-item" data-target="edit-soal">Edit Daftar Soal</button>
+        <button class="nav-item" data-target="info-soal">Info Soal</button>
+        <button class="nav-item" data-target="manajemen-ujian">Manajemen Ujian</button>
 
-      <div class="nav-group-label">Monitoring &amp; Laporan</div>
-      <button class="nav-item" data-target="monitoring-reset">Monitoring &amp; Reset Peserta</button>
-      <button class="nav-item" data-target="hasil-ujian">Laporan Hasil Ujian</button>
-      <button class="nav-item" data-target="kartu-siswa">Kartu Siswa</button>
-      <button class="nav-item" data-target="berita-acara">Berita Acara</button>
+        <div class="nav-group-label">Monitoring &amp; Laporan</div>
+        <button class="nav-item" data-target="monitoring-reset">Monitoring &amp; Reset Peserta</button>
+        <button class="nav-item" data-target="hasil-ujian">Laporan Hasil Ujian</button>
+        <button class="nav-item" data-target="kartu-siswa">Kartu Siswa</button>
+        <button class="nav-item" data-target="berita-acara">Berita Acara</button>
+      </div>
+
+      <div class="sidebar-logout-footer no-print">
+        <button class="btn-sidebar-logout-red" type="button" onclick="logoutSistem()">
+          &#10162; Logout
+        </button>
+      </div>
     </aside>
 
     <div class="main-wrap">
@@ -1449,8 +1512,7 @@
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <span class="user-chip" id="userInfoChip">User: -</span>
           <span class="status-pill offline" id="dbStatus">Supabase: Belum Terhubung</span>
-          <button class="btn btn-light btn-sm no-print" type="button" onclick="muatSemuaData()">Refresh</button>
-          <button class="btn btn-danger btn-sm no-print" type="button" onclick="logoutSistem()">Keluar</button>
+          <button class="btn btn-light btn-sm no-print" type="button" id="btnTopbarRefresh" onclick="refreshHalamanAktif()">Refresh</button>
         </div>
       </header>
 
@@ -2841,7 +2903,9 @@
       document.getElementById("studentPortal").classList.remove("active");
       document.getElementById("appShell").classList.add("active");
       document.getElementById("userInfoChip").textContent = `${state.sessionUser.nama} (${state.sessionUser.role})`;
-      muatSemuaData();
+      const menuAktif = getMenuAktifTersimpan();
+      bukaHalaman(menuAktif);
+      muatSemuaData().then(() => bukaHalaman(menuAktif));
       showToast(`Selamat datang, ${state.sessionUser.nama}.`);
     }
 
@@ -2859,6 +2923,8 @@
       }
       state.sessionUser = null;
       sessionStorage.removeItem("cbt_pro_user");
+      sessionStorage.setItem(ACTIVE_MENU_KEY, "dasbor");
+      localStorage.setItem(ACTIVE_MENU_KEY, "dasbor");
       document.getElementById("appShell").classList.remove("active");
       document.getElementById("studentPortal").classList.remove("active");
       document.getElementById("loginScreen").style.display = "grid";
@@ -2867,13 +2933,49 @@
       document.getElementById("loginError").style.display = "none";
     }
 
+    const ACTIVE_MENU_KEY = "cbt_pro_active_menu_v6";
+
+    function getMenuAktifTersimpan() {
+      const validKeys = Object.keys(pageMeta);
+      const fromSession = sessionStorage.getItem(ACTIVE_MENU_KEY);
+      if (fromSession && validKeys.includes(fromSession)) return fromSession;
+      const fromLocal = localStorage.getItem(ACTIVE_MENU_KEY);
+      if (fromLocal && validKeys.includes(fromLocal)) return fromLocal;
+      return "dasbor";
+    }
+
     function bukaHalaman(target) {
-      document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.target === target));
-      document.querySelectorAll(".page-section").forEach(sec => sec.classList.toggle("active", sec.id === "sec-" + target));
-      const [title, sub] = pageMeta[target] || ["CBT PRO", ""];
+      const validKeys = Object.keys(pageMeta);
+      const safeTarget = validKeys.includes(target) ? target : "dasbor";
+      sessionStorage.setItem(ACTIVE_MENU_KEY, safeTarget);
+      localStorage.setItem(ACTIVE_MENU_KEY, safeTarget);
+
+      document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.target === safeTarget));
+      document.querySelectorAll(".page-section").forEach(sec => sec.classList.toggle("active", sec.id === "sec-" + safeTarget));
+      const [title, sub] = pageMeta[safeTarget] || ["CBT PRO", ""];
       document.getElementById("topbarTitle").textContent = title;
       document.getElementById("topbarSubtitle").textContent = sub;
       document.getElementById("sidebar").classList.remove("open");
+    }
+
+    async function refreshHalamanAktif() {
+      const btn = document.getElementById("btnTopbarRefresh");
+      const menuSekarang = getMenuAktifTersimpan();
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Merefresh...";
+      }
+      try {
+        await muatSemuaData();
+        bukaHalaman(menuSekarang);
+        const judulMenu = pageMeta[menuSekarang]?.[0] || "Menu";
+        showToast(`Data ${judulMenu} berhasil direfresh.`);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "Refresh";
+        }
+      }
     }
 
     document.querySelectorAll(".nav-item").forEach(btn => btn.addEventListener("click", () => bukaHalaman(btn.dataset.target)));
@@ -3041,6 +3143,12 @@
       renderKartuSiswa();
       renderBeritaAcara();
       isiDropdownRelasi();
+      const menuAktif = getMenuAktifTersimpan();
+      document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.target === menuAktif));
+      document.querySelectorAll(".page-section").forEach(sec => sec.classList.toggle("active", sec.id === "sec-" + menuAktif));
+      const [title, sub] = pageMeta[menuAktif] || ["CBT PRO", ""];
+      document.getElementById("topbarTitle").textContent = title;
+      document.getElementById("topbarSubtitle").textContent = sub;
     }
 
     function isiFilterKelasSiswa() {

@@ -217,6 +217,133 @@
     .page-title { margin: 0; font-size: 1.35rem; }
     .page-desc { margin: 4px 0 0; color: var(--muted); font-size: 0.9rem; }
 
+    /* Manajemen Bank Soal Style (Gambar 1) */
+    .bs-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .bs-title { margin: 0; font-size: 1.65rem; font-weight: 800; color: #0f172a; }
+    .bs-sub { margin: 4px 0 0; font-size: 0.9rem; color: var(--muted); }
+    .btn-buat-bs {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 18px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.22);
+    }
+    .btn-buat-bs:hover { background: var(--accent-dark); }
+
+    .bs-table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .bs-table th {
+      background: #fff;
+      color: #1e293b;
+      font-weight: 700;
+      font-size: 0.86rem;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 14px 12px;
+    }
+    .bs-table td {
+      padding: 18px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+      font-size: 0.9rem;
+    }
+    .mapel-pill {
+      display: inline-block;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+    .soal-count-pill {
+      display: inline-block;
+      background: #dcfce7;
+      color: #15803d;
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 5px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .bs-aksi-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 96px;
+    }
+    .bs-aksi-row {
+      display: flex;
+      gap: 6px;
+    }
+    .btn-bs-soal {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      text-align: center;
+    }
+    .btn-bs-soal:hover { background: var(--accent-dark); }
+    .btn-bs-preview {
+      background: var(--green);
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      text-align: center;
+    }
+    .btn-bs-preview:hover { background: var(--green-dark); }
+    .btn-bs-edit {
+      background: #fff;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 5px 9px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex: 1;
+    }
+    .btn-bs-edit:hover { background: #f8fafc; }
+    .btn-bs-del {
+      background: var(--danger);
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 5px 9px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex: 1;
+    }
+    .btn-bs-del:hover { background: #b91c1c; }
+
     /* Editor Butir Soal Style */
     .editor-hero-title { margin: 0; font-size: 1.55rem; font-weight: 800; color: #0f172a; }
     .editor-hero-sub { margin: 4px 0 14px; font-size: 0.88rem; color: var(--muted); }
@@ -374,6 +501,7 @@
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-dark); }
     .btn-blue { background: var(--accent); color: #fff; }
+    .btn-blue:hover { background: var(--accent-dark); }
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-warning { background: var(--warning); color: #fff; }
     .btn-light { background: #e2e8f0; color: var(--text); }
@@ -402,7 +530,7 @@
     .badge-bad { background: #fee2e2; color: var(--danger); }
     .badge-info { background: #dbeafe; color: #1e40af; }
 
-    /* Modal Form Tambah / Edit Butir Soal */
+    /* Modal Backdrop */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -424,14 +552,59 @@
       padding: 22px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
     }
+    .modal-card-bs {
+      max-width: 740px;
+      padding: 24px 26px;
+    }
     .modal-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding-bottom: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
       border-bottom: 1px solid var(--border);
-      margin-bottom: 14px;
     }
+    .modal-close-x {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      color: #334155;
+      border-radius: 8px;
+      width: 34px;
+      height: 34px;
+      font-size: 1rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-close-x:hover { background: #f8fafc; }
+    .modal-footer-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .btn-modal-batal {
+      background: #fff;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 9px 18px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-modal-simpan {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-modal-simpan:hover { background: var(--accent-dark); }
 
     .kartu-peserta {
       border: 2px solid #0f172a;
@@ -824,12 +997,13 @@
                 <div class="field">
                   <label>Tingkat Kelas</label>
                   <select id="k_tingkat">
-                    <option value="X">X</option>
-                    <option value="XI">XI</option>
-                    <option value="XII">XII</option>
-                    <option value="VII">VII</option>
-                    <option value="VIII">VIII</option>
-                    <option value="IX">IX</option>
+                    <option value="Kelas 1">Kelas 1</option>
+                    <option value="Kelas 7">Kelas 7</option>
+                    <option value="Kelas 8">Kelas 8</option>
+                    <option value="Kelas 9">Kelas 9</option>
+                    <option value="Kelas 10">Kelas 10</option>
+                    <option value="Kelas 11">Kelas 11</option>
+                    <option value="Kelas 12">Kelas 12</option>
                   </select>
                 </div>
                 <div class="field"><label>Jurusan</label><input id="k_jurusan" placeholder="IPA / IPS / Keagamaan / Reguler" /></div>
@@ -965,66 +1139,31 @@
           </div>
         </section>
 
-        <!-- 7. BANK SOAL (BUAT BANK SOAL & DAFTAR PAKET) -->
+        <!-- 7. BANK SOAL (MANAJEMEN BANK SOAL - GAMBAR 1 & 2) -->
         <section class="page-section" id="sec-bank-soal">
-          <div class="page-header">
+          <div class="bs-header">
             <div>
-              <h1 class="page-title">Bank Soal</h1>
-              <p class="page-desc">Buat paket bank soal berdasarkan mata pelajaran, tingkat/kelas, guru penyusun, materi, dan TP.</p>
+              <h1 class="bs-title">Manajemen Bank Soal</h1>
+              <p class="bs-sub">Kelompokkan soal berdasarkan mata pelajaran, tingkat kelas, topik materi, dan tujuan pembelajaran.</p>
             </div>
+            <button class="btn-buat-bs no-print" type="button" onclick="bukaModalBankSoal()">
+              <span>&#128194;</span> + Buat Bank Soal Baru
+            </button>
           </div>
 
-          <div class="card">
-            <h2 class="card-title">Buat Bank Soal</h2>
-            <form id="formBuatBankSoal" onsubmit="simpanPaketBankSoal(event)">
-              <div class="form-grid">
-                <div class="field">
-                  <label>Judul Bank Soal</label>
-                  <input id="bs_judul" placeholder="Contoh: Bank Soal PAS Fikih Kelas XII" required />
-                </div>
-                <div class="field">
-                  <label>Mata Pelajaran</label>
-                  <input id="bs_mapel" list="listMapelBankSoal" placeholder="Pilih atau ketik mata pelajaran" required />
-                  <datalist id="listMapelBankSoal"></datalist>
-                </div>
-                <div class="field">
-                  <label>Tingkat atau Kelas</label>
-                  <input id="bs_kelas" list="listKelasBankSoal" placeholder="Contoh: XII / XII IPA 1" required />
-                  <datalist id="listKelasBankSoal"></datalist>
-                </div>
-                <div class="field">
-                  <label>Guru Penyusun</label>
-                  <input id="bs_guru" list="listGuruBankSoal" placeholder="Nama guru penyusun" required />
-                  <datalist id="listGuruBankSoal"></datalist>
-                </div>
-              </div>
-              <div class="form-grid">
-                <div class="field">
-                  <label>Materi</label>
-                  <textarea id="bs_materi" placeholder="Pokok materi / bab yang diujikan..." required></textarea>
-                </div>
-                <div class="field">
-                  <label>TP (Tujuan Pembelajaran)</label>
-                  <textarea id="bs_tp" placeholder="Rumusan Tujuan Pembelajaran (TP)..." required></textarea>
-                </div>
-              </div>
-              <button class="btn btn-primary" type="submit">Simpan Bank Soal</button>
-            </form>
-          </div>
-
-          <div class="card">
-            <h2 class="card-title">Daftar Bank Soal</h2>
+          <div class="bs-table-card">
             <div class="table-wrap">
-              <table>
+              <table class="bs-table">
                 <thead>
                   <tr>
                     <th>Judul Bank Soal</th>
                     <th>Mata Pelajaran</th>
-                    <th>Tingkat / Kelas</th>
+                    <th>Tingkat Kelas</th>
+                    <th>Topik / Materi</th>
+                    <th>Tujuan Pembelajaran</th>
                     <th>Guru Penyusun</th>
-                    <th>Materi</th>
-                    <th>TP</th>
-                    <th>Aksi</th>
+                    <th>Jumlah Soal</th>
+                    <th style="width:118px;">Aksi</th>
                   </tr>
                 </thead>
                 <tbody id="tabelPaketBankSoalBody"></tbody>
@@ -1266,6 +1405,70 @@
     </div>
   </div>
 
+  <!-- MODAL BUAT / EDIT BANK SOAL BARU (GAMBAR 2) -->
+  <div class="modal-backdrop" id="modalBankSoalBackdrop">
+    <div class="modal-card modal-card-bs">
+      <div class="modal-head">
+        <h2 id="modalBankSoalTitle" style="margin:0;font-size:1.25rem;font-weight:800;color:#0f172a;">Buat Bank Soal Baru</h2>
+        <button class="modal-close-x" type="button" onclick="tutupModalBankSoal()">&#10005;</button>
+      </div>
+
+      <form id="formBuatBankSoal" onsubmit="simpanPaketBankSoal(event)">
+        <input type="hidden" id="bs_id" />
+        <div class="grid-2">
+          <div class="field">
+            <label for="bs_judul">Judul Bank Soal *</label>
+            <input id="bs_judul" placeholder="Contoh: Bank Soal STS IPA Kelas 7" required />
+          </div>
+          <div class="field">
+            <label for="bs_mapel">Mata Pelajaran *</label>
+            <select id="bs_mapel" required></select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="bs_kelas">Tingkat Kelas *</label>
+            <select id="bs_kelas" required></select>
+          </div>
+          <div class="field">
+            <label for="bs_guru">Guru Penyusun</label>
+            <select id="bs_guru"></select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="bs_materi">Materi atau Topik Pembelajaran *</label>
+          <input id="bs_materi" placeholder="Contoh: Besaran Pokok, Besaran Turunan, dan Klasifikasi Makhluk Hidup" required />
+        </div>
+
+        <div class="field">
+          <label for="bs_tp">Tujuan Pembelajaran (TP)</label>
+          <textarea id="bs_tp" placeholder="Peserta didik mampu..."></textarea>
+        </div>
+
+        <div class="modal-footer-actions">
+          <button class="btn-modal-batal" type="button" onclick="tutupModalBankSoal()">Batal</button>
+          <button class="btn-modal-simpan" type="submit">&#10003; Simpan Bank Soal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PREVIEW BUTIR SOAL BANK SOAL -->
+  <div class="modal-backdrop" id="modalPreviewBankSoalBackdrop">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="modalPreviewBankSoalTitle" style="margin:0;font-size:1.15rem;font-weight:800;">Preview Butir Soal</h2>
+        <button class="modal-close-x" type="button" onclick="tutupModalPreviewBankSoal()">&#10005;</button>
+      </div>
+      <div id="areaPreviewBankSoalBody"></div>
+      <div class="modal-footer-actions">
+        <button class="btn-modal-batal" type="button" onclick="tutupModalPreviewBankSoal()">Tutup</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL TAMBAH / EDIT BUTIR SOAL -->
   <div class="modal-backdrop" id="modalSoalBackdrop">
     <div class="modal-card">
@@ -1282,11 +1485,13 @@
           </div>
           <div class="field">
             <label>Mata Pelajaran</label>
-            <input id="ms_mapel" list="listMapelBankSoal" required />
+            <input id="ms_mapel" list="listMapelModalSoal" required />
+            <datalist id="listMapelModalSoal"></datalist>
           </div>
           <div class="field">
             <label>Tingkat Kelas</label>
-            <input id="ms_kelas" list="listKelasBankSoal" placeholder="XII / XII IPA 1" required />
+            <input id="ms_kelas" list="listKelasModalSoal" placeholder="Kelas 10" required />
+            <datalist id="listKelasModalSoal"></datalist>
           </div>
           <div class="field">
             <label>Jenis Soal</label>
@@ -1355,7 +1560,7 @@
     const SUPABASE_ANON_KEY = "sb_publishable_EpfAGfvLMmXDZ06sGiDmTw_ZCFrI24i";
 
     const AKUN_STANDAR = [
-      { username: "admin", password: "admin123", nama: "Admin / Proktor CBT", role: "admin" },
+      { username: "admin", password: "admin123", nama: "Administrator CBT", role: "admin" },
       { username: "guru", password: "guru123", nama: "Guru Pengawas", role: "guru" }
     ];
 
@@ -1369,9 +1574,9 @@
     }
 
     const STORAGE_KEYS = {
-      kelas: "cbt_pro_data_kelas_v1",
-      paketBankSoal: "cbt_pro_paket_bank_soal_v1",
-      butirEditor: "cbt_pro_butir_editor_v1"
+      kelas: "cbt_pro_data_kelas_v2",
+      paketBankSoal: "cbt_pro_paket_bank_soal_v2",
+      butirEditor: "cbt_pro_butir_editor_v2"
     };
 
     const state = {
@@ -1399,7 +1604,7 @@
       "data-kelas": ["Data Kelas", "Manajemen rombongan belajar, tingkat, jurusan & jumlah siswa"],
       "mata-pelajaran": ["Mata Pelajaran", "Daftar mata pelajaran, upload Excel & KKM"],
       "upload-soal": ["Upload Soal", "Template soal Word, input satuan & import CSV"],
-      "bank-soal": ["Bank Soal", "Buat bank soal (TP, materi, penyusun) & daftar paket bank soal"],
+      "bank-soal": ["Manajemen Bank Soal", "Kelompokkan soal berdasarkan mata pelajaran, tingkat kelas, topik materi, dan tujuan pembelajaran"],
       "edit-soal": ["Editor & Pengelolaan Butir Soal", "Kelola butir soal, filter, impor/ekspor Word & tambah/edit soal"],
       "info-soal": ["Info Soal", "Rekap butir soal dan bobot"],
       "manajemen-ujian": ["Manajemen Ujian", "Jadwal, token, durasi, dan status ujian"],
@@ -1486,20 +1691,21 @@
       document.getElementById("loginError").style.display = "none";
     }
 
-    document.querySelectorAll(".nav-item").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const target = btn.dataset.target;
-        document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-
-        document.querySelectorAll(".page-section").forEach(sec => sec.classList.remove("active"));
-        document.getElementById("sec-" + target)?.classList.add("active");
-
-        const [title, sub] = pageMeta[target] || ["CBT PRO", ""];
-        document.getElementById("topbarTitle").textContent = title;
-        document.getElementById("topbarSubtitle").textContent = sub;
-        document.getElementById("sidebar").classList.remove("open");
+    function bukaHalaman(target) {
+      document.querySelectorAll(".nav-item").forEach(b => {
+        b.classList.toggle("active", b.dataset.target === target);
       });
+      document.querySelectorAll(".page-section").forEach(sec => {
+        sec.classList.toggle("active", sec.id === "sec-" + target);
+      });
+      const [title, sub] = pageMeta[target] || ["CBT PRO", ""];
+      document.getElementById("topbarTitle").textContent = title;
+      document.getElementById("topbarSubtitle").textContent = sub;
+      document.getElementById("sidebar").classList.remove("open");
+    }
+
+    document.querySelectorAll(".nav-item").forEach(btn => {
+      btn.addEventListener("click", () => bukaHalaman(btn.dataset.target));
     });
 
     document.getElementById("menuToggle").addEventListener("click", () => {
@@ -1510,10 +1716,11 @@
       try {
         const savedKelas = JSON.parse(localStorage.getItem(STORAGE_KEYS.kelas) || "null");
         state.kelas = Array.isArray(savedKelas) ? savedKelas : [
-          { id: 1, nama_kelas: "XII IPA 1", tingkat_kelas: "XII", jurusan: "IPA", jumlah_siswa_manual: null }
+          { id: 1, nama_kelas: "X MIA 1", tingkat_kelas: "Kelas 10", jurusan: "MIA", jumlah_siswa_manual: null },
+          { id: 2, nama_kelas: "XII IPA 1", tingkat_kelas: "Kelas 12", jurusan: "IPA", jumlah_siswa_manual: null }
         ];
       } catch (_) {
-        state.kelas = [{ id: 1, nama_kelas: "XII IPA 1", tingkat_kelas: "XII", jurusan: "IPA", jumlah_siswa_manual: null }];
+        state.kelas = [];
       }
 
       try {
@@ -1521,12 +1728,21 @@
         state.paketBankSoal = Array.isArray(savedPaket) ? savedPaket : [
           {
             id: 1,
-            judul_bank_soal: "Bank Soal PAS Ganjil Fikih",
-            mata_pelajaran: "Fikih",
-            tingkat_kelas: "XII",
-            guru_penyusun: "Siti Aminah, S.Pd.",
-            materi: "Zakat & Muamalah",
-            tp: "Menganalisis ketentuan hukum zakat dan muamalah"
+            judul_bank_soal: "Bank Soal Bhs Arab Kelas 10",
+            mata_pelajaran: "Bahasa Arab",
+            tingkat_kelas: "Kelas 10",
+            guru_penyusun: "Administrator CBT",
+            materi: "Salam dan Perkenalan (At-Tahiyyat wa At-Ta'aruf / التحيات والتعارف)",
+            tp: "-"
+          },
+          {
+            id: 2,
+            judul_bank_soal: "Bank Soal Informatika Kelas 10",
+            mata_pelajaran: "Informatika",
+            tingkat_kelas: "Kelas 10",
+            guru_penyusun: "ROHENDI",
+            materi: "Informatika dan Keterampilan Generik",
+            tp: "-"
           }
         ];
       } catch (_) {
@@ -1538,35 +1754,39 @@
         state.butirEditor = Array.isArray(savedButir) ? savedButir : [
           {
             id: 101,
-            bank_soal: "Bank Soal PAS Ganjil Fikih",
-            mapel: "Fikih",
-            tingkat_kelas: "XII",
+            bank_soal: "Bank Soal Bhs Arab Kelas 10",
+            mapel: "Bahasa Arab",
+            tingkat_kelas: "Kelas 10",
             jenis: "PG",
-            materi: "Zakat & Muamalah",
-            pertanyaan: "Harta yang wajib dizakati apabila mencapai nishab dan haul adalah...",
+            materi: "Salam dan Perkenalan",
+            pertanyaan: "Ucapan salam yang tepat saat bertemu di pagi hari dalam bahasa Arab adalah...",
+            gambar_url: "",
+            kunci: "A",
+            bobot: 2,
+            kesulitan: "Mudah",
+            opsi_a: "صباح الخير",
+            opsi_b: "مساء الخير",
+            opsi_c: "إلى اللقاء",
+            opsi_d: "شكرا جزيلا",
+            opsi_e: "عفوا"
+          },
+          {
+            id: 102,
+            bank_soal: "Bank Soal Informatika Kelas 10",
+            mapel: "Informatika",
+            tingkat_kelas: "Kelas 10",
+            jenis: "PG",
+            materi: "Informatika dan Keterampilan Generik",
+            pertanyaan: "Langkah pertama dalam pendekatan berpikir komputasional (computational thinking) adalah...",
             gambar_url: "",
             kunci: "B",
             bobot: 2,
             kesulitan: "Sedang",
-            opsi_a: "Kendaraan pribadi",
-            opsi_b: "Emas, perak, dan perdagangan",
-            opsi_c: "Pakaian harian",
-            opsi_d: "Perabot rumah",
-            opsi_e: "Buku catatan"
-          },
-          {
-            id: 102,
-            bank_soal: "Bank Soal PAS Ganjil Fikih",
-            mapel: "Fikih",
-            tingkat_kelas: "XII",
-            jenis: "Essay",
-            materi: "Zakat & Muamalah",
-            pertanyaan: "Jelaskan perbedaan zakat fitrah dan zakat mal beserta waktunya!",
-            gambar_url: "",
-            kunci: "Koreksi Manual",
-            bobot: 5,
-            kesulitan: "Sulit",
-            opsi_a: "", opsi_b: "", opsi_c: "", opsi_d: "", opsi_e: ""
+            opsi_a: "Abstraksi",
+            opsi_b: "Dekomposisi",
+            opsi_c: "Algoritma",
+            opsi_d: "Pengenalan pola",
+            opsi_e: "Evaluasi"
           }
         ];
       } catch (_) {
@@ -1630,11 +1850,11 @@
     function muatDataPratinjau() {
       state.profil = {
         id: 1,
-        nama_madrasah: "MA Negeri 1 Teladan",
-        nsm: "131152030001",
-        npsn: "50204101",
+        nama_madrasah: "MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN",
+        nsm: "131252030045",
+        npsn: "50204188",
         jenjang: "MA",
-        alamat: "Jl. Pendidikan No. 12, Lombok Timur",
+        alamat: "Bagik Papan, Kec. Pringgabaya, Lombok Timur",
         kepala_madrasah: "H. Ahmad Fauzi, M.Pd.",
         nip_kamad: "197504122005011003",
         tahun_ajaran: "2026/2027",
@@ -1642,31 +1862,34 @@
         logo_url: ""
       };
       state.mapel = [
-        { id: 1, kode_mapel: "FIQ-12", nama_mapel: "Fikih", kelompok: "Agama", kkm: 78 },
-        { id: 2, kode_mapel: "MTK-12", nama_mapel: "Matematika Wajib", kelompok: "Umum", kkm: 75 }
+        { id: 1, kode_mapel: "AA-10", nama_mapel: "Akidah Akhlak", kelompok: "Agama", kkm: 75 },
+        { id: 2, kode_mapel: "BA-10", nama_mapel: "Bahasa Arab", kelompok: "Agama", kkm: 75 },
+        { id: 3, kode_mapel: "INF-10", nama_mapel: "Informatika", kelompok: "Umum", kkm: 75 },
+        { id: 4, kode_mapel: "FIQ-12", nama_mapel: "Fikih", kelompok: "Agama", kkm: 78 }
       ];
       state.guru = [
-        { id: 1, nip: "198201102010012004", nama_lengkap: "Siti Aminah, S.Pd.", mapel_ampuh: "Fikih", username: "guru", role: "guru" }
+        { id: 1, nip: "198201102010012004", nama_lengkap: "Administrator CBT", mapel_ampuh: "Bahasa Arab", username: "admin", role: "admin" },
+        { id: 2, nip: "198503122015011002", nama_lengkap: "ROHENDI", mapel_ampuh: "Informatika", username: "guru", role: "guru" }
       ];
       state.siswa = [
-        { id: 1, nisn: "0081234561", nis: "2425001", nomor_peserta: "CBT-26-001", nama_lengkap: "Aulia Rahma", kelas: "XII IPA 1", ruang_ujian: "Ruang 01", jenis_kelamin: "P", password: "siswa123" },
-        { id: 2, nisn: "0081234562", nis: "2425002", nomor_peserta: "CBT-26-002", nama_lengkap: "Zaki Mubarak", kelas: "XII IPA 1", ruang_ujian: "Ruang 01", jenis_kelamin: "L", password: "siswa123" }
+        { id: 1, nisn: "0081234561", nis: "2425001", nomor_peserta: "CBT-26-001", nama_lengkap: "Aulia Rahma", kelas: "X MIA 1", ruang_ujian: "Ruang 01", jenis_kelamin: "P", password: "siswa123" },
+        { id: 2, nisn: "0081234562", nis: "2425002", nomor_peserta: "CBT-26-002", nama_lengkap: "Zaki Mubarak", kelas: "X MIA 1", ruang_ujian: "Ruang 01", jenis_kelamin: "L", password: "siswa123" }
       ];
       state.ujian = [
-        { id: 1, kode_ujian: "PAS-GJ-2601", judul_ujian: "PAS Ganjil Fikih", mapel_id: 1, token_ujian: "FIQ26A", durasi_menit: 90, status_ujian: "aktif" }
+        { id: 1, kode_ujian: "PAS-GJ-2601", judul_ujian: "PAS Ganjil Bahasa Arab", mapel_id: 2, token_ujian: "BAR26A", durasi_menit: 90, status_ujian: "aktif" }
       ];
       state.soal = [
-        { id: 1, ujian_id: 1, mapel_id: 1, nomor_urut: 1, pertanyaan: "Rukun shalat setelah Al-Fatihah sebelum rukuk?", opsi_a: "Iftitah", opsi_b: "Surat/ayat Al-Qur'an", opsi_c: "Tuma'ninah", opsi_d: "Salam", opsi_e: "Takbir", kunci_jawaban: "B", bobot: 1, info_pembahasan: "Membaca surat pendek atau ayat setelah Al-Fatihah." }
+        { id: 1, ujian_id: 1, mapel_id: 2, nomor_urut: 1, pertanyaan: "Arti kata التحية adalah...", opsi_a: "Salam hormat", opsi_b: "Perkenalan", opsi_c: "Pertemuan", opsi_d: "Perpisahan", opsi_e: "Ucapan terima kasih", kunci_jawaban: "A", bobot: 1, info_pembahasan: "At-tahiyyah berarti salam/penghormatan." }
       ];
       state.sesi = [
         { id: 1, ujian_id: 1, siswa_id: 1, status_sesi: "mengerjakan", pelanggaran_count: 0, catatan_monitoring: "Normal" },
         { id: 2, ujian_id: 1, siswa_id: 2, status_sesi: "terkunci", pelanggaran_count: 2, catatan_monitoring: "Keluar layar penuh 2x" }
       ];
       state.jawaban = [
-        { ujian_id: 1, siswa_id: 1, soal_id: 1, jawaban_dipilih: "B" }
+        { ujian_id: 1, siswa_id: 1, soal_id: 1, jawaban_dipilih: "A" }
       ];
       state.beritaAcara = [
-        { id: 1, nomor_ba: "BA/CBT/2026-01", ujian_id: 1, tanggal_pelaksanaan: "2026-12-11", ruang: "Ruang 01", jumlah_peserta_terdaftar: 2, jumlah_hadir: 2, pengawas_1: "Siti Aminah, S.Pd.", pengawas_2: "Muhammad Rizky, M.Si.", catatan_kejadian: "Berjalan lancar." }
+        { id: 1, nomor_ba: "BA/CBT/2026-01", ujian_id: 1, tanggal_pelaksanaan: "2026-12-11", ruang: "Ruang 01", jumlah_peserta_terdaftar: 2, jumlah_hadir: 2, pengawas_1: "Administrator CBT", pengawas_2: "ROHENDI", catatan_kejadian: "Berjalan lancar." }
       ];
     }
 
@@ -1678,6 +1901,7 @@
       renderKelas();
       renderMapel();
       renderUjian();
+      isiDropdownBankSoalModal();
       renderPaketBankSoal();
       isiFilterEditorSoal();
       renderTabelEditorSoal();
@@ -1687,6 +1911,190 @@
       renderKartuSiswa();
       renderBeritaAcara();
       isiDropdownRelasi();
+    }
+
+    // ======================================================
+    // MANAJEMEN BANK SOAL (GAMBAR 1 & GAMBAR 2)
+    // ======================================================
+    function isiDropdownBankSoalModal() {
+      const mapelSel = document.getElementById("bs_mapel");
+      const kelasSel = document.getElementById("bs_kelas");
+      const guruSel = document.getElementById("bs_guru");
+
+      const prevMapel = mapelSel.value;
+      const prevKelas = kelasSel.value;
+      const prevGuru = guruSel.value;
+
+      const mapelOpts = Array.from(new Set([
+        "Akidah Akhlak",
+        "Bahasa Arab",
+        "Informatika",
+        "Fikih",
+        ...state.mapel.map(m => m.nama_mapel)
+      ])).filter(Boolean);
+
+      const kelasOpts = Array.from(new Set([
+        "Kelas 1", "Kelas 7", "Kelas 8", "Kelas 9", "Kelas 10", "Kelas 11", "Kelas 12",
+        ...state.kelas.map(k => k.tingkat_kelas),
+        ...state.kelas.map(k => k.nama_kelas)
+      ])).filter(Boolean);
+
+      const guruOpts = Array.from(new Set([
+        "Administrator CBT",
+        "ROHENDI",
+        ...state.guru.map(g => g.nama_lengkap)
+      ])).filter(Boolean);
+
+      mapelSel.innerHTML = mapelOpts.map(m => `<option value="${m}">${m}</option>`).join("");
+      kelasSel.innerHTML = kelasOpts.map(k => `<option value="${k}">${k}</option>`).join("");
+      guruSel.innerHTML = guruOpts.map(g => `<option value="${g}">${g}</option>`).join("");
+
+      if (prevMapel && mapelOpts.includes(prevMapel)) mapelSel.value = prevMapel;
+      if (prevKelas && kelasOpts.includes(prevKelas)) kelasSel.value = prevKelas;
+      if (prevGuru && guruOpts.includes(prevGuru)) guruSel.value = prevGuru;
+
+      document.getElementById("listMapelModalSoal").innerHTML = mapelOpts.map(m => `<option value="${m}"></option>`).join("");
+      document.getElementById("listKelasModalSoal").innerHTML = kelasOpts.map(k => `<option value="${k}"></option>`).join("");
+    }
+
+    function bukaModalBankSoal(id = null) {
+      isiDropdownBankSoalModal();
+      const form = document.getElementById("formBuatBankSoal");
+      form.reset();
+      document.getElementById("bs_id").value = "";
+
+      if (id !== null) {
+        const paket = state.paketBankSoal.find(p => p.id === id);
+        if (!paket) return;
+        document.getElementById("modalBankSoalTitle").textContent = "Edit Bank Soal";
+        document.getElementById("bs_id").value = paket.id;
+        document.getElementById("bs_judul").value = paket.judul_bank_soal || "";
+        document.getElementById("bs_mapel").value = paket.mata_pelajaran || "Akidah Akhlak";
+        document.getElementById("bs_kelas").value = paket.tingkat_kelas || "Kelas 1";
+        document.getElementById("bs_guru").value = paket.guru_penyusun || "Administrator CBT";
+        document.getElementById("bs_materi").value = paket.materi || "";
+        document.getElementById("bs_tp").value = paket.tp && paket.tp !== "-" ? paket.tp : "";
+      } else {
+        document.getElementById("modalBankSoalTitle").textContent = "Buat Bank Soal Baru";
+        document.getElementById("bs_mapel").value = "Akidah Akhlak";
+        document.getElementById("bs_kelas").value = "Kelas 1";
+        document.getElementById("bs_guru").value = "Administrator CBT";
+      }
+
+      document.getElementById("modalBankSoalBackdrop").classList.add("open");
+    }
+
+    function tutupModalBankSoal() {
+      document.getElementById("modalBankSoalBackdrop").classList.remove("open");
+    }
+
+    function simpanPaketBankSoal(e) {
+      e.preventDefault();
+      const editId = Number(document.getElementById("bs_id").value);
+      const tpVal = document.getElementById("bs_tp").value.trim();
+      const paket = {
+        id: editId || Date.now(),
+        judul_bank_soal: document.getElementById("bs_judul").value.trim(),
+        mata_pelajaran: document.getElementById("bs_mapel").value.trim(),
+        tingkat_kelas: document.getElementById("bs_kelas").value.trim(),
+        guru_penyusun: document.getElementById("bs_guru").value.trim() || "Administrator CBT",
+        materi: document.getElementById("bs_materi").value.trim(),
+        tp: tpVal || "-"
+      };
+
+      if (editId) {
+        const idx = state.paketBankSoal.findIndex(p => p.id === editId);
+        if (idx > -1) state.paketBankSoal[idx] = paket;
+        showToast("Bank soal berhasil diperbarui.");
+      } else {
+        state.paketBankSoal.unshift(paket);
+        showToast("Bank soal baru berhasil disimpan.");
+      }
+
+      simpanDataLokalTambahan();
+      renderPaketBankSoal();
+      isiFilterEditorSoal();
+      renderTabelEditorSoal();
+      tutupModalBankSoal();
+    }
+
+    function hapusPaketBankSoal(id) {
+      if (!confirm("Yakin ingin menghapus bank soal ini?")) return;
+      state.paketBankSoal = state.paketBankSoal.filter(p => p.id !== id);
+      simpanDataLokalTambahan();
+      renderPaketBankSoal();
+      isiFilterEditorSoal();
+      renderTabelEditorSoal();
+      showToast("Bank soal dihapus.");
+    }
+
+    function bukaSoalDariBankSoal(judulBankSoal) {
+      isiFilterEditorSoal();
+      document.getElementById("filterBankSoal").value = judulBankSoal;
+      document.getElementById("filterMapelSoal").value = "";
+      document.getElementById("filterKelasSoal").value = "";
+      document.getElementById("filterJenisSoal").value = "";
+      document.getElementById("filterMateriTopik").value = "";
+      renderTabelEditorSoal();
+      bukaHalaman("edit-soal");
+      showToast(`Menampilkan soal untuk: ${judulBankSoal}`);
+    }
+
+    function previewBankSoal(id) {
+      const paket = state.paketBankSoal.find(p => p.id === id);
+      if (!paket) return;
+      const listSoal = state.butirEditor.filter(b => b.bank_soal === paket.judul_bank_soal);
+
+      document.getElementById("modalPreviewBankSoalTitle").textContent = `Preview — ${paket.judul_bank_soal}`;
+      document.getElementById("areaPreviewBankSoalBody").innerHTML = `
+        <div style="margin-bottom:14px;padding:12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);font-size:0.86rem;">
+          <div><strong>Mata Pelajaran:</strong> ${paket.mata_pelajaran} • <strong>Tingkat Kelas:</strong> ${paket.tingkat_kelas}</div>
+          <div><strong>Guru Penyusun:</strong> ${paket.guru_penyusun}</div>
+          <div><strong>Topik / Materi:</strong> ${paket.materi}</div>
+          <div><strong>Tujuan Pembelajaran:</strong> ${paket.tp || "-"}</div>
+        </div>
+        ${listSoal.length ? listSoal.map((s, i) => `
+          <div style="padding:12px;border:1px solid var(--border);border-radius:10px;margin-bottom:10px;">
+            <div style="font-weight:700;margin-bottom:4px;">${i + 1}. [${s.jenis || "PG"}] ${s.pertanyaan}</div>
+            <div style="font-size:0.82rem;color:var(--muted);">Kunci: <strong>${s.kunci || "-"}</strong> • Bobot: <strong>${s.bobot ?? 1}</strong></div>
+          </div>
+        `).join("") : `<p style="color:var(--muted);">Belum ada butir soal pada bank soal ini. Klik tombol <strong>Soal</strong> untuk menambah butir soal.</p>`}
+      `;
+      document.getElementById("modalPreviewBankSoalBackdrop").classList.add("open");
+    }
+
+    function tutupModalPreviewBankSoal() {
+      document.getElementById("modalPreviewBankSoalBackdrop").classList.remove("open");
+    }
+
+    function renderPaketBankSoal() {
+      const body = document.getElementById("tabelPaketBankSoalBody");
+      body.innerHTML = state.paketBankSoal.map(p => {
+        const jumlahSoal = state.butirEditor.filter(b => b.bank_soal === p.judul_bank_soal).length;
+        const safeJudul = String(p.judul_bank_soal || "").replace(/'/g, "\\'");
+
+        return `
+          <tr>
+            <td><strong>${p.judul_bank_soal || "-"}</strong></td>
+            <td><span class="mapel-pill">${p.mata_pelajaran || "-"}</span></td>
+            <td>${p.tingkat_kelas || "-"}</td>
+            <td>${p.materi || "-"}</td>
+            <td>${p.tp || "-"}</td>
+            <td>${p.guru_penyusun || "-"}</td>
+            <td><span class="soal-count-pill">${jumlahSoal} Soal</span></td>
+            <td>
+              <div class="bs-aksi-group">
+                <button class="btn-bs-soal" type="button" onclick="bukaSoalDariBankSoal('${safeJudul}')">&#9776; Soal</button>
+                <button class="btn-bs-preview" type="button" onclick="previewBankSoal(${p.id})">&#128065; Preview</button>
+                <div class="bs-aksi-row">
+                  <button class="btn-bs-edit" type="button" title="Edit" onclick="bukaModalBankSoal(${p.id})">&#9998;</button>
+                  <button class="btn-bs-del" type="button" title="Hapus" onclick="hapusPaketBankSoal(${p.id})">&#128465;</button>
+                </div>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--muted);">Belum ada bank soal. Klik tombol <strong>+ Buat Bank Soal Baru</strong> untuk membuat.</td></tr>`;
     }
 
     // ======================================================
@@ -1778,7 +2186,7 @@
             <td><strong>${idx + 1}</strong></td>
             <td>
               <strong>${item.bank_soal || "-"}</strong><br/>
-              <span style="font-size:0.8rem;color:var(--muted);">${item.mapel || "-"} • Kelas ${item.tingkat_kelas || "-"}</span>
+              <span style="font-size:0.8rem;color:var(--muted);">${item.mapel || "-"} • ${item.tingkat_kelas || "-"}</span>
             </td>
             <td><span class="badge badge-info">${item.jenis || "PG"}</span></td>
             <td>
@@ -1829,9 +2237,12 @@
         document.getElementById("ms_d").value = item.opsi_d || "";
         document.getElementById("ms_e").value = item.opsi_e || "";
       } else {
+        const aktifBank = document.getElementById("filterBankSoal")?.value || state.paketBankSoal[0]?.judul_bank_soal || "";
+        const paketTerkait = state.paketBankSoal.find(p => p.judul_bank_soal === aktifBank);
         document.getElementById("modalSoalTitle").textContent = "Tambah Soal Baru";
-        document.getElementById("ms_mapel").value = state.mapel[0]?.nama_mapel || "";
-        document.getElementById("ms_kelas").value = state.kelas[0]?.tingkat_kelas || "XII";
+        if (aktifBank) document.getElementById("ms_bank_soal").value = aktifBank;
+        document.getElementById("ms_mapel").value = paketTerkait?.mata_pelajaran || state.mapel[0]?.nama_mapel || "";
+        document.getElementById("ms_kelas").value = paketTerkait?.tingkat_kelas || state.kelas[0]?.tingkat_kelas || "Kelas 10";
       }
 
       document.getElementById("modalSoalBackdrop").classList.add("open");
@@ -1873,6 +2284,7 @@
       }
 
       simpanDataLokalTambahan();
+      renderPaketBankSoal();
       isiFilterEditorSoal();
       renderTabelEditorSoal();
       tutupModalSoal();
@@ -1882,6 +2294,7 @@
       if (!confirm("Yakin ingin menghapus butir soal ini?")) return;
       state.butirEditor = state.butirEditor.filter(x => x.id !== id);
       simpanDataLokalTambahan();
+      renderPaketBankSoal();
       renderTabelEditorSoal();
       showToast("Butir soal dihapus.");
     }
@@ -1932,7 +2345,7 @@
             id: Date.now() + i,
             bank_soal: state.paketBankSoal[0]?.judul_bank_soal || "Impor Word",
             mapel: state.mapel[0]?.nama_mapel || "Umum",
-            tingkat_kelas: state.kelas[0]?.tingkat_kelas || "XII",
+            tingkat_kelas: state.kelas[0]?.tingkat_kelas || "Kelas 10",
             jenis: "PG",
             materi: "Impor Dokumen Word",
             pertanyaan: line,
@@ -1947,6 +2360,7 @@
       }
 
       simpanDataLokalTambahan();
+      renderPaketBankSoal();
       isiFilterEditorSoal();
       renderTabelEditorSoal();
       e.target.value = "";
@@ -1954,7 +2368,7 @@
     }
 
     // ======================================================
-    // TEMPLATE WORD SOAL, DATA KELAS & PAKET BANK SOAL
+    // TEMPLATE WORD SOAL, DATA KELAS, EXCEL, LOGO & LAPORAN
     // ======================================================
     function downloadTemplateSoalWord() {
       const namaMadrasah = state.profil?.nama_madrasah || "Madrasah";
@@ -2009,6 +2423,7 @@
       });
       simpanDataLokalTambahan();
       renderKelas();
+      isiDropdownBankSoalModal();
       isiFilterEditorSoal();
       isiDropdownRelasi();
       e.target.reset();
@@ -2020,6 +2435,7 @@
       state.kelas = state.kelas.filter(k => k.id !== id);
       simpanDataLokalTambahan();
       renderKelas();
+      isiDropdownBankSoalModal();
       isiFilterEditorSoal();
       isiDropdownRelasi();
       showToast("Data kelas dihapus.");
@@ -2049,54 +2465,6 @@
       }).join("") || `<tr><td colspan="5">Belum ada data kelas.</td></tr>`;
     }
 
-    function simpanPaketBankSoal(e) {
-      e.preventDefault();
-      const paket = {
-        id: Date.now(),
-        judul_bank_soal: document.getElementById("bs_judul").value.trim(),
-        mata_pelajaran: document.getElementById("bs_mapel").value.trim(),
-        tingkat_kelas: document.getElementById("bs_kelas").value.trim(),
-        guru_penyusun: document.getElementById("bs_guru").value.trim(),
-        materi: document.getElementById("bs_materi").value.trim(),
-        tp: document.getElementById("bs_tp").value.trim()
-      };
-      state.paketBankSoal.unshift(paket);
-      simpanDataLokalTambahan();
-      renderPaketBankSoal();
-      isiFilterEditorSoal();
-      e.target.reset();
-      showToast("Bank soal berhasil dibuat dan disimpan.");
-    }
-
-    function hapusPaketBankSoal(id) {
-      if (!confirm("Yakin ingin menghapus bank soal ini?")) return;
-      state.paketBankSoal = state.paketBankSoal.filter(p => p.id !== id);
-      simpanDataLokalTambahan();
-      renderPaketBankSoal();
-      isiFilterEditorSoal();
-      showToast("Bank soal dihapus.");
-    }
-
-    function renderPaketBankSoal() {
-      const body = document.getElementById("tabelPaketBankSoalBody");
-      body.innerHTML = state.paketBankSoal.map(p => `
-        <tr>
-          <td><strong>${p.judul_bank_soal || "-"}</strong></td>
-          <td>${p.mata_pelajaran || "-"}</td>
-          <td>${p.tingkat_kelas || "-"}</td>
-          <td>${p.guru_penyusun || "-"}</td>
-          <td>${p.materi || "-"}</td>
-          <td>${p.tp || "-"}</td>
-          <td>
-            <button class="btn btn-danger btn-sm" type="button" onclick="hapusPaketBankSoal(${p.id})">Hapus</button>
-          </td>
-        </tr>
-      `).join("") || `<tr><td colspan="7">Belum ada bank soal dibuat.</td></tr>`;
-    }
-
-    // ======================================================
-    // EXCEL, LOGO, MASTER DATA, UJIAN & LAPORAN
-    // ======================================================
     function bacaFileExcel(file) {
       return new Promise((resolve, reject) => {
         if (!window.XLSX) {
@@ -2315,6 +2683,7 @@
         state.guru.push({ id: Date.now(), ...payload });
         renderGuru();
         renderDasbor();
+        isiDropdownBankSoalModal();
         isiDropdownRelasi();
       }
       e.target.reset();
@@ -2359,6 +2728,7 @@
           rows.forEach((r, idx) => state.guru.push({ id: Date.now() + idx, ...r }));
           renderGuru();
           renderDasbor();
+          isiDropdownBankSoalModal();
           isiDropdownRelasi();
         }
         input.value = "";
@@ -2514,6 +2884,7 @@
       } else {
         state.mapel.push({ id: Date.now(), ...payload });
         renderMapel();
+        isiDropdownBankSoalModal();
         isiFilterEditorSoal();
         isiDropdownRelasi();
       }
@@ -2554,6 +2925,7 @@
         } else {
           rows.forEach((r, idx) => state.mapel.push({ id: Date.now() + idx, ...r }));
           renderMapel();
+          isiDropdownBankSoalModal();
           isiFilterEditorSoal();
           isiDropdownRelasi();
         }
@@ -2939,13 +3311,6 @@
       document.getElementById("so_mapel").innerHTML = mapelOpts || `<option value="">-</option>`;
       document.getElementById("u_mapel").innerHTML = mapelOpts || `<option value="">-</option>`;
       document.getElementById("ba_ujian").innerHTML = ujianOpts || `<option value="">-</option>`;
-
-      document.getElementById("listMapelBankSoal").innerHTML = state.mapel
-        .map(m => `<option value="${m.nama_mapel || ""}"></option>`).join("");
-      document.getElementById("listKelasBankSoal").innerHTML = state.kelas
-        .map(k => `<option value="${k.nama_kelas || ""}"></option>`).join("");
-      document.getElementById("listGuruBankSoal").innerHTML = state.guru
-        .map(g => `<option value="${g.nama_lengkap || ""}"></option>`).join("");
     }
 
     async function hapusRecord(tableName, stateKey, id) {

@@ -321,6 +321,26 @@
       z-index: 20;
     }
 
+    .cheat-warning-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      transition: all 0.2s ease;
+    }
+
+    .cheat-warning-pill.danger {
+      background: #fee2e2;
+      color: #991b1b;
+      border-color: #fca5a5;
+    }
+
     .student-main { max-width: 980px; margin: 24px auto; padding: 0 18px 40px; }
 
     .soal-nav-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
@@ -388,7 +408,6 @@
 
     #appShell.active .sidebar {
       width: 296px;
-    
       position: fixed !important;
       top: 0;
       left: 0;
@@ -746,6 +765,59 @@
       background: #fff;
     }
     .field textarea { min-height: 78px; resize: vertical; }
+
+    .kelas-checkbox-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      margin-bottom: 12px;
+    }
+
+    .kelas-checkbox-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .kelas-check-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .kelas-check-chip input { width: auto; margin: 0; cursor: pointer; }
+
+    .manual-soal-picker {
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px;
+      background: #f8fafc;
+      margin-bottom: 12px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .manual-soal-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 7px 8px;
+      border-bottom: 1px dashed #e2e8f0;
+      font-size: 0.83rem;
+      cursor: pointer;
+    }
+
+    .manual-soal-item:last-child { border-bottom: none; }
+    .manual-soal-item input { width: auto; margin-top: 3px; cursor: pointer; }
 
     /* MANAJEMEN DATA SISWA */
     .siswa-hero-title { margin: 0; font-size: 1.65rem; font-weight: 800; color: #0f172a; }
@@ -1185,7 +1257,7 @@
       padding: 22px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
     }
-    .modal-card-bs { max-width: 740px; padding: 24px 26px; }
+    .modal-card-bs { max-width: 820px; padding: 24px 26px; }
     .modal-head {
       display: flex;
       justify-content: space-between;
@@ -1506,7 +1578,10 @@
           <div style="font-size:0.78rem;color:var(--muted);" id="studentPortalMeta">MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN</div>
         </div>
       </div>
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end;">
+        <span class="cheat-warning-pill" id="studentCheatWarningBadge" title="Status peringatan pelanggaran / kecurangan ujian">
+          &#9888;&#65039; Peringatan Kecurangan: <span id="studentCheatCountText">0</span> / <span id="studentCheatMaxText">3</span>
+        </span>
         <span class="user-chip" id="studentUserChip">Siswa: -</span>
         <span class="badge badge-info" id="studentStatusUjianBadge">Status: Siap Ujian</span>
         <button class="btn btn-danger btn-sm" type="button" onclick="logoutSistem()">Keluar</button>
@@ -1539,6 +1614,8 @@
           <span class="timer-pill" id="timerUjianSiswa">Sisa Waktu: 90:00</span>
         </div>
 
+        <div id="infoSyaratSelesaiSiswa" style="font-size:0.8rem;color:#475569;background:#f8fafc;border:1px solid #e2e8f0;padding:8px 12px;border-radius:8px;margin-bottom:12px;"></div>
+
         <div style="font-size:0.8rem;font-weight:700;color:var(--muted);margin-bottom:6px;">Navigasi Nomor Soal:</div>
         <div class="soal-nav-grid" id="navigasiNomorSoal"></div>
 
@@ -1550,7 +1627,7 @@
             <button class="btn btn-light btn-sm" type="button" onclick="gantiNomorSoal(1)">Berikutnya &rarr;</button>
             <button class="btn btn-warning btn-sm" type="button" onclick="toggleRaguSoalAktif()">Tandai Ragu-ragu</button>
           </div>
-          <button class="btn btn-blue" type="button" onclick="kumpulkanJawabanSiswa(false)">Kumpulkan Jawaban Ujian</button>
+          <button class="btn btn-blue" type="button" id="btnKumpulkanJawabanSiswa" onclick="kumpulkanJawabanSiswa(false)">Kumpulkan Jawaban Ujian</button>
         </div>
       </div>
 
@@ -2061,7 +2138,7 @@
           <div class="page-header">
             <div>
               <h1 class="siswa-hero-title">Manajemen Ujian</h1>
-              <p class="siswa-hero-sub" style="margin-bottom:0;">Kelola jadwal ujian semester, paket bank soal yang diujikan, durasi, token akses, dan status aktif.</p>
+              <p class="siswa-hero-sub" style="margin-bottom:0;">Kelola jadwal, kelas peserta, mode penyusunan soal, batas percobaan, KKM, nilai maksimal essay, batas kecurangan, dan batas minimum selesai.</p>
             </div>
             <div class="no-print">
               <button class="btn-add-siswa-modal" type="button" onclick="bukaModalUjianBaru()">+ Buat Ujian Baru</button>
@@ -2072,7 +2149,18 @@
             <h2 class="card-title">Daftar Jadwal Ujian</h2>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>Kode</th><th>Judul Ujian</th><th>Bank Soal</th><th>Token</th><th>Durasi</th><th>Status</th><th>Aksi</th></tr></thead>
+                <thead>
+                  <tr>
+                    <th>Kode</th>
+                    <th>Judul Ujian &amp; Kelas</th>
+                    <th>Mode &amp; Bank Soal</th>
+                    <th>Token &amp; Durasi</th>
+                    <th>KKM &amp; Essay Max</th>
+                    <th>Aturan Percobaan, Kecurangan &amp; Min. Selesai</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
                 <tbody id="tabelUjianBody"></tbody>
               </table>
             </div>
@@ -2380,7 +2468,7 @@
     </div>
   </div>
 
-    <!-- MODAL BUAT / EDIT UJIAN -->
+  <!-- MODAL BUAT / EDIT UJIAN -->
   <div class="modal-backdrop" id="modalUjianBaruBackdrop">
     <div class="modal-card modal-card-bs">
       <div class="modal-head">
@@ -2393,21 +2481,86 @@
           <div class="field"><label>Kode Ujian</label><input id="u_kode" placeholder="PAS-GJ-2602" /></div>
           <div class="field"><label>Judul Ujian *</label><input id="u_judul" placeholder="PAS Ganjil Bahasa Arab" required /></div>
           <div class="field"><label>Mata Pelajaran</label><select id="u_mapel"></select></div>
-          <div class="field"><label>Paket Bank Soal Terhubung</label><select id="u_bank_soal"></select></div>
-          <div class="field"><label>Token Ujian</label><input id="u_token" placeholder="BAR26A" /></div>
-          <div class="field"><label>Durasi (Menit)</label><input id="u_durasi" type="number" value="90" /></div>
           <div class="field">
-            <label>Status Ujian</label>
+            <label>1. Status Ujian</label>
             <select id="u_status">
-              <option value="aktif">Aktif</option>
-              <option value="draft">Draft</option>
-              <option value="selesai">Selesai</option>
+              <option value="terjadwal">Terjadwal (Sesuai Jadwal)</option>
+              <option value="aktif" selected>Aktif (Bisa Dikerjakan Sekarang)</option>
+              <option value="selesai">Selesai / Ditutup</option>
             </select>
           </div>
-          <div class="field"><label>Tanggal Mulai</label><input id="u_mulai" type="datetime-local" /></div>
-          <div class="field"><label>Tanggal Selesai</label><input id="u_selesai" type="datetime-local" /></div>
+          <div class="field"><label>Token Ujian</label><input id="u_token" placeholder="BAR26A" /></div>
+          <div class="field"><label>Durasi (Menit)</label><input id="u_durasi" type="number" min="1" value="90" /></div>
+          <div class="field"><label>Tanggal &amp; Jam Mulai (Jadwal)</label><input id="u_mulai" type="datetime-local" /></div>
+          <div class="field"><label>Tanggal &amp; Jam Selesai (Jadwal)</label><input id="u_selesai" type="datetime-local" /></div>
         </div>
-        <div style="display:flex;gap:18px;margin-bottom:12px;">
+
+        <!-- 2. Pilihan Kelas Dicentang -->
+        <div class="kelas-checkbox-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <label style="margin:0;font-size:0.84rem;font-weight:700;">2. Pilihan Kelas Peserta (Centang Kelas)</label>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-light btn-sm" onclick="toggleSemuaKelasUjian(true)">Pilih Semua</button>
+              <button type="button" class="btn btn-light btn-sm" onclick="toggleSemuaKelasUjian(false)">Kosongkan (Semua Kelas)</button>
+            </div>
+          </div>
+          <div class="kelas-checkbox-grid" id="u_kelas_checkbox_list"></div>
+          <div style="font-size:0.75rem;color:var(--muted);margin-top:6px;">Jika tidak ada kelas yang dicentang, seluruh kelas dapat mengikuti ujian ini.</div>
+        </div>
+
+        <!-- 3. Mode Penyusunan Ujian -->
+        <div class="kelas-checkbox-box">
+          <div class="grid-2" style="align-items:end;margin-bottom:8px;">
+            <div class="field" style="margin-bottom:0;">
+              <label for="u_mode_penyusunan">3. Mode Penyusunan Ujian</label>
+              <select id="u_mode_penyusunan" onchange="onModePenyusunanChange()">
+                <option value="otomatis">a. Ambil Otomatis</option>
+                <option value="manual">b. Pilih Manual</option>
+              </select>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="u_bank_soal">Paket Bank Soal Sumber</label>
+              <select id="u_bank_soal" onchange="renderDaftarSoalManualUjian()"></select>
+            </div>
+          </div>
+
+          <div id="boxOtomatisUjian" class="field" style="margin-bottom:6px;">
+            <label for="u_jumlah_otomatis">Jumlah Butir Soal Diambil Otomatis</label>
+            <input id="u_jumlah_otomatis" type="number" min="1" value="25" placeholder="Contoh: 25" />
+          </div>
+
+          <div id="boxManualUjian" style="display:none;margin-top:8px;">
+            <label style="font-size:0.82rem;font-weight:700;">Pilih Butir Soal Secara Manual:</label>
+            <div class="manual-soal-picker" id="u_manual_soal_list"></div>
+          </div>
+        </div>
+
+        <!-- 4, 5, 6, 7, 8 -->
+        <div class="form-grid">
+          <div class="field">
+            <label for="u_batas_percobaan">4. Batas Percobaan Siswa</label>
+            <input id="u_batas_percobaan" type="number" min="1" value="1" />
+          </div>
+          <div class="field">
+            <label for="u_standar_kkm">5. Standar KKM</label>
+            <input id="u_standar_kkm" type="number" step="0.5" min="0" max="100" value="75" />
+          </div>
+          <div class="field">
+            <label for="u_nilai_max_essay">6. Nilai Maksimal Essay</label>
+            <input id="u_nilai_max_essay" type="number" step="0.5" min="0" max="100" value="20" />
+          </div>
+          <div class="field">
+            <label for="u_batas_kecurangan">7. Batas Maksimal Kecurangan</label>
+            <input id="u_batas_kecurangan" type="number" min="1" max="50" value="3" />
+          </div>
+          <div class="field">
+            <label for="u_batas_min_selesai">8. Batas Minimum Selesai (% Soal Dijawab)</label>
+            <input id="u_batas_min_selesai" type="number" min="0" max="100" value="100" />
+            <div style="font-size:0.73rem;color:var(--muted);margin-top:3px;">100% = semua soal wajib dikerjakan sebelum dikirim/selesai.</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:18px;margin-bottom:12px;flex-wrap:wrap;">
           <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="u_acak_soal" /> Acak Soal</label>
           <label style="display:flex;align-items:center;gap:6px;"><input type="checkbox" id="u_acak_opsi" /> Acak Opsi</label>
         </div>
@@ -2605,11 +2758,15 @@
       beritaAcara: [],
       activeExam: {
         ujianId: null,
+        ujianObj: null,
         soalList: [],
         currentIndex: 0,
         answers: {},
         ragu: {},
         remainingSeconds: 90 * 60,
+        cheatCount: 0,
+        maxCheat: 3,
+        minCompletePct: 100,
         timerId: null
       }
     };
@@ -2625,7 +2782,7 @@
       "bank-soal": ["Manajemen Bank Soal", "Kelompokkan soal berdasarkan mata pelajaran, tingkat kelas, topik materi, dan tujuan pembelajaran"],
       "edit-soal": ["Editor & Pengelolaan Butir Soal", "Kelola butir soal, filter, impor/ekspor Word & tambah/edit soal"],
       "info-soal": ["Info Soal", "Rekap butir soal dan bobot"],
-      "manajemen-ujian": ["Manajemen Ujian", "Jadwal, token, durasi, dan status ujian"],
+      "manajemen-ujian": ["Manajemen Ujian", "Jadwal, kelas, mode soal, batas percobaan, KKM, essay, kecurangan & min. selesai"],
       "monitoring-reset": ["Monitoring & Reset Peserta", "Pantau sesi peserta & reset login/sesi"],
       "hasil-ujian": ["Laporan Hasil Ujian", "Rekap nilai siswa, ekspor CSV & cetak"],
       "kartu-siswa": ["Kartu Siswa", "Cetak kartu peserta ujian semester"],
@@ -2775,7 +2932,23 @@
       masukKePortalSiswa();
     }
 
-    function gabungkanSemuaSoalUntukSiswa(ujianObj) {
+    function normalisasiUjian(u) {
+      return {
+        ...u,
+        status_ujian: u.status_ujian || "aktif",
+        kelas_terpilih: Array.isArray(u.kelas_terpilih) ? u.kelas_terpilih : [],
+        mode_penyusunan: u.mode_penyusunan || "otomatis",
+        jumlah_otomatis: Number(u.jumlah_otomatis || 0),
+        soal_manual_keys: Array.isArray(u.soal_manual_keys) ? u.soal_manual_keys : [],
+        batas_percobaan: Math.max(1, Number(u.batas_percobaan || 1)),
+        standar_kkm: Number(u.standar_kkm ?? state.mapel[0]?.kkm ?? 75),
+        nilai_max_essay: Math.max(0, Number(u.nilai_max_essay ?? 20)),
+        batas_kecurangan: Math.max(1, Number(u.batas_kecurangan ?? 3)),
+        batas_min_selesai: Math.min(100, Math.max(0, Number(u.batas_min_selesai ?? 100)))
+      };
+    }
+
+    function kumpulkanKandidatSoalUjian(ujianObj) {
       const ujianId = ujianObj?.id;
       const bankJudul = ujianObj?.bank_soal_judul || "";
       const mapelObj = state.mapel.find(m => m.id === ujianObj?.mapel_id);
@@ -2864,8 +3037,26 @@
           }))
         ];
       }
+      return gabungan;
+    }
 
-      if (ujianObj?.acak_soal) {
+    function gabungkanSemuaSoalUntukSiswa(rawUjian) {
+      const uObj = normalisasiUjian(rawUjian || {});
+      let gabungan = kumpulkanKandidatSoalUjian(uObj);
+
+      if (uObj.mode_penyusunan === "manual" && Array.isArray(uObj.soal_manual_keys) && uObj.soal_manual_keys.length > 0) {
+        const terpilih = gabungan.filter(item => uObj.soal_manual_keys.includes(item.soal_key));
+        if (terpilih.length > 0) gabungan = terpilih;
+      } else if (uObj.mode_penyusunan === "otomatis" && Number(uObj.jumlah_otomatis) > 0) {
+        const salinan = [...gabungan];
+        for (let i = salinan.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [salinan[i], salinan[j]] = [salinan[j], salinan[i]];
+        }
+        gabungan = salinan.slice(0, Math.min(Number(uObj.jumlah_otomatis), salinan.length));
+      }
+
+      if (uObj.acak_soal) {
         for (let i = gabungan.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
           [gabungan[i], gabungan[j]] = [gabungan[j], gabungan[i]];
@@ -2873,6 +3064,75 @@
       }
 
       return gabungan.map((item, idx) => ({ ...item, nomor: idx + 1 }));
+    }
+
+    function labelStatusUjian(status) {
+      const st = String(status || "aktif").toLowerCase();
+      if (st === "terjadwal") return "Terjadwal";
+      if (st === "selesai") return "Selesai / Ditutup";
+      return "Aktif";
+    }
+
+    function cekKetersediaanJadwalUjian(uRaw) {
+      const u = normalisasiUjian(uRaw);
+      const st = String(u.status_ujian || "aktif").toLowerCase();
+      if (st === "selesai") {
+        return { boleh: false, alasan: "Ujian ini sudah selesai / ditutup." };
+      }
+      const now = Date.now();
+      if (st === "terjadwal") {
+        if (u.tanggal_mulai) {
+          const tMulai = new Date(u.tanggal_mulai).getTime();
+          if (!isNaN(tMulai) && now < tMulai) {
+            return { boleh: false, alasan: `Ujian terjadwal mulai pada ${new Date(tMulai).toLocaleString("id-ID")}.` };
+          }
+        }
+        if (u.tanggal_selesai) {
+          const tSelesai = new Date(u.tanggal_selesai).getTime();
+          if (!isNaN(tSelesai) && now > tSelesai) {
+            return { boleh: false, alasan: `Waktu ujian terjadwal sudah berakhir pada ${new Date(tSelesai).toLocaleString("id-ID")}.` };
+          }
+        }
+      } else if (u.tanggal_selesai) {
+        const tSelesai = new Date(u.tanggal_selesai).getTime();
+        if (!isNaN(tSelesai) && now > tSelesai) {
+          return { boleh: false, alasan: "Batas waktu jadwal ujian telah berakhir." };
+        }
+      }
+      return { boleh: true, alasan: "" };
+    }
+
+    function updateBadgeKecuranganSiswa(count, maxCheat) {
+      const badge = document.getElementById("studentCheatWarningBadge");
+      const cntEl = document.getElementById("studentCheatCountText");
+      const maxEl = document.getElementById("studentCheatMaxText");
+      if (cntEl) cntEl.textContent = String(count);
+      if (maxEl) maxEl.textContent = String(maxCheat);
+      if (badge) {
+        badge.classList.toggle("danger", count >= Math.max(1, maxCheat - 1) || count > 0);
+      }
+    }
+
+    function catatPelanggaranKecuranganSiswa(alasan) {
+      if (!document.getElementById("studentPortal")?.classList.contains("active")) return;
+      if (document.getElementById("areaLembarUjianSiswa")?.style.display === "none") return;
+
+      const ujianObj = state.activeExam.ujianObj;
+      if (!ujianObj) return;
+
+      state.activeExam.cheatCount = Number(state.activeExam.cheatCount || 0) + 1;
+      const currentCheat = state.activeExam.cheatCount;
+      const maxCheat = Number(ujianObj.batas_kecurangan || state.activeExam.maxCheat || 3);
+
+      updateBadgeKecuranganSiswa(currentCheat, maxCheat);
+      catatanSesiSiswa("mengerjakan", `Peringatan kecurangan (${currentCheat}/${maxCheat}): ${alasan}`, currentCheat);
+
+      if (currentCheat >= maxCheat) {
+        showToast(`Batas maksimal kecurangan (${maxCheat}x) tercapai! Ujian dikumpulkan otomatis.`);
+        kumpulkanJawabanSiswa(true);
+      } else {
+        showToast(`Peringatan Kecurangan (${currentCheat}/${maxCheat}): ${alasan}`);
+      }
     }
 
     function masukKePortalSiswa() {
@@ -2886,6 +3146,8 @@
       document.getElementById("studentPortalMeta").textContent =
         `${state.profil?.nama_madrasah || "MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN"} • TP ${u.tahunAjaran || state.profil?.tahun_ajaran || "2026/2027"}`;
 
+      updateBadgeKecuranganSiswa(0, state.ujian[0]?.batas_kecurangan || 3);
+
       const sLogo = document.getElementById("studentLogoImg");
       if (state.profil?.logo_url) {
         sLogo.src = state.profil.logo_url;
@@ -2894,13 +3156,11 @@
         sLogo.style.display = "none";
       }
 
-      const daftarUjianAktif = state.ujian.filter(item => (item.status_ujian || "aktif").toLowerCase() !== "draft");
-      const pilihanUjian = daftarUjianAktif.length ? daftarUjianAktif : state.ujian;
-
       const selUjian = document.getElementById("siswaPilihUjian");
-      selUjian.innerHTML = pilihanUjian.map(uItem =>
-        `<option value="${uItem.id}">${uItem.judul_ujian} (${uItem.durasi_menit || 90} menit) [${uItem.status_ujian || "aktif"}]</option>`
-      ).join("") || `<option value="">Belum ada jadwal ujian</option>`;
+      selUjian.innerHTML = state.ujian.map(uItem => {
+        const norm = normalisasiUjian(uItem);
+        return `<option value="${norm.id}">${norm.judul_ujian} (${norm.durasi_menit || 90} menit) [${labelStatusUjian(norm.status_ujian)}]</option>`;
+      }).join("") || `<option value="">Belum ada jadwal ujian</option>`;
 
       tampilkanInfoUjianSiswa();
       showToast(`Selamat datang di Portal Ujian, ${u.nama}.`);
@@ -2908,33 +3168,63 @@
 
     function tampilkanInfoUjianSiswa() {
       const ujianId = Number(document.getElementById("siswaPilihUjian").value);
-      const ujianObj = state.ujian.find(u => u.id === ujianId);
+      const rawObj = state.ujian.find(u => u.id === ujianId);
       const hintEl = document.getElementById("hintTokenSiswa");
       const ringkasEl = document.getElementById("ringkasanPaketSiswa");
 
-      if (!ujianObj) {
+      if (!rawObj) {
         hintEl.textContent = "";
         ringkasEl.textContent = "Belum ada jadwal ujian tersedia.";
         return;
       }
 
-      hintEl.textContent = ujianObj.token_ujian ? `(Token: ${ujianObj.token_ujian})` : "(Tanpa token)";
-      const soalGabungan = gabungkanSemuaSoalUntukSiswa(ujianObj);
+      const uObj = normalisasiUjian(rawObj);
+      updateBadgeKecuranganSiswa(0, uObj.batas_kecurangan);
+
+      const percobaanTerpakai = state.hasil.filter(h => Number(h.ujian_id) === Number(uObj.id) && Number(h.siswa_id) === Number(state.sessionUser?.id)).length;
+      const kelasTeks = uObj.kelas_terpilih.length ? uObj.kelas_terpilih.join(", ") : "Semua Kelas";
+      const modeTeks = uObj.mode_penyusunan === "manual" ? "Pilih Manual" : "Ambil Otomatis";
+
+      hintEl.textContent = uObj.token_ujian ? `(Token: ${uObj.token_ujian})` : "(Tanpa token)";
       ringkasEl.innerHTML =
-        `Paket: <strong>${ujianObj.judul_ujian}</strong>` +
-        (ujianObj.bank_soal_judul ? ` &bull; Bank Soal: <strong>${ujianObj.bank_soal_judul}</strong>` : "") +
-        ` &bull; Jumlah Soal: <strong>${soalGabungan.length} butir</strong> &bull; Durasi: <strong>${ujianObj.durasi_menit || 90} menit</strong>`;
+        `Status: <strong>${labelStatusUjian(uObj.status_ujian)}</strong> &bull; Kelas: <strong>${kelasTeks}</strong> &bull; Mode: <strong>${modeTeks}</strong><br/>` +
+        `Durasi: <strong>${uObj.durasi_menit || 90} mnt</strong> &bull; Percobaan: <strong>${percobaanTerpakai}/${uObj.batas_percobaan}</strong> &bull; KKM: <strong>${uObj.standar_kkm}</strong> &bull; Max Kecurangan: <strong>${uObj.batas_kecurangan}x</strong> &bull; Min. Selesai: <strong>${uObj.batas_min_selesai}%</strong>`;
     }
 
     function mulaiKerjakanUjianSiswa() {
       const ujianId = Number(document.getElementById("siswaPilihUjian").value);
       const tokenInput = document.getElementById("siswaInputToken").value.trim().toUpperCase();
-      const ujianObj = state.ujian.find(u => u.id === ujianId);
+      const rawObj = state.ujian.find(u => u.id === ujianId);
 
-      if (!ujianObj) {
+      if (!rawObj) {
         showToast("Pilih jadwal ujian terlebih dahulu.");
         return;
       }
+      const ujianObj = normalisasiUjian(rawObj);
+
+      const cekJadwal = cekKetersediaanJadwalUjian(ujianObj);
+      if (!cekJadwal.boleh) {
+        showToast(cekJadwal.alasan);
+        return;
+      }
+
+      if (ujianObj.kelas_terpilih.length > 0) {
+        const kelasSiswa = String(state.sessionUser?.kelas || "").trim().toLowerCase();
+        const diizinkan = ujianObj.kelas_terpilih.some(k => String(k).trim().toLowerCase() === kelasSiswa);
+        if (!diizinkan) {
+          showToast(`Ujian ini khusus untuk kelas: ${ujianObj.kelas_terpilih.join(", ")}. Kelas Anda (${state.sessionUser?.kelas || "-"}) tidak terdaftar.`);
+          return;
+        }
+      }
+
+      const percobaanTerpakai = state.hasil.filter(
+        h => Number(h.ujian_id) === Number(ujianObj.id) && Number(h.siswa_id) === Number(state.sessionUser?.id)
+      ).length;
+      if (percobaanTerpakai >= ujianObj.batas_percobaan) {
+        showToast(`Batas percobaan ujian (${ujianObj.batas_percobaan}x) sudah habis.`);
+        return;
+      }
+
       if (ujianObj.token_ujian && tokenInput !== String(ujianObj.token_ujian).toUpperCase()) {
         showToast(`Token ujian tidak sesuai. Token ujian ini: ${ujianObj.token_ujian}`);
         return;
@@ -2958,11 +3248,15 @@
       clearInterval(state.activeExam.timerId);
       state.activeExam = {
         ujianId: ujianObj.id,
+        ujianObj,
         soalList,
         currentIndex: 0,
         answers,
         ragu,
         remainingSeconds: Number(ujianObj.durasi_menit || 90) * 60,
+        cheatCount: 0,
+        maxCheat: ujianObj.batas_kecurangan,
+        minCompletePct: ujianObj.batas_min_selesai,
         timerId: setInterval(() => {
           state.activeExam.remainingSeconds = Math.max(0, state.activeExam.remainingSeconds - 1);
           updateTimerLabelSiswa();
@@ -2973,18 +3267,19 @@
         }, 1000)
       };
 
+      updateBadgeKecuranganSiswa(0, ujianObj.batas_kecurangan);
       document.getElementById("studentStatusUjianBadge").textContent = "Status: Sedang Mengerjakan";
       document.getElementById("studentStatusUjianBadge").className = "badge badge-warn";
       document.getElementById("judulLembarUjian").textContent = ujianObj.judul_ujian;
       document.getElementById("subJudulLembarUjian").textContent =
-        `Peserta: ${state.sessionUser?.nama || "-"} (${state.sessionUser?.kelas || "-"}) • Total ${soalList.length} Soal`;
+        `Peserta: ${state.sessionUser?.nama || "-"} (${state.sessionUser?.kelas || "-"}) • Total ${soalList.length} Soal • KKM ${ujianObj.standar_kkm}`;
       document.getElementById("areaLembarUjianSiswa").style.display = "block";
       document.getElementById("areaHasilSiswa").style.display = "none";
 
-      catatanSesiSiswa("mengerjakan", "Sedang mengerjakan ujian");
+      catatanSesiSiswa("mengerjakan", "Sedang mengerjakan ujian", 0);
       updateTimerLabelSiswa();
       renderLembarSoalAktifSiswa();
-      showToast("Lembar soal ujian dibuka.");
+      showToast("Lembar soal ujian dibuka. Jangan berpindah tab/jendela selama ujian.");
     }
 
     function updateTimerLabelSiswa() {
@@ -2996,8 +3291,19 @@
     }
 
     function renderLembarSoalAktifSiswa() {
-      const { soalList, currentIndex, answers, ragu } = state.activeExam;
+      const { soalList, currentIndex, answers, ragu, minCompletePct } = state.activeExam;
       if (!soalList.length) return;
+
+      const terjawabCount = soalList.filter(s => String(answers[s.soal_key] || "").trim() !== "").length;
+      const minRequiredCount = Math.ceil((Number(minCompletePct || 100) / 100) * soalList.length);
+      const syaratEl = document.getElementById("infoSyaratSelesaiSiswa");
+      if (syaratEl) {
+        const terpenuhi = terjawabCount >= minRequiredCount;
+        syaratEl.innerHTML =
+          `Progres Terjawab: <strong>${terjawabCount} / ${soalList.length} soal</strong> &bull; ` +
+          `Batas Minimum Selesai: <strong>${minCompletePct}% (${minRequiredCount} soal)</strong> &bull; ` +
+          `Status Tombol Kumpulkan: <span class="badge ${terpenuhi ? "badge-ok" : "badge-warn"}">${terpenuhi ? "Siap Dikumpulkan" : "Belum Memenuhi Minimum"}</span>`;
+      }
 
       document.getElementById("navigasiNomorSoal").innerHTML = soalList.map((s, idx) => {
         const cls = ["soal-nav-btn"];
@@ -3097,49 +3403,80 @@
       renderLembarSoalAktifSiswa();
     }
 
-    function catatanSesiSiswa(statusSesi, catatan) {
+    function catatanSesiSiswa(statusSesi, catatan, pelanggaranOverride = null) {
       const ujianId = state.activeExam.ujianId || state.ujian[0]?.id || 1;
       const siswaId = state.sessionUser?.id || 1;
       const idx = state.sesi.findIndex(s => s.siswa_id === siswaId && s.ujian_id === ujianId);
+      const pelanggaranVal = pelanggaranOverride !== null
+        ? pelanggaranOverride
+        : (idx > -1 ? Number(state.sesi[idx].pelanggaran_count || 0) : 0);
+
       if (idx > -1) {
         state.sesi[idx].status_sesi = statusSesi;
+        state.sesi[idx].pelanggaran_count = pelanggaranVal;
         state.sesi[idx].catatan_monitoring = catatan;
       } else {
-        state.sesi.push({ id: Date.now(), ujian_id: ujianId, siswa_id: siswaId, status_sesi: statusSesi, pelanggaran_count: 0, catatan_monitoring: catatan });
+        state.sesi.push({ id: Date.now(), ujian_id: ujianId, siswa_id: siswaId, status_sesi: statusSesi, pelanggaran_count: pelanggaranVal, catatan_monitoring: catatan });
       }
       simpanDataLokalTambahan();
     }
 
     async function kumpulkanJawabanSiswa(otomatis = false) {
+      const { ujianId, ujianObj, soalList, answers, minCompletePct } = state.activeExam;
+      const terjawabCount = soalList.filter(s => String(answers[s.soal_key] || "").trim() !== "").length;
+      const minRequiredCount = Math.ceil((Number(minCompletePct ?? 100) / 100) * soalList.length);
+
+      if (!otomatis && terjawabCount < minRequiredCount) {
+        showToast(`Belum bisa dikumpulkan: minimal ${minRequiredCount} dari ${soalList.length} soal (${minCompletePct}%) harus dijawab terlebih dahulu.`);
+        return;
+      }
+
       if (!otomatis && !confirm("Yakin ingin mengumpulkan jawaban ujian sekarang?")) return;
       clearInterval(state.activeExam.timerId);
 
-      const { ujianId, soalList, answers } = state.activeExam;
       const siswaId = state.sessionUser?.id;
-      const totalBobot = soalList.reduce((acc, s) => acc + Number(s.bobot || 1), 0) || 1;
+      const uNorm = normalisasiUjian(ujianObj || state.ujian.find(u => u.id === ujianId) || {});
+      const maxEssayScore = Number(uNorm.nilai_max_essay ?? 20);
+      const kkm = Number(uNorm.standar_kkm ?? state.mapel[0]?.kkm ?? 75);
 
-      let benar = 0;
-      let bobotBenar = 0;
+      const soalNonEssay = soalList.filter(s => (s.jenis || "").toUpperCase() !== "ESSAY");
+      const soalEssay = soalList.filter(s => (s.jenis || "").toUpperCase() === "ESSAY");
 
-      soalList.forEach(s => {
+      let benarNonEssay = 0;
+      let bobotBenarNonEssay = 0;
+      const totalBobotNonEssay = soalNonEssay.reduce((acc, s) => acc + Number(s.bobot || 1), 0);
+
+      soalNonEssay.forEach(s => {
         const jwb = String(answers[s.soal_key] || "").trim().toUpperCase();
         const kunci = String(s.kunci || "").trim().toUpperCase();
         if (jwb && kunci && jwb === kunci) {
-          benar++;
-          bobotBenar += Number(s.bobot || 1);
+          benarNonEssay++;
+          bobotBenarNonEssay += Number(s.bobot || 1);
         }
       });
 
-      const nilaiAkhir = Number(((bobotBenar / totalBobot) * 100).toFixed(2));
-      const kkm = state.mapel[0]?.kkm ?? 75;
+      let skorEssaySementara = 0;
+      if (soalEssay.length > 0 && maxEssayScore > 0) {
+        const essayTerjawab = soalEssay.filter(s => String(answers[s.soal_key] || "").trim().length > 0).length;
+        skorEssaySementara = Number(((essayTerjawab / soalEssay.length) * maxEssayScore).toFixed(2));
+      }
+
+      const bobotMaxNonEssay = soalEssay.length > 0
+        ? Math.max(0, 100 - maxEssayScore)
+        : 100;
+      const skorNonEssay = totalBobotNonEssay > 0
+        ? (bobotBenarNonEssay / totalBobotNonEssay) * bobotMaxNonEssay
+        : 0;
+
+      const nilaiAkhir = Number(Math.min(100, skorNonEssay + skorEssaySementara).toFixed(2));
       const statusKelulusan = nilaiAkhir >= kkm ? "Tuntas" : "Remedial";
 
       const hasilRow = {
         ujian_id: ujianId,
         siswa_id: siswaId,
         jumlah_soal: soalList.length,
-        jumlah_benar: benar,
-        jumlah_salah: Math.max(0, soalList.length - benar),
+        jumlah_benar: benarNonEssay,
+        jumlah_salah: Math.max(0, soalNonEssay.length - benarNonEssay),
         nilai_akhir: nilaiAkhir,
         status_kelulusan: statusKelulusan
       };
@@ -3148,7 +3485,7 @@
       if (hIdx > -1) state.hasil[hIdx] = { ...state.hasil[hIdx], ...hasilRow };
       else state.hasil.push({ id: Date.now(), ...hasilRow });
 
-      catatanSesiSiswa("selesai", otomatis ? "Selesai otomatis (waktu habis)" : "Selesai mengumpulkan jawaban");
+      catatanSesiSiswa("selesai", otomatis ? "Selesai otomatis (waktu / batas kecurangan)" : "Selesai mengumpulkan jawaban");
       simpanDataLokalTambahan();
 
       if (supabaseClient && ujianId && siswaId) {
@@ -3167,12 +3504,22 @@
       document.getElementById("areaHasilSiswa").style.display = "block";
       document.getElementById("isiRingkasanHasilSiswa").innerHTML = `
         <p style="margin:0 0 8px;">Jawaban Anda untuk <strong>${document.getElementById("judulLembarUjian").textContent}</strong> telah tercatat.</p>
-        <div>Jumlah Soal Terjawab: <strong>${Object.keys(answers).length} / ${soalList.length}</strong></div>
-        <div>Jawaban Benar (PG/Berkunci): <strong>${benar}</strong></div>
-        <div>Nilai Sementara: <strong>${nilaiAkhir.toFixed(2)}</strong> (<span class="badge ${statusKelulusan === "Tuntas" ? "badge-ok" : "badge-warn"}">${statusKelulusan}</span>)</div>
+        <div>Jumlah Soal Terjawab: <strong>${terjawabCount} / ${soalList.length}</strong></div>
+        <div>Jawaban Benar (PG/Non-Essay): <strong>${benarNonEssay}</strong> &bull; Bobot Essay Max: <strong>${maxEssayScore}</strong></div>
+        <div>Nilai Akhir (KKM ${kkm}): <strong>${nilaiAkhir.toFixed(2)}</strong> (<span class="badge ${statusKelulusan === "Tuntas" ? "badge-ok" : "badge-warn"}">${statusKelulusan}</span>)</div>
       `;
       showToast("Jawaban ujian berhasil dikumpulkan.");
     }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        catatPelanggaranKecuranganSiswa("Berpindah tab atau menyembunyikan halaman ujian.");
+      }
+    });
+
+    window.addEventListener("blur", () => {
+      catatPelanggaranKecuranganSiswa("Keluar dari fokus jendela ujian.");
+    });
 
     function masukKeAplikasi() {
       document.getElementById("loginScreen").style.display = "none";
@@ -3386,8 +3733,8 @@
         { id: 1, nis: "infor260003", nisn: "0114418405", nomor_peserta: "CBT-26-001", nama_lengkap: "ABDUL MALIK", kelas: "X", username_login: "0114418405", password: "96307490", status_login: "Offline", ruang_ujian: "Ruang 01" }
       ];
       state.ujian = [
-        { id: 1, kode_ujian: "PAS-GJ-2601", judul_ujian: "PAS Ganjil Bahasa Arab", mapel_id: 2, bank_soal_judul: "Bank Soal Bhs Arab Kelas 10", token_ujian: "BAR26A", durasi_menit: 90, status_ujian: "aktif" },
-        { id: 2, kode_ujian: "PAS-GJ-2602", judul_ujian: "PAS Ganjil Informatika", mapel_id: 3, bank_soal_judul: "Bank Soal Informatika Kelas 10", token_ujian: "INF26B", durasi_menit: 90, status_ujian: "aktif" }
+        normalisasiUjian({ id: 1, kode_ujian: "PAS-GJ-2601", judul_ujian: "PAS Ganjil Bahasa Arab", mapel_id: 2, bank_soal_judul: "Bank Soal Bhs Arab Kelas 10", token_ujian: "BAR26A", durasi_menit: 90, status_ujian: "aktif", kelas_terpilih: ["X"], mode_penyusunan: "otomatis", jumlah_otomatis: 20, batas_percobaan: 1, standar_kkm: 75, nilai_max_essay: 20, batas_kecurangan: 3, batas_min_selesai: 100 }),
+        normalisasiUjian({ id: 2, kode_ujian: "PAS-GJ-2602", judul_ujian: "PAS Ganjil Informatika", mapel_id: 3, bank_soal_judul: "Bank Soal Informatika Kelas 10", token_ujian: "INF26B", durasi_menit: 90, status_ujian: "terjadwal", kelas_terpilih: [], mode_penyusunan: "otomatis", jumlah_otomatis: 25, batas_percobaan: 2, standar_kkm: 75, nilai_max_essay: 25, batas_kecurangan: 3, batas_min_selesai: 80 })
       ];
       state.soal = [
         { id: 1, ujian_id: 1, mapel_id: 2, nomor_urut: 1, pertanyaan: "Arti kata التحية adalah...", opsi_a: "Salam hormat", opsi_b: "Perkenalan", opsi_c: "Pertemuan", opsi_d: "Perpisahan", opsi_e: "Ucapan terima kasih", kunci_jawaban: "A", bobot: 1, info_pembahasan: "At-tahiyyah berarti salam/penghormatan." }
@@ -3621,7 +3968,6 @@
       if (!targetStrIds.length) return;
       if (!skipConfirm && !confirm(`Yakin ingin menghapus ${targetStrIds.length} data siswa ini?`)) return;
 
-      // Langsung hapus dari UI & localStorage agar tidak perlu refresh / F5
       state.siswa = state.siswa.filter(s => !targetStrIds.includes(String(s.id)));
       state.sesi = state.sesi.filter(s => !targetStrIds.includes(String(s.siswa_id)));
       state.jawaban = state.jawaban.filter(j => !targetStrIds.includes(String(j.siswa_id)));
@@ -3631,7 +3977,6 @@
       renderSemua();
 
       if (supabaseClient) {
-        // Bersihkan dulu tabel relasi agar foreign key tidak memblokir penghapusan siswa
         for (const relTbl of ["jawaban_siswa", "sesi_peserta", "hasil_ujian"]) {
           try { await supabaseClient.from(relTbl).delete().in("siswa_id", idsList); } catch (_) {}
         }
@@ -4182,123 +4527,103 @@
         : jenis === "mapel"
         ? [{ kode_mapel: "SKI-12", nama_mapel: "SKI", kelompok: "Agama", kkm: 75 }]
         : [{ nis: "infor260004", nisn: "0114418406", nama_lengkap: "Nadia Putri", kelas: "X", username_login: "0114418406", password: "siswa123", status_login: "Offline" }];
+      const ws = XLSX.utils.json_to_sheet(rows);
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), jenis === "guru" ? "Template_Guru" : "Data");
-      XLSX.writeFile(wb, `template-${jenis}.xlsx`);
-      showToast(`Template Excel ${jenis} berhasil diunduh.`);
-    }
-
-    function terapkanLogoKeUi(logoDataUrl) {
-      const sideImg = document.getElementById("sidebarLogoImg");
-      const sideBadge = document.getElementById("sidebarBadge");
-      const prevImg = document.getElementById("previewLogoMadrasah");
-      document.getElementById("pm_logo_url").value = logoDataUrl || "";
-      if (logoDataUrl) {
-        sideImg.src = logoDataUrl; sideImg.style.display = "block"; sideBadge.style.display = "none";
-        prevImg.src = logoDataUrl; prevImg.style.display = "block";
-      } else {
-        sideImg.style.display = "none"; sideBadge.style.display = "inline-block"; prevImg.style.display = "none";
-      }
+      XLSX.utils.book_append_sheet(wb, ws, "Template");
+      XLSX.writeFile(wb, `template-${jenis}-cbt-pro.xlsx`);
     }
 
     function handleUploadLogo(e) {
       const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => terapkanLogoKeUi(reader.result);
+      reader.onload = (ev) => {
+        document.getElementById("pm_logo_url").value = ev.target.result;
+        const img = document.getElementById("previewLogoMadrasah");
+        img.src = ev.target.result;
+        img.style.display = "block";
+      };
       reader.readAsDataURL(file);
     }
 
-    function formatNamaMadrasahDuaBaris(nama) {
-      const clean = String(nama || "MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN").trim();
-      const upper = clean.toUpperCase();
-      const idxBagik = upper.indexOf("BAGIK PAPAN");
-      const idxBagek = upper.indexOf("BAGEK PAPAN");
-      const splitIdx = idxBagik > 0 ? idxBagik : (idxBagek > 0 ? idxBagek : -1);
-      if (splitIdx > 0) {
-        const line1 = clean.slice(0, splitIdx).trim();
-        const line2 = clean.slice(splitIdx).trim();
-        return `${line1}<br/>${line2}`;
-      }
-      return clean;
+    function terapkanLogoKeSeluruhTampilan(logoUrl) {
+      ["sidebarLogoImg", "studentLogoImg", "previewLogoMadrasah"].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (logoUrl) { el.src = logoUrl; el.style.display = "block"; }
+        else { el.removeAttribute("src"); el.style.display = "none"; }
+      });
     }
 
     function renderProfil() {
-      const p = state.profil;
-      if (!p) return;
-      document.getElementById("sidebarMadrasah").innerHTML = formatNamaMadrasahDuaBaris(p.nama_madrasah || "MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN");
-      document.getElementById("sidebarSemester").textContent = `TA ${p.tahun_ajaran || "-"} • ${p.semester || "-"}`;
-      document.getElementById("loginHeroMadrasah").textContent = p.nama_madrasah || "MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN";
-      document.getElementById("loginPanelSchool").textContent = p.nama_madrasah || "MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN";
-      if (p.tahun_ajaran) document.getElementById("loginHeroTp").textContent = `TP ${p.tahun_ajaran}`;
+      const p = state.profil || {};
       document.getElementById("pm_nama").value = p.nama_madrasah || "";
       document.getElementById("pm_nsm").value = p.nsm || "";
       document.getElementById("pm_npsn").value = p.npsn || "";
       document.getElementById("pm_jenjang").value = p.jenjang || "MA";
       document.getElementById("pm_kamad").value = p.kepala_madrasah || "";
       document.getElementById("pm_nip").value = p.nip_kamad || "";
-      document.getElementById("pm_ta").value = p.tahun_ajaran || "";
+      document.getElementById("pm_ta").value = p.tahun_ajaran || "2026/2027";
       document.getElementById("pm_semester").value = p.semester || "Ganjil";
       document.getElementById("pm_alamat").value = p.alamat || "";
-      terapkanLogoKeUi(p.logo_url || "");
+      document.getElementById("pm_logo_url").value = p.logo_url || "";
+
+      const namaMadrasah = p.nama_madrasah || "MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN";
+      const tp = p.tahun_ajaran || "2026/2027";
+      const words = namaMadrasah.split(/\s+/).filter(Boolean);
+      const initials = (words.slice(0, 2).map(w => w[0]).join("") || "SM").toUpperCase();
+
+      document.getElementById("sidebarMadrasah").textContent = namaMadrasah;
+      document.getElementById("sidebarMadrasah").title = namaMadrasah;
+      document.getElementById("sidebarSemester").textContent = `TA ${tp} • ${p.semester || "Ganjil"}`;
+      document.getElementById("loginHeroBadge").textContent = initials;
+      document.getElementById("loginHeroMadrasah").textContent = namaMadrasah;
+      document.getElementById("loginHeroTp").textContent = `TP ${tp}`;
+      document.getElementById("loginPanelSchool").textContent = namaMadrasah;
+      document.getElementById("loginTahunAjaran").value = tp;
+      document.getElementById("loginSiswaTa").value = tp;
+      terapkanLogoKeSeluruhTampilan(p.logo_url || "");
     }
 
     async function simpanProfilMadrasah(e) {
       e.preventDefault();
       const payload = {
-        nama_madrasah: document.getElementById("pm_nama").value,
-        nsm: document.getElementById("pm_nsm").value,
-        npsn: document.getElementById("pm_npsn").value,
+        nama_madrasah: document.getElementById("pm_nama").value.trim(),
+        nsm: document.getElementById("pm_nsm").value.trim(),
+        npsn: document.getElementById("pm_npsn").value.trim(),
         jenjang: document.getElementById("pm_jenjang").value,
-        kepala_madrasah: document.getElementById("pm_kamad").value,
-        nip_kamad: document.getElementById("pm_nip").value,
-        tahun_ajaran: document.getElementById("pm_ta").value,
+        kepala_madrasah: document.getElementById("pm_kamad").value.trim(),
+        nip_kamad: document.getElementById("pm_nip").value.trim(),
+        tahun_ajaran: document.getElementById("pm_ta").value.trim(),
         semester: document.getElementById("pm_semester").value,
-        alamat: document.getElementById("pm_alamat").value,
-        logo_url: document.getElementById("pm_logo_url").value || null
+        alamat: document.getElementById("pm_alamat").value.trim(),
+        logo_url: document.getElementById("pm_logo_url").value.trim()
       };
-      if (supabaseClient) {
-        if (state.profil?.id) await supabaseClient.from("profil_madrasah").update(payload).eq("id", state.profil.id);
-        else await supabaseClient.from("profil_madrasah").insert([payload]);
-        await muatSemuaData();
-      } else {
-        state.profil = { id: 1, ...payload };
-        renderProfil();
-      }
+      if (supabaseClient && state.profil?.id) await supabaseClient.from("profil_madrasah").update(payload).eq("id", state.profil.id);
+      state.profil = { ...(state.profil || {}), ...payload };
+      renderProfil();
+      renderKartuSiswa();
+      renderBeritaAcara();
       showToast("Profil madrasah disimpan.");
     }
 
     function renderDasbor() {
       document.getElementById("kpiSiswa").textContent = state.siswa.length;
       document.getElementById("kpiGuru").textContent = state.guru.length;
-      document.getElementById("kpiSoal").textContent = state.butirEditor.length + state.soal.length;
-      document.getElementById("kpiUjian").textContent = state.ujian.filter(u => u.status_ujian === "aktif").length;
+      document.getElementById("kpiSoal").textContent = state.soal.length + state.butirEditor.length;
+      document.getElementById("kpiUjian").textContent = state.ujian.filter(u => (u.status_ujian || "").toLowerCase() === "aktif").length;
 
-      document.getElementById("dasborUjianBody").innerHTML = state.ujian.map(u => `
-        <tr><td>${u.kode_ujian || "-"}</td><td>${u.judul_ujian || "-"}</td><td>${u.durasi_menit || 0} mnt</td><td><span class="badge ${u.status_ujian === "aktif" ? "badge-ok" : "badge-warn"}">${u.status_ujian || "-"}</span></td></tr>
-      `).join("") || `<tr><td colspan="4">Belum ada jadwal ujian.</td></tr>`;
+      document.getElementById("dasborUjianBody").innerHTML = state.ujian.map(u => {
+        const norm = normalisasiUjian(u);
+        const st = norm.status_ujian.toLowerCase();
+        const badgeCls = st === "aktif" ? "badge-ok" : (st === "terjadwal" ? "badge-info" : "badge-warn");
+        return `<tr><td>${norm.kode_ujian || "-"}</td><td>${norm.judul_ujian}</td><td>${norm.durasi_menit} mnt</td><td><span class="badge ${badgeCls}">${labelStatusUjian(st)}</span></td></tr>`;
+      }).join("") || `<tr><td colspan="4">Belum ada jadwal ujian.</td></tr>`;
 
       document.getElementById("dasborSesiBody").innerHTML = state.sesi.map(s => {
         const sw = state.siswa.find(x => x.id === s.siswa_id);
-        return `<tr><td>${sw?.nama_lengkap || "Siswa #" + s.siswa_id}</td><td><span class="badge badge-ok">${s.status_sesi || "-"}</span></td><td>${s.pelanggaran_count || 0}</td></tr>`;
+        return `<tr><td>${sw?.nama_lengkap || "Siswa #" + s.siswa_id}</td><td>${s.status_sesi}</td><td>${s.pelanggaran_count || 0}</td></tr>`;
       }).join("") || `<tr><td colspan="3">Belum ada sesi peserta.</td></tr>`;
-    }
-
-    async function simpanGuru(e) {
-      e.preventDefault();
-      const payload = {
-        nip: document.getElementById("g_nip").value || null,
-        nama_lengkap: document.getElementById("g_nama").value,
-        jabatan: document.getElementById("g_jabatan").value,
-        mapel_ampuh: document.getElementById("g_mapel").value,
-        username: document.getElementById("g_user").value || null,
-        password: document.getElementById("g_pass").value || "guru123",
-        role: document.getElementById("g_role").value,
-        status: "aktif"
-      };
-      if (supabaseClient) { await supabaseClient.from("data_guru").insert([payload]); await muatSemuaData(); }
-      else { state.guru.push({ id: Date.now(), ...payload }); renderGuru(); renderDasbor(); }
-      e.target.reset(); showToast("Data guru tersimpan.");
     }
 
     let _selectedGuruIds = new Set();
@@ -4328,6 +4653,60 @@
       updateToolbarGuruTerpilih();
     }
 
+    function renderGuru() {
+      const validIds = new Set(state.guru.map(g => String(g.id)));
+      _selectedGuruIds.forEach(id => { if (!validIds.has(id)) _selectedGuruIds.delete(id); });
+      const chkAll = document.getElementById("chkAllGuru");
+      if (chkAll) chkAll.checked = false;
+
+      document.getElementById("tabelGuruBody").innerHTML = state.guru.map(g => {
+        const isChecked = _selectedGuruIds.has(String(g.id)) ? "checked" : "";
+        const safeIdArg = JSON.stringify(g.id).replace(/"/g, "&quot;");
+        return `
+          <tr>
+            <td style="text-align:center;"><input type="checkbox" class="chk-row-guru" data-id="${g.id}" ${isChecked} onchange="togglePilihGuru(${safeIdArg}, this.checked)" style="width:auto;cursor:pointer;" /></td>
+            <td>${g.nip || "-"}</td>
+            <td><strong>${g.nama_lengkap || "-"}</strong></td>
+            <td>${g.jabatan || "Guru Mata Pelajaran"}</td>
+            <td>${g.mapel_ampuh || "-"}</td>
+            <td>${g.username || "-"}</td>
+            <td><span class="badge badge-info">${g.role || "guru"}</span></td>
+            <td>
+              <div class="siswa-aksi-btns no-print">
+                <button class="btn-s-edit" type="button" title="Edit Guru" onclick="bukaModalEditGuru(${safeIdArg})">&#9998;</button>
+                <button class="btn-s-del" type="button" title="Hapus Guru" onclick="hapusGuruByIds([${safeIdArg}])">&#128465;</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="8">Belum ada data guru.</td></tr>`;
+      updateToolbarGuruTerpilih();
+    }
+
+    async function simpanGuru(e) {
+      e.preventDefault();
+      const payload = {
+        nip: document.getElementById("g_nip").value.trim() || null,
+        nama_lengkap: document.getElementById("g_nama").value.trim(),
+        jabatan: document.getElementById("g_jabatan").value.trim() || "Guru Mata Pelajaran",
+        mapel_ampuh: document.getElementById("g_mapel").value.trim() || null,
+        username: document.getElementById("g_user").value.trim() || null,
+        password: document.getElementById("g_pass").value.trim() || "guru123",
+        role: document.getElementById("g_role").value,
+        status: "aktif"
+      };
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from("data_guru").insert([payload]);
+        if (error) { showToast("Gagal simpan guru: " + error.message); return; }
+        await muatSemuaData();
+      } else {
+        state.guru.push({ id: Date.now(), ...payload });
+        renderGuru(); renderDasbor();
+      }
+      e.target.reset();
+      showToast("Data guru ditambahkan.");
+    }
+
     function bukaModalEditGuru(id) {
       const g = state.guru.find(x => String(x.id) === String(id));
       if (!g) return;
@@ -4349,302 +4728,449 @@
     async function simpanEditGuru(e) {
       e.preventDefault();
       const id = document.getElementById("eg_id").value;
-      const idx = state.guru.findIndex(x => String(x.id) === String(id));
-      if (idx === -1) return;
       const payload = {
         nip: document.getElementById("eg_nip").value.trim() || null,
         nama_lengkap: document.getElementById("eg_nama").value.trim(),
         jabatan: document.getElementById("eg_jabatan").value.trim() || "Guru Mata Pelajaran",
-        mapel_ampuh: document.getElementById("eg_mapel").value.trim(),
+        mapel_ampuh: document.getElementById("eg_mapel").value.trim() || null,
         username: document.getElementById("eg_user").value.trim() || null,
         password: document.getElementById("eg_pass").value.trim() || "guru123",
-        role: document.getElementById("eg_role").value || "guru"
+        role: document.getElementById("eg_role").value
       };
-      state.guru[idx] = { ...state.guru[idx], ...payload };
-      renderGuru();
-      isiDropdownBankSoalModal();
-      tutupModalEditGuru();
       if (supabaseClient) {
-        await supabaseClient.from("data_guru").update(payload).eq("id", state.guru[idx].id);
+        const { error } = await supabaseClient.from("data_guru").update(payload).eq("id", id);
+        if (error) { showToast("Gagal update guru: " + error.message); return; }
+        await muatSemuaData();
+      } else {
+        const idx = state.guru.findIndex(x => String(x.id) === String(id));
+        if (idx > -1) state.guru[idx] = { ...state.guru[idx], ...payload };
+        renderGuru(); renderDasbor();
       }
+      tutupModalEditGuru();
       showToast("Data guru berhasil diperbarui.");
+    }
+
+    async function hapusGuruByIds(idsList) {
+      const targetStrIds = idsList.map(id => String(id));
+      if (!targetStrIds.length) return;
+      if (!confirm(`Yakin ingin menghapus ${targetStrIds.length} data guru ini?`)) return;
+
+      state.guru = state.guru.filter(g => !targetStrIds.includes(String(g.id)));
+      targetStrIds.forEach(id => _selectedGuruIds.delete(id));
+      renderGuru(); renderDasbor();
+
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from("data_guru").delete().in("id", idsList);
+        if (error) { showToast("Catatan database: " + error.message); return; }
+      }
+      showToast(`${targetStrIds.length} data guru berhasil dihapus.`);
     }
 
     async function hapusGuruTerpilih() {
       const ids = state.guru.filter(g => _selectedGuruIds.has(String(g.id))).map(g => g.id);
-      if (!ids.length) { showToast("Centang data guru yang ingin dihapus terlebih dahulu."); return; }
-      if (!confirm(`Yakin ingin menghapus ${ids.length} data guru terpilih?`)) return;
-      const strIds = ids.map(String);
-      state.guru = state.guru.filter(g => !strIds.includes(String(g.id)));
-      strIds.forEach(id => _selectedGuruIds.delete(id));
-      renderGuru();
-      renderDasbor();
-      if (supabaseClient) {
-        await supabaseClient.from("data_guru").delete().in("id", ids);
-      }
-      showToast(`${ids.length} data guru dihapus.`);
+      if (!ids.length) { showToast("Centang guru yang ingin dihapus terlebih dahulu."); return; }
+      await hapusGuruByIds(ids);
     }
 
     async function uploadExcelGuru(e) {
       const input = e?.target || document.getElementById("excelGuruFile");
       const file = input?.files?.[0];
-      if (!file) { showToast("Pilih file Excel guru."); return; }
-      const rawRows = await bacaFileExcel(file);
-      const rows = rawRows.filter(r => String(r.nama_lengkap || r.nama || "").trim() !== "").map(r => ({
-        nip: String(r.nip || "").trim() || null,
-        nama_lengkap: String(r.nama_lengkap || r.nama || "").trim(),
-        jabatan: String(r.jabatan || "Guru Mata Pelajaran").trim(),
-        mapel_ampuh: String(r.mapel_ampuh || r.mapel || "").trim(),
-        username: String(r.username || "").trim() || null,
-        password: String(r.password || "guru123").trim(),
-        role: String(r.role || "guru").trim(),
-        status: "aktif"
-      }));
-      if (!rows.length) { showToast("Tidak ada baris data guru valid di file Excel."); return; }
-      if (supabaseClient) {
-        const { error } = await supabaseClient.from("data_guru").insert(rows);
-        if (error) { showToast("Gagal impor guru: " + error.message); return; }
-        await muatSemuaData();
-      } else {
-        rows.forEach((r, i) => state.guru.push({ id: Date.now() + i, ...r }));
-        renderGuru();
-        renderDasbor();
-        isiDropdownBankSoalModal();
+      if (!file) { showToast("Pilih file Excel guru terlebih dahulu."); return; }
+      try {
+        const rawRows = await bacaFileExcel(file);
+        const rows = rawRows
+          .filter(r => String(r.nama_lengkap || r.nama || "").trim() !== "")
+          .map(r => ({
+            nip: String(r.nip || "").trim() || null,
+            nama_lengkap: String(r.nama_lengkap || r.nama || "").trim(),
+            jabatan: String(r.jabatan || "Guru Mata Pelajaran").trim(),
+            mapel_ampuh: String(r.mapel_ampuh || r.mapel || "").trim() || null,
+            username: String(r.username || "").trim() || null,
+            password: String(r.password || "guru123").trim(),
+            role: String(r.role || "guru").trim().toLowerCase() || "guru",
+            status: "aktif"
+          }));
+        if (!rows.length) { showToast("Tidak ada baris data guru valid di file Excel."); return; }
+        if (supabaseClient) {
+          const { error } = await supabaseClient.from("data_guru").insert(rows);
+          if (error) { showToast("Gagal upload guru: " + error.message); return; }
+          await muatSemuaData();
+        } else {
+          rows.forEach((r, idx) => state.guru.push({ id: Date.now() + idx, ...r }));
+          renderGuru(); renderDasbor();
+        }
+        input.value = "";
+        showToast(`${rows.length} data guru berhasil diimpor dari Excel.`);
+      } catch (err) {
+        console.error(err);
+        showToast("Gagal membaca file Excel guru.");
       }
-      input.value = "";
-      showToast(`${rows.length} data guru berhasil diimpor.`);
     }
 
-    function renderGuru() {
-      const validIds = new Set(state.guru.map(g => String(g.id)));
-      _selectedGuruIds.forEach(id => { if (!validIds.has(id)) _selectedGuruIds.delete(id); });
-      const chkAll = document.getElementById("chkAllGuru");
-      if (chkAll) chkAll.checked = false;
-
-      document.getElementById("tabelGuruBody").innerHTML = state.guru.map(g => {
-        const isChecked = _selectedGuruIds.has(String(g.id)) ? "checked" : "";
-        const safeIdArg = JSON.stringify(g.id).replace(/"/g, "&quot;");
-        return `
-          <tr>
-            <td style="text-align:center;"><input type="checkbox" class="chk-row-guru" data-id="${g.id}" ${isChecked} onchange="togglePilihGuru(${safeIdArg}, this.checked)" style="width:auto;cursor:pointer;" /></td>
-            <td><strong>${g.nip || "-"}</strong></td>
-            <td>${g.nama_lengkap || "-"}</td>
-            <td>${g.jabatan || "Guru Mata Pelajaran"}</td>
-            <td><span class="mapel-pill">${g.mapel_ampuh || "-"}</span></td>
-            <td>${g.username || "-"}</td>
-            <td><span class="badge badge-info">${g.role || "-"}</span></td>
-            <td>
-              <div class="siswa-aksi-btns no-print">
-                <button class="btn-s-edit" type="button" title="Edit Guru" onclick="bukaModalEditGuru(${safeIdArg})">&#9998;</button>
-                <button class="btn-s-del" type="button" title="Hapus Guru" onclick="hapusRecord('data_guru', 'guru', ${safeIdArg})">&#128465;</button>
-              </div>
-            </td>
-          </tr>
-        `;
-      }).join("") || `<tr><td colspan="8" style="text-align:center;padding:20px;color:var(--muted);">Belum ada data guru.</td></tr>`;
-      updateToolbarGuruTerpilih();
+    function renderMapel() {
+      document.getElementById("tabelMapelBody").innerHTML = state.mapel.map(m => `
+        <tr>
+          <td>${m.kode_mapel || "-"}</td>
+          <td><strong>${m.nama_mapel}</strong></td>
+          <td>${m.kelompok || "-"}</td>
+          <td>${m.kkm ?? 75}</td>
+          <td><button class="btn btn-danger btn-sm no-print" type="button" onclick="hapusMapel(${m.id})">Hapus</button></td>
+        </tr>
+      `).join("") || `<tr><td colspan="5">Belum ada mata pelajaran.</td></tr>`;
     }
 
     async function simpanMapel(e) {
       e.preventDefault();
       const payload = {
-        kode_mapel: document.getElementById("m_kode").value || null,
-        nama_mapel: document.getElementById("m_nama").value,
-        kelompok: document.getElementById("m_kelompok").value,
+        kode_mapel: document.getElementById("m_kode").value.trim() || null,
+        nama_mapel: document.getElementById("m_nama").value.trim(),
+        kelompok: document.getElementById("m_kelompok").value.trim() || null,
         kkm: Number(document.getElementById("m_kkm").value || 75)
       };
-      if (supabaseClient) { await supabaseClient.from("mata_pelajaran").insert([payload]); await muatSemuaData(); }
-      else { state.mapel.push({ id: Date.now(), ...payload }); renderMapel(); isiDropdownRelasi(); }
-      e.target.reset(); showToast("Mapel tersimpan.");
+      if (supabaseClient) await supabaseClient.from("mata_pelajaran").insert([payload]);
+      else state.mapel.push({ id: Date.now(), ...payload });
+      e.target.reset();
+      await muatSemuaData();
+      showToast("Mata pelajaran disimpan.");
+    }
+
+    async function hapusMapel(id) {
+      if (!confirm("Hapus mata pelajaran ini?")) return;
+      if (supabaseClient) await supabaseClient.from("mata_pelajaran").delete().eq("id", id);
+      else state.mapel = state.mapel.filter(m => m.id !== id);
+      await muatSemuaData();
+      showToast("Mata pelajaran dihapus.");
     }
 
     async function uploadExcelMapel() {
       const file = document.getElementById("excelMapelFile").files?.[0];
-      if (!file) { showToast("Pilih file Excel mapel."); return; }
+      if (!file) { showToast("Pilih file Excel mapel terlebih dahulu."); return; }
       const rawRows = await bacaFileExcel(file);
-      const rows = rawRows.filter(r => String(r.nama_mapel || r.mapel || "").trim() !== "").map(r => ({
-        kode_mapel: String(r.kode_mapel || r.kode || "").trim() || null,
-        nama_mapel: String(r.nama_mapel || r.mapel || "").trim(),
+      const rows = rawRows.filter(r => r.nama_mapel).map(r => ({
+        kode_mapel: String(r.kode_mapel || "").trim() || null,
+        nama_mapel: String(r.nama_mapel || "").trim(),
         kelompok: String(r.kelompok || "Umum").trim(),
         kkm: Number(r.kkm || 75)
       }));
-      if (supabaseClient) { await supabaseClient.from("mata_pelajaran").insert(rows); await muatSemuaData(); }
-      else { rows.forEach((r, i) => state.mapel.push({ id: Date.now() + i, ...r })); renderMapel(); isiDropdownRelasi(); }
+      if (supabaseClient) await supabaseClient.from("mata_pelajaran").insert(rows);
+      else rows.forEach((r, idx) => state.mapel.push({ id: Date.now() + idx, ...r }));
+      await muatSemuaData();
       showToast(`${rows.length} mapel diimpor.`);
     }
 
-    function renderMapel() {
-      document.getElementById("tabelMapelBody").innerHTML = state.mapel.map(m => `
-        <tr><td>${m.kode_mapel || "-"}</td><td>${m.nama_mapel || "-"}</td><td>${m.kelompok || "-"}</td><td>${m.kkm ?? "-"}</td><td><button class="btn btn-danger btn-sm" onclick="hapusRecord('mata_pelajaran', 'mapel', ${m.id})">Hapus</button></td></tr>
-      `).join("") || `<tr><td colspan="5">Belum ada mata pelajaran.</td></tr>`;
+    function renderKelasCheckboxUjian(selectedClasses = []) {
+      const box = document.getElementById("u_kelas_checkbox_list");
+      if (!box) return;
+      const kelasTersedia = Array.from(new Set([
+        ...state.kelas.map(k => k.nama_kelas),
+        ...state.siswa.map(s => s.kelas),
+        ...selectedClasses
+      ])).filter(Boolean);
+
+      if (!kelasTersedia.length) {
+        box.innerHTML = `<span style="font-size:0.8rem;color:var(--muted);">Belum ada data kelas.</span>`;
+        return;
+      }
+
+      box.innerHTML = kelasTersedia.map(k => {
+        const checked = selectedClasses.some(sc => String(sc).toLowerCase() === String(k).toLowerCase()) ? "checked" : "";
+        return `
+          <label class="kelas-check-chip">
+            <input type="checkbox" class="u-chk-kelas" value="${k}" ${checked} />
+            <span>${k}</span>
+          </label>
+        `;
+      }).join("");
+    }
+
+    function toggleSemuaKelasUjian(checked) {
+      document.querySelectorAll(".u-chk-kelas").forEach(cb => { cb.checked = checked; });
+    }
+
+    function onModePenyusunanChange() {
+      const mode = document.getElementById("u_mode_penyusunan")?.value || "otomatis";
+      document.getElementById("boxOtomatisUjian").style.display = mode === "otomatis" ? "block" : "none";
+      document.getElementById("boxManualUjian").style.display = mode === "manual" ? "block" : "none";
+      if (mode === "manual") renderDaftarSoalManualUjian();
+    }
+
+    function renderDaftarSoalManualUjian(selectedKeys = null) {
+      const picker = document.getElementById("u_manual_soal_list");
+      if (!picker) return;
+      const bankJudul = document.getElementById("u_bank_soal")?.value || "";
+      const existingChecked = selectedKeys !== null
+        ? new Set(selectedKeys)
+        : new Set(Array.from(document.querySelectorAll(".u-chk-soal-manual:checked")).map(el => el.value));
+
+      const kandidat = kumpulkanKandidatSoalUjian({ bank_soal_judul: bankJudul });
+      if (!kandidat.length) {
+        picker.innerHTML = `<div style="color:var(--muted);font-size:0.82rem;">Belum ada butir soal pada bank soal ini.</div>`;
+        return;
+      }
+
+      picker.innerHTML = kandidat.map((s, idx) => {
+        const isChecked = existingChecked.has(s.soal_key) ? "checked" : "";
+        return `
+          <label class="manual-soal-item">
+            <input type="checkbox" class="u-chk-soal-manual" value="${s.soal_key}" ${isChecked} />
+            <div>
+              <strong>${idx + 1}. [${s.jenis || "PG"}]</strong> ${s.pertanyaan || "-"}
+              <div style="font-size:0.74rem;color:var(--muted);">Kunci: ${s.kunci || "-"} • Bobot: ${s.bobot ?? 1}</div>
+            </div>
+          </label>
+        `;
+      }).join("");
+    }
+
+    function renderUjian() {
+      document.getElementById("tabelUjianBody").innerHTML = state.ujian.map(uRaw => {
+        const u = normalisasiUjian(uRaw);
+        const st = String(u.status_ujian || "aktif").toLowerCase();
+        const badgeCls = st === "aktif" ? "badge-ok" : (st === "terjadwal" ? "badge-info" : "badge-warn");
+        const kelasLabel = u.kelas_terpilih.length ? u.kelas_terpilih.join(", ") : "Semua Kelas";
+        const modeLabel = u.mode_penyusunan === "manual"
+          ? `Manual (${u.soal_manual_keys.length} soal)`
+          : `Otomatis (${u.jumlah_otomatis > 0 ? u.jumlah_otomatis + " soal" : "Semua"})`;
+        const safeIdArg = JSON.stringify(u.id).replace(/"/g, "&quot;");
+
+        return `
+          <tr>
+            <td><strong>${u.kode_ujian || "-"}</strong></td>
+            <td>
+              <strong>${u.judul_ujian}</strong>
+              <div style="font-size:0.78rem;color:var(--muted);margin-top:2px;">Kelas: <strong>${kelasLabel}</strong></div>
+            </td>
+            <td>
+              <span class="badge badge-info">${modeLabel}</span>
+              <div style="font-size:0.78rem;color:var(--muted);margin-top:2px;">${u.bank_soal_judul || "-"}</div>
+            </td>
+            <td>
+              <code>${u.token_ujian || "-"}</code>
+              <div style="font-size:0.78rem;color:var(--muted);">${u.durasi_menit || 90} mnt</div>
+            </td>
+            <td>
+              <div>KKM: <strong>${u.standar_kkm}</strong></div>
+              <div style="font-size:0.78rem;color:var(--muted);">Essay Max: <strong>${u.nilai_max_essay}</strong></div>
+            </td>
+            <td style="font-size:0.8rem;">
+              <div>Percobaan: <strong>${u.batas_percobaan}x</strong></div>
+              <div>Max Kecurangan: <strong>${u.batas_kecurangan}x</strong></div>
+              <div>Min. Selesai: <strong>${u.batas_min_selesai}%</strong></div>
+            </td>
+            <td><span class="badge ${badgeCls}">${labelStatusUjian(st)}</span></td>
+            <td>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;" class="no-print">
+                <button class="btn btn-light btn-sm" type="button" onclick="bukaModalUjianBaru(${safeIdArg})">Edit</button>
+                <button class="btn btn-danger btn-sm" type="button" onclick="hapusUjian(${safeIdArg})">Hapus</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="8">Belum ada jadwal ujian.</td></tr>`;
+    }
+
+    function bukaModalUjianBaru(editId = null) {
+      isiDropdownRelasi();
+      document.getElementById("formUjian").reset();
+      document.getElementById("u_edit_id").value = "";
+
+      if (editId !== null) {
+        const raw = state.ujian.find(x => String(x.id) === String(editId));
+        if (!raw) return;
+        const u = normalisasiUjian(raw);
+        document.getElementById("modalUjianTitle").textContent = "Edit Jadwal Ujian";
+        document.getElementById("u_edit_id").value = u.id;
+        document.getElementById("u_kode").value = u.kode_ujian || "";
+        document.getElementById("u_judul").value = u.judul_ujian || "";
+        if (u.mapel_id) document.getElementById("u_mapel").value = u.mapel_id;
+        if (u.bank_soal_judul) document.getElementById("u_bank_soal").value = u.bank_soal_judul;
+        document.getElementById("u_status").value = u.status_ujian || "aktif";
+        document.getElementById("u_token").value = u.token_ujian || "";
+        document.getElementById("u_durasi").value = u.durasi_menit || 90;
+        document.getElementById("u_mulai").value = u.tanggal_mulai || "";
+        document.getElementById("u_selesai").value = u.tanggal_selesai || "";
+        document.getElementById("u_mode_penyusunan").value = u.mode_penyusunan || "otomatis";
+        document.getElementById("u_jumlah_otomatis").value = u.jumlah_otomatis || 25;
+        document.getElementById("u_batas_percobaan").value = u.batas_percobaan || 1;
+        document.getElementById("u_standar_kkm").value = u.standar_kkm ?? 75;
+        document.getElementById("u_nilai_max_essay").value = u.nilai_max_essay ?? 20;
+        document.getElementById("u_batas_kecurangan").value = u.batas_kecurangan ?? 3;
+        document.getElementById("u_batas_min_selesai").value = u.batas_min_selesai ?? 100;
+        document.getElementById("u_acak_soal").checked = !!u.acak_soal;
+        document.getElementById("u_acak_opsi").checked = !!u.acak_opsi;
+
+        renderKelasCheckboxUjian(u.kelas_terpilih);
+        onModePenyusunanChange();
+        renderDaftarSoalManualUjian(u.soal_manual_keys);
+      } else {
+        document.getElementById("modalUjianTitle").textContent = "+ Buat Ujian Baru";
+        document.getElementById("u_status").value = "aktif";
+        document.getElementById("u_durasi").value = 90;
+        document.getElementById("u_mode_penyusunan").value = "otomatis";
+        document.getElementById("u_jumlah_otomatis").value = 25;
+        document.getElementById("u_batas_percobaan").value = 1;
+        document.getElementById("u_standar_kkm").value = state.mapel[0]?.kkm ?? 75;
+        document.getElementById("u_nilai_max_essay").value = 20;
+        document.getElementById("u_batas_kecurangan").value = 3;
+        document.getElementById("u_batas_min_selesai").value = 100;
+
+        renderKelasCheckboxUjian([]);
+        onModePenyusunanChange();
+        renderDaftarSoalManualUjian([]);
+      }
+
+      document.getElementById("modalUjianBaruBackdrop").classList.add("open");
+    }
+
+    function tutupModalUjianBaru() {
+      document.getElementById("modalUjianBaruBackdrop").classList.remove("open");
     }
 
     async function simpanUjian(e) {
       e.preventDefault();
-      const editId = Number(document.getElementById("u_edit_id").value);
-      const payload = {
-        kode_ujian: document.getElementById("u_kode").value || null,
-        judul_ujian: document.getElementById("u_judul").value,
+      const editId = document.getElementById("u_edit_id").value;
+      const kelasTerpilih = Array.from(document.querySelectorAll(".u-chk-kelas:checked")).map(cb => cb.value);
+      const modePenyusunan = document.getElementById("u_mode_penyusunan").value || "otomatis";
+      const soalManualKeys = Array.from(document.querySelectorAll(".u-chk-soal-manual:checked")).map(cb => cb.value);
+
+      const payload = normalisasiUjian({
+        kode_ujian: document.getElementById("u_kode").value.trim() || `UJN-${Date.now().toString().slice(-4)}`,
+        judul_ujian: document.getElementById("u_judul").value.trim(),
         mapel_id: Number(document.getElementById("u_mapel").value) || null,
         bank_soal_judul: document.getElementById("u_bank_soal").value || null,
-        token_ujian: (document.getElementById("u_token").value || "").trim().toUpperCase(),
+        status_ujian: document.getElementById("u_status").value || "aktif",
+        token_ujian: document.getElementById("u_token").value.trim().toUpperCase() || null,
         durasi_menit: Number(document.getElementById("u_durasi").value || 90),
-        status_ujian: document.getElementById("u_status").value,
         tanggal_mulai: document.getElementById("u_mulai").value || null,
         tanggal_selesai: document.getElementById("u_selesai").value || null,
+        kelas_terpilih: kelasTerpilih,
+        mode_penyusunan: modePenyusunan,
+        jumlah_otomatis: Math.max(0, Number(document.getElementById("u_jumlah_otomatis").value || 0)),
+        soal_manual_keys: soalManualKeys,
+        batas_percobaan: Math.max(1, Number(document.getElementById("u_batas_percobaan").value || 1)),
+        standar_kkm: Number(document.getElementById("u_standar_kkm").value ?? 75),
+        nilai_max_essay: Math.max(0, Number(document.getElementById("u_nilai_max_essay").value ?? 20)),
+        batas_kecurangan: Math.max(1, Number(document.getElementById("u_batas_kecurangan").value ?? 3)),
+        batas_min_selesai: Math.min(100, Math.max(0, Number(document.getElementById("u_batas_min_selesai").value ?? 100))),
         acak_soal: document.getElementById("u_acak_soal").checked,
         acak_opsi: document.getElementById("u_acak_opsi").checked
-      };
-      if (supabaseClient) {
-        if (editId) await supabaseClient.from("manajemen_ujian").update(payload).eq("id", editId);
-        else await supabaseClient.from("manajemen_ujian").insert([payload]);
-        await muatSemuaData();
-      } else {
-        if (editId) {
-          const idx = state.ujian.findIndex(item => item.id === editId);
-          if (idx > -1) state.ujian[idx] = { ...state.ujian[idx], ...payload };
-        } else {
-          state.ujian.push({ id: Date.now(), ...payload });
-        }
-        simpanDataLokalTambahan(); renderUjian(); renderDasbor(); isiDropdownRelasi();
-      }
-      e.target.reset(); document.getElementById("u_edit_id").value = ""; tutupModalUjianBaru(); showToast(editId ? "Jadwal ujian diperbarui." : "Jadwal ujian tersimpan.");
-    }
-
-    function renderUjian() {
-      document.getElementById("tabelUjianBody").innerHTML = state.ujian.map(u => `
-        <tr>
-          <td>${u.kode_ujian || "-"}</td>
-          <td>${u.judul_ujian || "-"}</td>
-          <td>${u.bank_soal_judul || "Semua"}</td>
-          <td><code>${u.token_ujian || "-"}</code></td>
-          <td>${u.durasi_menit || 0} mnt</td>
-          <td><span class="badge ${u.status_ujian === "aktif" ? "badge-ok" : "badge-warn"}">${u.status_ujian || "-"}</span></td>
-          <td>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button class="btn-bs-preview" type="button" title="Preview Tampilan Siswa" onclick="bukaPreviewTampilanSiswa(${u.id})"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><span>Preview</span></button>
-              <button class="btn-bs-edit" type="button" style="padding:5px 8px;display:inline-flex;align-items:center;gap:4px;" title="Edit Ujian" onclick="bukaModalEditUjian(${u.id})"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg><span>Edit</span></button>
-              <button class="btn btn-danger btn-sm" type="button" title="Hapus Ujian" onclick="hapusRecord('manajemen_ujian', 'ujian', ${u.id})"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
-            </div>
-          </td>
-        </tr>
-      `).join("") || `<tr><td colspan="7">Belum ada jadwal ujian.</td></tr>`;
-    }
-
-    async function simpanSoalBaru(e) {
-      e.preventDefault();
-      const payload = {
-        ujian_id: Number(document.getElementById("so_ujian").value) || state.ujian[0]?.id || null,
-        mapel_id: Number(document.getElementById("so_mapel").value) || state.mapel[0]?.id || null,
-        nomor_urut: Number(document.getElementById("so_nomor").value || state.soal.length + 1),
-        tipe_soal: "pg",
-        pertanyaan: document.getElementById("so_pertanyaan").value,
-        gambar_url: document.getElementById("so_gambar").value || null,
-        opsi_a: document.getElementById("so_a").value,
-        opsi_b: document.getElementById("so_b").value,
-        opsi_c: document.getElementById("so_c").value,
-        opsi_d: document.getElementById("so_d").value,
-        opsi_e: document.getElementById("so_e").value,
-        kunci_jawaban: document.getElementById("so_kunci").value,
-        bobot: Number(document.getElementById("so_bobot").value || 1),
-        info_pembahasan: document.getElementById("so_info").value
-      };
-      if (supabaseClient) { await supabaseClient.from("bank_soal").insert([payload]); await muatSemuaData(); }
-      else { state.soal.push({ id: Date.now(), ...payload }); simpanDataLokalTambahan(); renderInfoSoal(); renderDasbor(); }
-      e.target.reset(); showToast("Soal disimpan & siap diujikan ke siswa.");
-    }
-
-    async function uploadCsvSoal() {
-      const file = document.getElementById("csvSoalFile").files?.[0];
-      if (!file) { showToast("Pilih file CSV."); return; }
-      const lines = (await file.text()).split(/\r?\n/).filter(l => l.trim());
-      if (lines.length < 2) { showToast("CSV kosong."); return; }
-      const headers = lines[0].split(",").map(h => h.trim());
-      const rows = lines.slice(1).map(line => {
-        const cols = line.split(",");
-        const obj = {};
-        headers.forEach((h, idx) => { obj[h] = (cols[idx] || "").trim(); });
-        return {
-          ujian_id: Number(obj.ujian_id) || state.ujian[0]?.id || null,
-          mapel_id: Number(obj.mapel_id) || state.mapel[0]?.id || null,
-          nomor_urut: Number(obj.nomor_urut) || 1,
-          tipe_soal: "pg",
-          pertanyaan: obj.pertanyaan || "",
-          opsi_a: obj.opsi_a || "", opsi_b: obj.opsi_b || "", opsi_c: obj.opsi_c || "", opsi_d: obj.opsi_d || "", opsi_e: obj.opsi_e || "",
-          kunci_jawaban: (obj.kunci_jawaban || "A").toUpperCase(),
-          bobot: Number(obj.bobot) || 1,
-          info_pembahasan: obj.info_pembahasan || ""
-        };
       });
-      if (supabaseClient) { await supabaseClient.from("bank_soal").insert(rows); await muatSemuaData(); }
-      else { rows.forEach((r, i) => state.soal.push({ id: Date.now() + i, ...r })); simpanDataLokalTambahan(); renderInfoSoal(); renderDasbor(); }
-      showToast(`${rows.length} soal CSV diunggah.`);
+
+      if (editId) {
+        const idx = state.ujian.findIndex(x => String(x.id) === String(editId));
+        if (idx > -1) state.ujian[idx] = { ...state.ujian[idx], ...payload };
+      } else {
+        state.ujian.push({ id: Date.now(), ...payload });
+      }
+
+      simpanDataLokalTambahan();
+      renderUjian(); renderDasbor(); isiDropdownRelasi();
+      tutupModalUjianBaru();
+      showToast(editId ? "Jadwal ujian berhasil diperbarui." : "Jadwal ujian baru berhasil disimpan.");
+    }
+
+    function hapusUjian(id) {
+      if (!confirm("Yakin ingin menghapus jadwal ujian ini?")) return;
+      state.ujian = state.ujian.filter(x => String(x.id) !== String(id));
+      simpanDataLokalTambahan();
+      renderUjian(); renderDasbor(); isiDropdownRelasi();
+      showToast("Jadwal ujian dihapus.");
     }
 
     function renderInfoSoal() {
-      document.getElementById("tabelInfoSoalBody").innerHTML = state.ujian.map(u => {
+      document.getElementById("tabelInfoSoalBody").innerHTML = state.ujian.map(uRaw => {
+        const u = normalisasiUjian(uRaw);
         const list = gabungkanSemuaSoalUntukSiswa(u);
-        const totalBobot = list.reduce((acc, item) => acc + Number(item.bobot || 1), 0);
-        const berkunci = list.filter(item => item.kunci).length;
-        return `<tr><td>${u.judul_ujian || "-"}</td><td>${list.length} butir</td><td>${totalBobot}</td><td>${berkunci} / ${list.length}</td><td>Terintegrasi</td></tr>`;
-      }).join("") || `<tr><td colspan="5">Belum ada data info soal.</td></tr>`;
+        const totalBobot = list.reduce((acc, s) => acc + Number(s.bobot || 1), 0);
+        const berkunci = list.filter(s => (s.kunci || "").trim() !== "").length;
+        return `<tr><td><strong>${u.judul_ujian}</strong></td><td>${list.length}</td><td>${totalBobot}</td><td>${berkunci} / ${list.length}</td><td><span class="badge ${berkunci === list.length && list.length > 0 ? "badge-ok" : "badge-warn"}">${berkunci === list.length && list.length > 0 ? "Siap" : "Perlu Cek"}</span></td></tr>`;
+      }).join("") || `<tr><td colspan="5">Belum ada data soal.</td></tr>`;
     }
 
     function renderMonitoring() {
-      document.getElementById("tabelMonitoringBody").innerHTML = state.sesi.map(ses => {
-        const sw = state.siswa.find(x => x.id === ses.siswa_id);
-        return `<tr><td>${sw?.nama_lengkap || "Siswa #" + ses.siswa_id}</td><td>${sw?.kelas || "-"}</td><td><span class="badge badge-ok">${ses.status_sesi || "-"}</span></td><td>${ses.pelanggaran_count || 0}</td><td>${ses.catatan_monitoring || "-"}</td><td><button class="btn btn-warning btn-sm" onclick="resetPeserta(${ses.id}, ${ses.siswa_id})">Reset Sesi</button></td></tr>`;
-      }).join("") || `<tr><td colspan="6">Belum ada data monitoring.</td></tr>`;
+      document.getElementById("tabelMonitoringBody").innerHTML = state.sesi.map(s => {
+        const sw = state.siswa.find(x => x.id === s.siswa_id);
+        return `
+          <tr>
+            <td><strong>${sw?.nama_lengkap || "Siswa #" + s.siswa_id}</strong></td>
+            <td>${sw?.kelas || "-"}</td>
+            <td><span class="badge badge-info">${s.status_sesi}</span></td>
+            <td>${s.pelanggaran_count || 0}</td>
+            <td>${s.catatan_monitoring || "-"}</td>
+            <td class="no-print"><button class="btn btn-warning btn-sm" type="button" onclick="resetSesiPeserta(${s.id}, ${s.siswa_id})">Reset Sesi</button></td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="6">Belum ada data sesi peserta.</td></tr>`;
     }
 
-    async function resetPeserta(sesiId, siswaId) {
-      const updatePayload = { status_sesi: "menunggu", pelanggaran_count: 0, catatan_monitoring: "Direset oleh proktor" };
-      if (supabaseClient) { await supabaseClient.from("sesi_peserta").update(updatePayload).eq("id", sesiId); await muatSemuaData(); }
-      else { const idx = state.sesi.findIndex(x => x.id === sesiId); if (idx > -1) state.sesi[idx] = { ...state.sesi[idx], ...updatePayload }; simpanDataLokalTambahan(); renderMonitoring(); }
-      showToast("Sesi peserta direset.");
+    async function resetSesiPeserta(sesiId, siswaId) {
+      const idx = state.sesi.findIndex(x => x.id === sesiId);
+      if (idx > -1) {
+        state.sesi[idx].status_sesi = "menunggu";
+        state.sesi[idx].pelanggaran_count = 0;
+        state.sesi[idx].catatan_monitoring = "Direset pengawas";
+      }
+      const sw = state.siswa.find(x => x.id === siswaId);
+      if (sw) sw.status_login = "Offline";
+      simpanDataLokalTambahan();
+      renderMonitoring(); renderSiswa(); renderDasbor();
+      showToast("Sesi dan status login peserta direset.");
     }
 
-    function hitungRekapSiswa() {
-      const kkm = state.mapel[0]?.kkm ?? 75;
-      const soalUtama = gabungkanSemuaSoalUntukSiswa(state.ujian[0]);
-      const totalSoal = soalUtama.length;
-      const totalBobot = soalUtama.reduce((a, b) => a + Number(b.bobot || 1), 0) || 1;
+    let _ttdKamadConfig = { aktif: false, nama: "", nip: "", tanggal: "" };
 
-      return state.siswa.map(sw => {
-        const hasilTersimpan = state.hasil.find(h => h.siswa_id === sw.id);
-        if (hasilTersimpan && typeof hasilTersimpan.nilai_akhir !== "undefined") {
-          return {
-            siswa_id: sw.id,
-            nomor_peserta: sw.nomor_peserta || "-",
-            nama_lengkap: sw.nama_lengkap || "-",
-            kelas: sw.kelas || "-",
-            benar: hasilTersimpan.jumlah_benar ?? 0,
-            totalSoal: hasilTersimpan.jumlah_soal ?? totalSoal,
-            nilai: Number(hasilTersimpan.nilai_akhir || 0),
-            lulus: hasilTersimpan.status_kelulusan || (Number(hasilTersimpan.nilai_akhir || 0) >= kkm ? "Tuntas" : "Remedial")
-          };
-        }
-        let benar = 0, bobotBenar = 0;
-        soalUtama.forEach(s => {
-          const jwb = state.jawaban.find(j => j.siswa_id === sw.id && (j.soal_key === s.soal_key || j.soal_id === s.raw_id));
-          if (jwb && jwb.jawaban_dipilih && s.kunci && String(jwb.jawaban_dipilih).toUpperCase() === String(s.kunci).toUpperCase()) {
-            benar++; bobotBenar += Number(s.bobot || 1);
-          }
-        });
-        const nilai = Number(((bobotBenar / totalBobot) * 100).toFixed(2));
-        return { siswa_id: sw.id, nomor_peserta: sw.nomor_peserta || "-", nama_lengkap: sw.nama_lengkap || "-", kelas: sw.kelas || "-", benar, totalSoal, nilai, lulus: nilai >= kkm ? "Tuntas" : "Remedial" };
-      });
+    function getInfoKamadDefault() {
+      const p = state.profil || {};
+      const tglDefault = new Date().toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" });
+      return {
+        nama: _ttdKamadConfig.nama || p.kepala_madrasah || "H. Ahmad Fauzi, M.Pd.",
+        nip: _ttdKamadConfig.nip || p.nip_kamad || "-",
+        tanggal: _ttdKamadConfig.tanggal || `Bagik Papan, ${tglDefault}`
+      };
     }
 
-    let _ttdKamadConfig = null;
-    let _jadwalLaporanAktifId = null;
+    function onToggleTtdKamadPdf() {
+      const chk = document.getElementById("chkTtdKamadPdf");
+      if (chk && chk.checked) {
+        const info = getInfoKamadDefault();
+        document.getElementById("ttd_kamad_nama").value = info.nama;
+        document.getElementById("ttd_kamad_nip").value = info.nip;
+        document.getElementById("ttd_kamad_tanggal").value = info.tanggal;
+        document.getElementById("modalTtdKamadBackdrop").classList.add("open");
+      } else {
+        _ttdKamadConfig.aktif = false;
+        showToast("TTD Kepala Madrasah dinonaktifkan untuk cetak PDF.");
+      }
+    }
 
-    function isiDropdownJadwalLaporan() {
+    function tutupModalTtdKamad() {
+      document.getElementById("modalTtdKamadBackdrop").classList.remove("open");
+      const chk = document.getElementById("chkTtdKamadPdf");
+      if (chk && !_ttdKamadConfig.aktif) chk.checked = false;
+    }
+
+    function simpanTtdKamad(e) {
+      e.preventDefault();
+      _ttdKamadConfig = {
+        aktif: true,
+        nama: document.getElementById("ttd_kamad_nama").value.trim(),
+        nip: document.getElementById("ttd_kamad_nip").value.trim() || "-",
+        tanggal: document.getElementById("ttd_kamad_tanggal").value.trim()
+      };
+      document.getElementById("modalTtdKamadBackdrop").classList.remove("open");
+      document.getElementById("chkTtdKamadPdf").checked = true;
+      showToast("TTD Kepala Madrasah aktif untuk cetak laporan PDF.");
+    }
+
+    function sinkronkanDropdownJadwalLaporan() {
       const sel = document.getElementById("filterJadwalLaporanUjian");
       if (!sel) return;
-      const prev = sel.value;
-      sel.innerHTML = `<option value="">-- Pilih Jadwal Ujian --</option>` + state.ujian.map(u => `<option value="${u.id}">${u.judul_ujian} (${u.kode_ujian || "Ujian"})</option>`).join("");
-      if (prev && Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
+      const prevVal = sel.value;
+      const optionsHtml = [`<option value="">-- Semua Jadwal Ujian --</option>`].concat(
+        state.ujian.map(u => `<option value="${u.id}">${u.judul_ujian} (${u.kode_ujian || "UJN"})</option>`)
+      );
+      sel.innerHTML = optionsHtml.join("");
+      if (prevVal && Array.from(sel.options).some(o => o.value === prevVal)) sel.value = prevVal;
       onPilihJadwalLaporanChange();
     }
 
@@ -4653,146 +5179,78 @@
       const btn = document.getElementById("btnTampilkanLaporanJadwal");
       if (!sel || !btn) return;
       btn.style.display = sel.value ? "inline-flex" : "none";
+      if (!sel.value) renderHasil("");
     }
 
     function tampilkanLaporanBerdasarkanJadwal() {
+      const jadwalId = document.getElementById("filterJadwalLaporanUjian")?.value || "";
+      renderHasil(jadwalId);
+      const uObj = state.ujian.find(u => String(u.id) === String(jadwalId));
+      showToast(uObj ? `Menampilkan laporan: ${uObj.judul_ujian}` : "Menampilkan semua laporan hasil ujian.");
+    }
+
+    function renderHasil(jadwalFilterId = null) {
+      sinkronkanDropdownJadwalLaporan();
       const sel = document.getElementById("filterJadwalLaporanUjian");
-      const val = sel?.value || "";
-      if (!val) {
-        showToast("Silakan pilih jadwal ujian terlebih dahulu.");
-        return;
-      }
-      _jadwalLaporanAktifId = Number(val);
-      renderHasil();
-      const uObj = state.ujian.find(u => u.id === _jadwalLaporanAktifId);
-      showToast(`Menampilkan laporan untuk: ${uObj?.judul_ujian || "Jadwal terpilih"}`);
-    }
+      const aktifFilter = jadwalFilterId !== null ? String(jadwalFilterId) : String(sel?.value || "");
 
-    function onToggleTtdKamadPdf() {
-      const checked = !!document.getElementById("chkTtdKamadPdf")?.checked;
-      if (checked) {
-        showToast("TTD Kamad diaktifkan untuk disertakan pada hasil cetak/download PDF.");
-      } else {
-        showToast("TTD Kamad disembunyikan dari hasil cetak/download PDF.");
-      }
-    }
+      const daftarHasil = aktifFilter
+        ? state.hasil.filter(h => String(h.ujian_id) === aktifFilter)
+        : state.hasil;
 
-    function cetakLaporanPdf() {
-      const sertakanTtd = !!document.getElementById("chkTtdKamadPdf")?.checked;
-      const rows = hitungRekapSiswa();
-      const madrasah = state.profil?.nama_madrasah || "MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN";
-      const periode = `${state.profil?.semester || "Semester"} • TA ${state.profil?.tahun_ajaran || "2026/2027"}`;
-      const jadwalObj = state.ujian.find(u => u.id === (_jadwalLaporanAktifId || Number(document.getElementById("filterJadwalLaporanUjian")?.value || 0)));
-      const namaKamad = _ttdKamadConfig?.nama || state.profil?.kepala_madrasah || "Kepala Madrasah";
-      const nipKamad = _ttdKamadConfig?.nip || state.profil?.nip_kamad || "-";
-      const tempatTanggal = _ttdKamadConfig?.tanggal || `Bagik Papan, ${new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}`;
-
-      const ttdHtml = sertakanTtd ? `
-        <div style="margin-top:32px;display:flex;justify-content:flex-end;">
-          <div style="min-width:240px;text-align:center;font-size:12px;line-height:1.5;">
-            <div>${tempatTanggal}</div>
-            <div style="font-weight:700;">Kepala Madrasah</div>
-            <div style="height:56px;display:flex;align-items:center;justify-content:center;color:#047857;font-style:italic;font-weight:700;">[TTD Disahkan]</div>
-            <div style="font-weight:800;text-decoration:underline;">${namaKamad}</div>
-            <div style="color:#475569;font-size:11px;">NIP. ${nipKamad}</div>
-          </div>
-        </div>
-      ` : "";
-
-      const win = window.open("", "_blank", "width=900,height=650");
-      if (!win) {
-        showToast("Izinkan pop-up browser untuk mencetak/menyimpan PDF.");
-        return;
-      }
-
-      win.document.write(`
-        <!DOCTYPE html>
-        <html lang="id">
-        <head>
-          <meta charset="UTF-8" />
-          <title>Laporan Hasil Ujian - ${madrasah}</title>
-          <style>
-            body { font-family: Arial, sans-serif; color: #0f172a; padding: 28px; }
-            h2 { margin: 0 0 4px; font-size: 18px; }
-            .sub { color: #475569; font-size: 12px; margin-bottom: 16px; }
-            table { width: 100%; border-collapse: collapse; font-size: 12px; }
-            th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
-            th { background: #f1f5f9; }
-            @media print { body { padding: 0; } }
-          </style>
-        </head>
-        <body>
-          <h2>LAPORAN HASIL UJIAN SEMESTER</h2>
-          <div class="sub">${madrasah} &bull; ${periode}${jadwalObj ? ` &bull; Jadwal: ${jadwalObj.judul_ujian}` : ""}</div>
-          <table>
-            <thead>
-              <tr><th>No. Peserta</th><th>Nama Siswa</th><th>Kelas</th><th>Benar / Total</th><th>Nilai Akhir</th><th>Keterangan</th></tr>
-            </thead>
-            <tbody>
-              ${rows.map(r => `
-                <tr>
-                  <td>${r.nomor_peserta}</td>
-                  <td>${r.nama_lengkap}</td>
-                  <td>${r.kelas}</td>
-                  <td>${r.benar} / ${r.totalSoal}</td>
-                  <td><strong>${r.nilai.toFixed(2)}</strong></td>
-                  <td>${r.lulus}</td>
-                </tr>
-              `).join("") || `<tr><td colspan="6">Belum ada hasil ujian.</td></tr>`}
-            </tbody>
-          </table>
-          ${ttdHtml}
-          <script>
-            window.onload = function() { window.print(); };
-          <\/script>
-        </body>
-        </html>
-      `);
-      win.document.close();
-    }
-
-    function renderTtdKamadPreview() {
-      // Sengaja dikosongkan agar TTD Kamad tidak muncul di bawah menu layar, melainkan hanya pada hasil cetak/PDF saat dicentang
-    }
-
-    function bukaModalTtdKamad() {
-      document.getElementById("ttd_kamad_nama").value = _ttdKamadConfig?.nama || state.profil?.kepala_madrasah || "";
-      document.getElementById("ttd_kamad_nip").value = _ttdKamadConfig?.nip || state.profil?.nip_kamad || "";
-      document.getElementById("ttd_kamad_tanggal").value = _ttdKamadConfig?.tanggal || `Bagik Papan, ${new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}`;
-      document.getElementById("modalTtdKamadBackdrop").classList.add("open");
-    }
-
-    function tutupModalTtdKamad() {
-      document.getElementById("modalTtdKamadBackdrop").classList.remove("open");
-    }
-
-    function simpanTtdKamad(e) {
-      e.preventDefault();
-      _ttdKamadConfig = {
-        nama: document.getElementById("ttd_kamad_nama").value.trim(),
-        nip: document.getElementById("ttd_kamad_nip").value.trim(),
-        tanggal: document.getElementById("ttd_kamad_tanggal").value.trim()
-      };
-      tutupModalTtdKamad();
-      showToast("Data TTD Kepala Madrasah disimpan untuk hasil PDF.");
+      document.getElementById("tabelHasilBody").innerHTML = daftarHasil.map(h => {
+        const sw = state.siswa.find(x => String(x.id) === String(h.siswa_id));
+        const uObj = normalisasiUjian(state.ujian.find(u => String(u.id) === String(h.ujian_id)) || {});
+        const kkmUjian = Number(uObj.standar_kkm ?? state.mapel[0]?.kkm ?? 75);
+        const nilai = Number(h.nilai_akhir || 0);
+        const ket = h.status_kelulusan || (nilai >= kkmUjian ? "Tuntas" : "Remedial");
+        return `
+          <tr>
+            <td>${sw?.nomor_peserta || sw?.nisn || "-"}</td>
+            <td><strong>${sw?.nama_lengkap || "Siswa #" + h.siswa_id}</strong></td>
+            <td>${sw?.kelas || "-"}</td>
+            <td>${h.jumlah_benar ?? 0} / ${h.jumlah_soal ?? 0}</td>
+            <td><strong>${nilai.toFixed(2)}</strong> <span style="font-size:0.75rem;color:var(--muted);">(KKM ${kkmUjian})</span></td>
+            <td><span class="badge ${ket.toLowerCase().includes("tuntas") || ket.toLowerCase().includes("lulus") ? "badge-ok" : "badge-warn"}">${ket}</span></td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="6">Belum ada hasil ujian tercatat.</td></tr>`;
     }
 
     function bukaModalJawabanEssay() {
-      const essayAnswers = state.jawaban.filter(j => {
-        const jwbText = String(j.jawaban_dipilih || "").trim();
-        const isSingleLetter = /^[A-Ea-e]$/.test(jwbText);
-        return jwbText.length > 0 && !isSingleLetter;
+      const soalEssayList = state.butirEditor.filter(b => (b.jenis || "").toUpperCase() === "ESSAY");
+      const jawabanEssayRows = state.jawaban.filter(j => {
+        if (!j.jawaban_dipilih) return false;
+        if (String(j.soal_key || "").startsWith("editor_")) {
+          const rawId = String(j.soal_key).replace("editor_", "");
+          const butir = state.butirEditor.find(b => String(b.id) === rawId);
+          return butir && (butir.jenis || "").toUpperCase() === "ESSAY";
+        }
+        return false;
       });
 
-      document.getElementById("areaJawabanEssayBody").innerHTML = essayAnswers.length ? essayAnswers.map((j, idx) => {
-        const sw = state.siswa.find(s => s.id === j.siswa_id);
-        return `
-          <div style="padding:12px;border:1px solid var(--border);border-radius:10px;margin-bottom:10px;background:#fff;">
-            <div style="font-weight:700;font-size:0.88rem;">${idx + 1}. ${sw?.nama_lengkap || "Siswa #" + j.siswa_id} (${sw?.kelas || "-"})</div>
-            <div style="font-size:0.85rem;color:#334155;margin-top:6px;white-space:pre-line;">${j.jawaban_dipilih}</div>
-          </div>
-        `;
-      }).join("") : `<p style="color:var(--muted);font-size:0.88rem;">Belum ada jawaban essay yang terekam dari siswa.</p>`;
+      let html = "";
+      if (jawabanEssayRows.length > 0) {
+        html = jawabanEssayRows.map((j, idx) => {
+          const sw = state.siswa.find(s => String(s.id) === String(j.siswa_id));
+          const rawId = String(j.soal_key || "").replace("editor_", "");
+          const butir = state.butirEditor.find(b => String(b.id) === rawId);
+          return `
+            <div style="padding:12px;border:1px solid var(--border);border-radius:10px;margin-bottom:10px;background:#f8fafc;">
+              <div style="font-weight:700;margin-bottom:4px;">${idx + 1}. ${sw?.nama_lengkap || "Siswa #" + j.siswa_id} (${sw?.kelas || "-"})</div>
+              <div style="font-size:0.84rem;color:#334155;margin-bottom:6px;"><strong>Soal Essay:</strong> ${butir?.pertanyaan || "-"}</div>
+              <div style="padding:8px 10px;background:#fff;border:1px solid #cbd5e1;border-radius:8px;font-size:0.88rem;">${j.jawaban_dipilih}</div>
+            </div>
+          `;
+        }).join("");
+      } else if (soalEssayList.length > 0) {
+        html = `<p style="color:var(--muted);font-size:0.86rem;">Terdapat ${soalEssayList.length} butir soal Essay di Bank Soal, namun belum ada jawaban essay siswa yang tersimpan:</p>` +
+          soalEssayList.map((b, i) => `<div style="padding:10px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;"><strong>${i + 1}.</strong> ${b.pertanyaan}</div>`).join("");
+      } else {
+        html = `<p style="color:var(--muted);">Belum ada jawaban essay dari peserta ujian saat ini.</p>`;
+      }
+
+      document.getElementById("areaJawabanEssayBody").innerHTML = html;
       document.getElementById("modalJawabanEssayBackdrop").classList.add("open");
     }
 
@@ -4801,619 +5259,451 @@
     }
 
     function eksporHasilExcel() {
-      const rows = hitungRekapSiswa().map((r, i) => ({
-        No: i + 1,
-        No_Peserta: r.nomor_peserta,
-        Nama_Siswa: r.nama_lengkap,
-        Kelas: r.kelas,
-        Benar: r.benar,
-        Total_Soal: r.totalSoal,
-        Nilai_Akhir: r.nilai,
-        Keterangan: r.lulus
-      }));
+      const jadwalId = document.getElementById("filterJadwalLaporanUjian")?.value || "";
+      const sumber = jadwalId ? state.hasil.filter(h => String(h.ujian_id) === String(jadwalId)) : state.hasil;
+      const rows = sumber.map((h, i) => {
+        const sw = state.siswa.find(x => String(x.id) === String(h.siswa_id));
+        const uObj = normalisasiUjian(state.ujian.find(u => String(u.id) === String(h.ujian_id)) || {});
+        return {
+          No: i + 1,
+          No_Peserta: sw?.nomor_peserta || sw?.nisn || "-",
+          Nama_Siswa: sw?.nama_lengkap || "Siswa #" + h.siswa_id,
+          Kelas: sw?.kelas || "-",
+          Jadwal_Ujian: uObj.judul_ujian || "-",
+          Benar: h.jumlah_benar ?? 0,
+          Total_Soal: h.jumlah_soal ?? 0,
+          KKM: uObj.standar_kkm ?? 75,
+          Nilai_Akhir: Number(h.nilai_akhir || 0).toFixed(2),
+          Keterangan: h.status_kelulusan || "-"
+        };
+      });
+      const ws = XLSX.utils.json_to_sheet(rows.length ? rows : [{ Keterangan: "Belum ada data hasil ujian" }]);
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows.length ? rows : [{ Info: "Belum ada data hasil" }]), "Hasil Ujian");
+      XLSX.utils.book_append_sheet(wb, ws, "Laporan Hasil Ujian");
       XLSX.writeFile(wb, "laporan-hasil-ujian.xlsx");
-      showToast("Laporan hasil ujian diekspor ke Excel (.xlsx).");
+      showToast("Laporan hasil ujian berhasil diekspor ke Excel.");
     }
 
-    function hapusHasilUjianTerpilih() {
-      const jadwalId = _jadwalLaporanAktifId || Number(document.getElementById("filterJadwalLaporanUjian")?.value || 0);
-      if (!jadwalId) {
-        if (!state.hasil.length) { showToast("Tidak ada hasil ujian untuk dihapus."); return; }
-        if (!confirm("Hapus hasil ujian teratas/terpilih?")) return;
-        state.hasil.shift();
-        simpanDataLokalTambahan();
-        renderHasil();
-        showToast("Hasil ujian dihapus.");
-        return;
+    function cetakLaporanPdf() {
+      const jadwalId = document.getElementById("filterJadwalLaporanUjian")?.value || "";
+      const uObj = state.ujian.find(u => String(u.id) === String(jadwalId));
+      const judulLaporan = uObj ? `${uObj.judul_ujian} (${uObj.kode_ujian || "UJN"})` : "Semua Jadwal Ujian";
+      const sumber = jadwalId ? state.hasil.filter(h => String(h.ujian_id) === String(jadwalId)) : state.hasil;
+      const madrasah = state.profil?.nama_madrasah || "MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN";
+      const ta = state.profil?.tahun_ajaran || "2026/2027";
+      const sem = state.profil?.semester || "Ganjil";
+
+      const barisHtml = sumber.length ? sumber.map((h, idx) => {
+        const sw = state.siswa.find(x => String(x.id) === String(h.siswa_id));
+        const nilai = Number(h.nilai_akhir || 0).toFixed(2);
+        const ket = h.status_kelulusan || (Number(nilai) >= 75 ? "Tuntas" : "Remedial");
+        return `<tr><td>${idx + 1}</td><td>${sw?.nomor_peserta || sw?.nisn || "-"}</td><td>${sw?.nama_lengkap || "Siswa #" + h.siswa_id}</td><td>${sw?.kelas || "-"}</td><td>${h.jumlah_benar ?? 0} / ${h.jumlah_soal ?? 0}</td><td><strong>${nilai}</strong></td><td>${ket}</td></tr>`;
+      }).join("") : `<tr><td colspan="7" style="text-align:center;">Belum ada hasil ujian tercatat.</td></tr>`;
+
+      let ttdHtml = "";
+      if (_ttdKamadConfig.aktif || document.getElementById("chkTtdKamadPdf")?.checked) {
+        const info = getInfoKamadDefault();
+        ttdHtml = `
+          <div style="margin-top:32px;display:flex;justify-content:flex-end;">
+            <div style="width:260px;text-align:center;font-size:13px;">
+              <div>${info.tanggal}</div>
+              <div>Kepala Madrasah,</div>
+              <div style="height:64px;"></div>
+              <div style="font-weight:700;text-decoration:underline;">${info.nama}</div>
+              <div>NIP. ${info.nip}</div>
+            </div>
+          </div>`;
       }
-      if (!confirm("Hapus hasil ujian untuk jadwal ujian yang dipilih?")) return;
-      state.hasil = state.hasil.filter(h => Number(h.ujian_id) !== Number(jadwalId));
+
+      const win = window.open("", "_blank");
+      if (!win) { showToast("Izinkan pop-up browser untuk mencetak laporan PDF."); return; }
+      win.document.write(`
+        <html><head><title>Laporan Hasil Ujian</title>
+        <style>body{font-family:"Segoe UI",Arial,sans-serif;padding:24px;color:#0f172a;}h2{margin:0 0 4px;}p{margin:0 0 14px;color:#475569;font-size:13px;}table{width:100%;border-collapse:collapse;font-size:13px;}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left;}th{background:#f1f5f9;}</style>
+        </head><body>
+        <h2>LAPORAN HASIL UJIAN SEMESTER</h2>
+        <p>${madrasah} &bull; TA ${ta} (${sem}) &bull; Jadwal: <strong>${judulLaporan}</strong></p>
+        <table><thead><tr><th>No</th><th>No. Peserta</th><th>Nama Siswa</th><th>Kelas</th><th>Benar / Total</th><th>Nilai Akhir</th><th>Keterangan</th></tr></thead><tbody>${barisHtml}</tbody></table>
+        ${ttdHtml}
+        <script>window.onload=function(){window.print();};<\/script>
+        </body></html>`);
+      win.document.close();
+    }
+
+    async function hapusHasilUjianTerpilih() {
+      const jadwalId = document.getElementById("filterJadwalLaporanUjian")?.value || "";
+      if (!jadwalId) { showToast("Pilih jadwal ujian terlebih dahulu untuk menghapus hasil jadwal tersebut."); return; }
+      const uObj = state.ujian.find(u => String(u.id) === String(jadwalId));
+      if (!confirm(`Yakin ingin menghapus hasil ujian untuk jadwal "${uObj?.judul_ujian || jadwalId}"?`)) return;
+
+      state.hasil = state.hasil.filter(h => String(h.ujian_id) !== String(jadwalId));
       simpanDataLokalTambahan();
-      renderHasil();
+      if (supabaseClient) {
+        try { await supabaseClient.from("hasil_ujian").delete().eq("ujian_id", jadwalId); } catch (_) {}
+      }
+      renderHasil(jadwalId);
       showToast("Hasil ujian pada jadwal terpilih dihapus.");
     }
 
-    function hapusSemuaLaporanHasil() {
-      if (!confirm("Yakin ingin menghapus SEMUA laporan hasil ujian?")) return;
+    async function hapusSemuaLaporanHasil() {
+      if (!state.hasil.length) { showToast("Laporan hasil ujian sudah kosong."); return; }
+      if (!confirm("Yakin ingin menghapus SEMUA data laporan hasil ujian?")) return;
+
       state.hasil = [];
       simpanDataLokalTambahan();
-      renderHasil();
-      showToast("Semua laporan hasil ujian dihapus.");
-    }
-
-    function renderHasil() {
-      isiDropdownJadwalLaporan();
-      const rows = hitungRekapSiswa();
-      document.getElementById("tabelHasilBody").innerHTML = rows.map(r => `
-        <tr><td>${r.nomor_peserta}</td><td>${r.nama_lengkap}</td><td>${r.kelas}</td><td>${r.benar} / ${r.totalSoal}</td><td><strong>${r.nilai.toFixed(2)}</strong></td><td><span class="badge ${r.lulus === "Tuntas" ? "badge-ok" : "badge-warn"}">${r.lulus}</span></td></tr>
-      `).join("") || `<tr><td colspan="6">Belum ada hasil ujian.</td></tr>`;
-      renderTtdKamadPreview();
-    }
-
-    async function hitungUlangSemuaHasil() {
-      const rows = hitungRekapSiswa();
-      const ujianId = state.ujian[0]?.id || null;
-      if (supabaseClient && ujianId) {
-        for (const r of rows) {
-          await supabaseClient.from("hasil_ujian").upsert([{ ujian_id: ujianId, siswa_id: r.siswa_id, jumlah_soal: r.totalSoal, jumlah_benar: r.benar, jumlah_salah: Math.max(0, r.totalSoal - r.benar), nilai_akhir: r.nilai, status_kelulusan: r.lulus }], { onConflict: "ujian_id,siswa_id" });
-        }
-        await muatSemuaData();
+      if (supabaseClient) {
+        try { await supabaseClient.from("hasil_ujian").delete().neq("id", 0); } catch (_) {}
       }
-      renderHasil();
-      showToast("Nilai akhir dihitung ulang.");
-    }
-
-    function eksporHasilCsv() {
-      const rows = hitungRekapSiswa();
-      const csvLines = ["No Peserta,Nama Siswa,Kelas,Benar,Total Soal,Nilai Akhir,Status", ...rows.map(r => `"${r.nomor_peserta}","${r.nama_lengkap}","${r.kelas}",${r.benar},${r.totalSoal},${r.nilai},"${r.lulus}"`)];
-      const blob = new Blob([csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a"); a.href = url; a.download = "laporan-hasil-ujian.csv"; a.click(); URL.revokeObjectURL(url);
+      renderHasil("");
+      showToast("Semua laporan hasil ujian berhasil dihapus.");
     }
 
     function renderKartuSiswa() {
       const sel = document.getElementById("pilihKartuSiswa");
-      const currentVal = Number(sel.value) || state.siswa[0]?.id;
-      sel.innerHTML = state.siswa.map(s => `<option value="${s.id}" ${s.id === currentVal ? "selected" : ""}>${s.nomor_peserta || ""} - ${s.nama_lengkap}</option>`).join("") || `<option value="">Belum ada siswa</option>`;
-      const sw = state.siswa.find(x => x.id === Number(sel.value)) || state.siswa[0];
-      const madrasah = state.profil?.nama_madrasah || "MADRASAH";
-      const nsm = state.profil?.nsm ? `NSM: ${state.profil.nsm} • ` : "";
-      const periode = `${nsm}${state.profil?.semester || "Semester"} • TA ${state.profil?.tahun_ajaran || ""}`;
-      const logoHtml = state.profil?.logo_url
-        ? `<img src="${state.profil.logo_url}" alt="Logo Madrasah" class="kartu-kop-logo" />`
-        : `<div style="width:42px;height:42px;border-radius:999px;background:var(--primary);color:#fff;font-weight:800;font-size:0.82rem;display:inline-flex;align-items:center;justify-content:center;">${madrasah.slice(0,2).toUpperCase()}</div>`;
-      document.getElementById("areaKartuSiswa").innerHTML = sw ? `
+      const prev = sel.value;
+      sel.innerHTML = state.siswa.map(s => `<option value="${s.id}">${s.nama_lengkap} (${s.kelas || "-"})</option>`).join("");
+      if (prev) sel.value = prev;
+      const s = state.siswa.find(x => String(x.id) === String(sel.value)) || state.siswa[0];
+      if (!s) { document.getElementById("areaKartuSiswa").innerHTML = `<div class="card">Belum ada data siswa.</div>`; return; }
+      const p = state.profil || {};
+      const logoHtml = p.logo_url ? `<img src="${p.logo_url}" alt="Logo Madrasah" class="kartu-kop-logo" />` : "";
+      document.getElementById("areaKartuSiswa").innerHTML = `
         <div class="kartu-peserta">
           <div class="kartu-kop">
             ${logoHtml}
             <div>
-              <div style="font-weight:800;font-size:0.95rem;letter-spacing:0.3px;">KARTU PESERTA UJIAN SEMESTER</div>
-              <div style="font-size:0.86rem;color:var(--primary);font-weight:800;">${madrasah}</div>
-              <div style="font-size:0.74rem;color:var(--muted);">${periode}</div>
+              <div style="font-weight:800;font-size:0.95rem;">${p.nama_madrasah || "MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN"}</div>
+              <div style="font-size:0.78rem;color:var(--muted);">KARTU PESERTA UJIAN SEMESTER &bull; TA ${p.tahun_ajaran || "2026/2027"}</div>
             </div>
           </div>
-          <table style="font-size:0.85rem;">
-            <tr><td style="border:none;padding:4px 0;width:120px;color:var(--muted);">No. Peserta</td><td style="border:none;padding:4px 0;"><strong>${sw.nomor_peserta || "-"}</strong></td></tr>
-            <tr><td style="border:none;padding:4px 0;color:var(--muted);">Nama Lengkap</td><td style="border:none;padding:4px 0;"><strong>${sw.nama_lengkap || "-"}</strong></td></tr>
-            <tr><td style="border:none;padding:4px 0;color:var(--muted);">Kelas / Ruang</td><td style="border:none;padding:4px 0;">${sw.kelas || "-"} / ${sw.ruang_ujian || "-"}</td></tr>
-            <tr><td style="border:none;padding:4px 0;color:var(--muted);">Username / Pass</td><td style="border:none;padding:4px 0;"><code>${sw.username_login || sw.nisn || "-"}</code> / <code>${sw.password || "siswa123"}</code></td></tr>
-          </table>
+          <div style="font-size:0.88rem;line-height:1.65;">
+            <div><strong>Nama:</strong> ${s.nama_lengkap}</div>
+            <div><strong>NIS / NISN:</strong> ${s.nis || "-"} / ${s.nisn || "-"}</div>
+            <div><strong>Kelas / Ruang:</strong> ${s.kelas || "-"} / ${s.ruang_ujian || "Ruang 01"}</div>
+            <div><strong>Username Ujian:</strong> <code>${s.username_login || s.nisn || "-"}</code></div>
+            <div><strong>Password Ujian:</strong> <code>${s.password || "siswa123"}</code></div>
+          </div>
         </div>
-      ` : `<div class="card">Belum ada data siswa.</div>`;
+      `;
     }
 
-    function formatTanggalIndo(tglStr) {
+    function formatTanggalIndonesia(tglStr) {
       if (!tglStr) return "-";
-      const dt = new Date(tglStr + "T00:00:00");
-      if (isNaN(dt.getTime())) return tglStr;
-      return dt.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+      const parts = String(tglStr).split("-");
+      if (parts.length !== 3) return tglStr;
+      const bulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      const hari = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"][d.getDay()] || "";
+      return `${hari ? hari + ", " : ""}${Number(parts[2])} ${bulan[Number(parts[1]) - 1] || parts[1]} ${parts[0]}`;
     }
 
     async function simpanBeritaAcara(e) {
       e.preventDefault();
-      const terdaftar = Math.max(0, Number(document.getElementById("ba_terdaftar").value || 0));
-      const hadir = Math.max(0, Number(document.getElementById("ba_hadir").value || 0));
-      const tidakHadir = Math.max(0, terdaftar - hadir);
-      const waktu = document.getElementById("ba_waktu").value.trim();
-      const statusSistem = document.getElementById("ba_status_sistem").value;
-      const ketTidakHadir = document.getElementById("ba_tidak_hadir_ket").value.trim();
-
-      const basePayload = {
+      const payload = {
         nomor_ba: document.getElementById("ba_nomor").value.trim(),
         ujian_id: Number(document.getElementById("ba_ujian").value) || null,
         tanggal_pelaksanaan: document.getElementById("ba_tanggal").value || null,
+        waktu_pelaksanaan: document.getElementById("ba_waktu").value.trim() || "07.30 - 09.30 WITA",
         ruang: document.getElementById("ba_ruang").value.trim(),
-        jumlah_peserta_terdaftar: terdaftar,
-        jumlah_hadir: hadir,
-        jumlah_tidak_hadir: tidakHadir,
+        status_sistem: document.getElementById("ba_status_sistem").value || "Normal & Lancar",
+        jumlah_peserta_terdaftar: Number(document.getElementById("ba_terdaftar").value || 0),
+        jumlah_hadir: Number(document.getElementById("ba_hadir").value || 0),
+        tidak_hadir_ket: document.getElementById("ba_tidak_hadir_ket").value.trim() || "Nihil",
         pengawas_1: document.getElementById("ba_pengawas1").value.trim(),
         pengawas_2: document.getElementById("ba_pengawas2").value.trim(),
         catatan_kejadian: document.getElementById("ba_catatan").value.trim()
       };
-
-      const extendedPayload = {
-        ...basePayload,
-        waktu_pelaksanaan: waktu,
-        status_sistem: statusSistem,
-        keterangan_tidak_hadir: ketTidakHadir
-      };
-
-      if (supabaseClient) {
-        let { error } = await supabaseClient.from("berita_acara").insert([extendedPayload]);
-        if (error) {
-          const fallback = await supabaseClient.from("berita_acara").insert([basePayload]);
-          error = fallback.error;
-        }
-        if (error) {
-          showToast("Gagal menyimpan ke database: " + error.message);
-          return;
-        }
-        await muatSemuaData();
-      } else {
-        state.beritaAcara.unshift({ id: Date.now(), ...extendedPayload });
-        renderBeritaAcara();
-      }
-      showToast("Berita acara ujian disimpan.");
+      if (supabaseClient) await supabaseClient.from("berita_acara").insert([payload]);
+      else state.beritaAcara.unshift({ id: Date.now(), ...payload });
+      await muatSemuaData();
+      showToast("Berita acara disimpan.");
     }
 
     function renderBeritaAcara() {
       const ba = state.beritaAcara[0];
-      const u = state.ujian.find(x => x.id === ba?.ujian_id);
-      const mapelObj = state.mapel.find(mp => mp.id === u?.mapel_id);
-      const m = state.profil || {};
-      const terdaftar = Number(ba?.jumlah_peserta_terdaftar ?? 0);
-      const hadir = Number(ba?.jumlah_hadir ?? 0);
-      const tidakHadir = Number(ba?.jumlah_tidak_hadir ?? Math.max(0, terdaftar - hadir));
-      const tglTeks = formatTanggalIndo(ba?.tanggal_pelaksanaan);
-      const waktuTeks = ba?.waktu_pelaksanaan || "Sesuai Jadwal Sesi Ujian";
-      const statusSistem = ba?.status_sistem || "Normal & Lancar";
-      const ketAbsen = ba?.keterangan_tidak_hadir || (tidakHadir === 0 ? "Nihil (Semua peserta hadir)" : "Belum dirinci");
-      const namaMapel = mapelObj?.nama_mapel || "-";
-      const judulUjian = u?.judul_ujian || "-";
-      const tokenUjian = u?.token_ujian ? ` (Token: <code>${u.token_ujian}</code>)` : "";
-      const kamadNama = m.kepala_madrasah || m.nama_kepala_madrasah || "Kepala Madrasah";
-      const kamadNip = m.nip_kamad ? `NIP. ${m.nip_kamad}` : "";
-      const logoBa = m.logo_url
-        ? `<img src="${m.logo_url}" alt="Logo Madrasah" class="ba-kop-logo" />`
-        : `<div class="ba-kop-logo" style="width:54px;height:54px;border-radius:999px;background:var(--primary);color:#fff;font-weight:800;font-size:0.95rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${(m.nama_madrasah || "MA").slice(0,2).toUpperCase()}</div>`;
+      const p = state.profil || {};
+      if (!ba) { document.getElementById("areaPreviewBA").innerHTML = `<p style="color:var(--muted);">Belum ada berita acara tersimpan.</p>`; return; }
+      const uObj = state.ujian.find(u => u.id === ba.ujian_id);
+      const terdaftar = Number(ba.jumlah_peserta_terdaftar ?? 0);
+      const hadir = Number(ba.jumlah_hadir ?? 0);
+      const tidakHadir = Math.max(0, terdaftar - hadir);
+      const logoHtml = p.logo_url ? `<img src="${p.logo_url}" alt="Logo Madrasah" class="ba-kop-logo" />` : "";
 
-      document.getElementById("areaPreviewBA").innerHTML = ba ? `
+      document.getElementById("areaPreviewBA").innerHTML = `
         <div class="ba-box">
           <div class="ba-kop-resmi">
-            ${logoBa}
+            ${logoHtml}
             <div class="ba-kop-teks">
-              <div style="font-weight:800;font-size:1.08rem;letter-spacing:0.4px;">BERITA ACARA PELAKSANAAN UJIAN SEMESTER (CBT)</div>
-              <div style="font-weight:700;font-size:0.94rem;color:var(--primary);">${m.nama_madrasah || "Madrasah"}</div>
-              <div style="font-size:0.78rem;color:var(--muted);">${m.alamat || ""} ${m.nsm ? "• NSM: " + m.nsm : ""} • TA ${m.tahun_ajaran || "-"} (${m.semester || "-"})</div>
+              <div style="font-size:0.78rem;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;">YAYASAN / LEMBAGA PENDIDIKAN ISLAM</div>
+              <div style="font-size:1.1rem;font-weight:800;text-transform:uppercase;">${p.nama_madrasah || "MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN"}</div>
+              <div style="font-size:0.78rem;color:#334155;">${p.alamat || "Bagik Papan, Kec. Pringgabaya, Lombok Timur"} &bull; NSM: ${p.nsm || "-"} &bull; NPSN: ${p.npsn || "-"}</div>
             </div>
           </div>
 
-          <div style="text-align:center;font-size:0.86rem;margin-bottom:12px;">
-            <strong>Nomor Berita Acara:</strong> ${ba.nomor_ba || "-"}
+          <div style="text-align:center;margin-bottom:14px;">
+            <div style="font-size:1.05rem;font-weight:800;text-decoration:underline;letter-spacing:0.03em;">BERITA ACARA PELAKSANAAN UJIAN SEMESTER</div>
+            <div style="font-size:0.84rem;color:#334155;">Nomor: <strong>${ba.nomor_ba}</strong> &bull; Tahun Pelajaran ${p.tahun_ajaran || "2026/2027"} (${p.semester || "Ganjil"})</div>
           </div>
 
-          <p style="font-size:0.9rem;text-align:justify;">
-            Pada hari/tanggal <strong>${tglTeks}</strong>, pukul <strong>${waktuTeks}</strong>, bertempat di <strong>${ba.ruang || "-"}</strong>, telah berlangsung pelaksanaan ujian <strong>${judulUjian}</strong> — Mata Pelajaran <strong>${namaMapel}</strong>${tokenUjian} dengan kondisi sistem/jaringan <strong>${statusSistem}</strong>.
+          <p style="margin:0 0 10px;font-size:0.9rem;">
+            Pada hari/tanggal <strong>${formatTanggalIndonesia(ba.tanggal_pelaksanaan)}</strong> pukul <strong>${ba.waktu_pelaksanaan || "07.30 - 09.30 WITA"}</strong>,
+            telah dilaksanakan Ujian Semester Berbasis Komputer (CBT) untuk mata pelajaran/jadwal <strong>${uObj?.judul_ujian || "-"}</strong>
+            di <strong>${ba.ruang || "-"}</strong> dengan status sistem/jaringan <strong>${ba.status_sistem || "Normal & Lancar"}</strong>.
           </p>
 
-          <div class="ba-rekap-grid">
-            <div class="ba-rekap-item">
-              <div style="font-size:0.75rem;color:var(--muted);">Peserta Terdaftar</div>
-              <div style="font-size:1.1rem;font-weight:800;">${terdaftar}</div>
-            </div>
-            <div class="ba-rekap-item">
-              <div style="font-size:0.75rem;color:var(--muted);">Peserta Hadir</div>
-              <div style="font-size:1.1rem;font-weight:800;color:#047857;">${hadir}</div>
-            </div>
-            <div class="ba-rekap-item">
-              <div style="font-size:0.75rem;color:var(--muted);">Tidak Hadir</div>
-              <div style="font-size:1.1rem;font-weight:800;color:#b91c1c;">${tidakHadir}</div>
-            </div>
-          </div>
-
           <div class="ba-grid-meta">
-            <div><strong>Keterangan Tidak Hadir:</strong> ${ketAbsen}</div>
-            <div><strong>Kondisi Teknis / CBT:</strong> ${statusSistem}</div>
+            <div><strong>Mata Ujian:</strong> ${uObj?.judul_ujian || "-"} (${uObj?.kode_ujian || "-"})</div>
+            <div><strong>Ruang Pelaksanaan:</strong> ${ba.ruang || "-"}</div>
+            <div><strong>Hari, Tanggal:</strong> ${formatTanggalIndonesia(ba.tanggal_pelaksanaan)}</div>
+            <div><strong>Waktu / Durasi:</strong> ${ba.waktu_pelaksanaan || "07.30 - 09.30 WITA"} (${uObj?.durasi_menit || 90} menit)</div>
             <div><strong>Pengawas Ruang 1:</strong> ${ba.pengawas_1 || "-"}</div>
             <div><strong>Pengawas Ruang 2 / Proktor:</strong> ${ba.pengawas_2 || "-"}</div>
           </div>
 
-          <div style="font-size:0.9rem;margin-top:8px;">
-            <strong>Catatan Kejadian / Kendala Teknis / Tindak Lanjut:</strong>
-            <div style="margin-top:4px;padding:8px 12px;background:#f8fafc;border-left:3px solid var(--primary);border-radius:4px;">${ba.catatan_kejadian || "-"}</div>
+          <div class="ba-rekap-grid">
+            <div class="ba-rekap-item"><div style="font-size:0.75rem;color:#475569;">Peserta Terdaftar</div><div style="font-size:1.05rem;font-weight:800;">${terdaftar}</div></div>
+            <div class="ba-rekap-item"><div style="font-size:0.75rem;color:#475569;">Peserta Hadir</div><div style="font-size:1.05rem;font-weight:800;color:#15803d;">${hadir}</div></div>
+            <div class="ba-rekap-item"><div style="font-size:0.75rem;color:#475569;">Tidak Hadir</div><div style="font-size:1.05rem;font-weight:800;color:#b91c1c;">${tidakHadir}</div></div>
           </div>
 
-          <p style="font-size:0.86rem;margin-top:12px;">
-            Demikian Berita Acara ini dibuat dengan sebenar-benarnya untuk dapat dipergunakan sebagaimana mestinya.
-          </p>
+          <div style="font-size:0.86rem;margin-bottom:8px;"><strong>Keterangan Tidak Hadir:</strong> ${ba.tidak_hadir_ket || "Nihil"}</div>
+          <div style="font-size:0.86rem;"><strong>Catatan Pelaksanaan / Kendala / Pelanggaran:</strong><br/>${ba.catatan_kejadian || "-"}</div>
 
           <div class="ba-ttd-grid">
             <div>
               <div>Pengawas Ruang 1,</div>
               <div class="ba-ttd-space"></div>
-              <div><strong><u>${ba.pengawas_1 || "........................."}</u></strong></div>
+              <div style="font-weight:700;text-decoration:underline;">${ba.pengawas_1 || "______________________"}</div>
             </div>
             <div>
               <div>Pengawas Ruang 2 / Proktor,</div>
               <div class="ba-ttd-space"></div>
-              <div><strong><u>${ba.pengawas_2 || "........................."}</u></strong></div>
+              <div style="font-weight:700;text-decoration:underline;">${ba.pengawas_2 || "______________________"}</div>
             </div>
             <div>
-              <div>Mengetahui,<br/>Kepala Madrasah,</div>
+              <div>Mengetahui, Kepala Madrasah</div>
               <div class="ba-ttd-space"></div>
-              <div><strong><u>${kamadNama}</u></strong></div>
-              <div style="font-size:0.78rem;color:var(--muted);">${kamadNip}</div>
+              <div style="font-weight:700;text-decoration:underline;">${p.kepala_madrasah || "______________________"}</div>
+              <div style="font-size:0.78rem;color:#334155;">NIP. ${p.nip_kamad || "-"}</div>
             </div>
           </div>
         </div>
-      ` : `<p style="color:var(--muted);">Belum ada berita acara tersimpan. Isi form di atas lalu klik <strong>Simpan Berita Acara</strong>.</p>`;
-    }
-
-    let _hasilValidasiWordPending = null;
-
-    function bukaModalUjianBaru() {
-      isiDropdownRelasi();
-      document.getElementById("formUjian").reset();
-      document.getElementById("u_edit_id").value = "";
-      document.getElementById("modalUjianTitle").textContent = "+ Buat Ujian Baru";
-      document.getElementById("modalUjianBaruBackdrop").classList.add("open");
-    }
-
-    function bukaModalEditUjian(id) {
-      const u = state.ujian.find(item => item.id === id);
-      if (!u) return;
-      isiDropdownRelasi();
-      document.getElementById("u_edit_id").value = u.id;
-      document.getElementById("modalUjianTitle").textContent = "Edit Jadwal Ujian";
-      document.getElementById("u_kode").value = u.kode_ujian || "";
-      document.getElementById("u_judul").value = u.judul_ujian || "";
-      document.getElementById("u_mapel").value = u.mapel_id || "";
-      document.getElementById("u_bank_soal").value = u.bank_soal_judul || "";
-      document.getElementById("u_token").value = u.token_ujian || "";
-      document.getElementById("u_durasi").value = u.durasi_menit || 90;
-      document.getElementById("u_status").value = u.status_ujian || "aktif";
-      document.getElementById("u_mulai").value = u.tanggal_mulai || "";
-      document.getElementById("u_selesai").value = u.tanggal_selesai || "";
-      document.getElementById("u_acak_soal").checked = !!u.acak_soal;
-      document.getElementById("u_acak_opsi").checked = !!u.acak_opsi;
-      document.getElementById("modalUjianBaruBackdrop").classList.add("open");
-    }
-
-    function tutupModalUjianBaru() {
-      document.getElementById("modalUjianBaruBackdrop").classList.remove("open");
-    }
-
-    function bukaPreviewTampilanSiswa(ujianId) {
-      const u = state.ujian.find(item => item.id === ujianId);
-      if (!u) return;
-      const soalList = gabungkanSemuaSoalUntukSiswa(u);
-      document.getElementById("modalPreviewSiswaTitle").textContent = `Preview Tampilan Siswa — ${u.judul_ujian}`;
-      document.getElementById("areaPreviewTampilanSiswaBody").innerHTML = `
-        <div style="padding:12px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;margin-bottom:14px;font-size:0.86rem;">
-          <div><strong>Judul Ujian:</strong> ${u.judul_ujian || "-"} &bull; <strong>Kode:</strong> ${u.kode_ujian || "-"}</div>
-          <div><strong>Durasi:</strong> ${u.durasi_menit || 90} Menit &bull; <strong>Token:</strong> <code>${u.token_ujian || "-"}</code> &bull; <strong>Total Soal:</strong> ${soalList.length}</div>
-        </div>
-        ${soalList.length ? soalList.slice(0, 5).map((s, idx) => `
-          <div style="padding:12px;border:1px solid var(--border);border-radius:10px;margin-bottom:10px;background:#fff;">
-            <div style="font-weight:700;margin-bottom:6px;">Soal ${idx + 1} (${s.jenis || "PG"}): ${s.pertanyaan}</div>
-            <div style="font-size:0.84rem;color:#334155;">
-              ${["A", "B", "C", "D", "E"].filter(h => s["opsi_" + h.toLowerCase()]).map(h => `<div><strong>${h}.</strong> ${s["opsi_" + h.toLowerCase()]}</div>`).join("")}
-            </div>
-          </div>
-        `).join("") : `<p style="color:var(--muted);">Belum ada butir soal terhubung untuk ujian ini.</p>`}
       `;
-      document.getElementById("modalPreviewTampilanSiswaBackdrop").classList.add("open");
     }
 
-    function tutupModalPreviewTampilanSiswa() {
-      document.getElementById("modalPreviewTampilanSiswaBackdrop").classList.remove("open");
+    function isiDropdownRelasi() {
+      const mapelOpts = state.mapel.map(m => `<option value="${m.id}">${m.nama_mapel}</option>`).join("");
+      const bankOpts = [`<option value="">-- Pilih Paket Bank Soal --</option>`].concat(
+        state.paketBankSoal.map(p => `<option value="${p.judul_bank_soal}">${p.judul_bank_soal} (${p.mata_pelajaran} • ${p.tingkat_kelas})</option>`)
+      ).join("");
+
+      const uMapel = document.getElementById("u_mapel");
+      const uBank = document.getElementById("u_bank_soal");
+      if (uMapel) uMapel.innerHTML = mapelOpts;
+      if (uBank) uBank.innerHTML = bankOpts;
+
+      const baUjian = document.getElementById("ba_ujian");
+      if (baUjian) baUjian.innerHTML = state.ujian.map(u => `<option value="${u.id}">${u.judul_ujian}</option>`).join("");
+
+      const upBankTujuan = document.getElementById("up_bank_soal_tujuan");
+      if (upBankTujuan) {
+        const prevBank = upBankTujuan.value;
+        upBankTujuan.innerHTML = `<option value="">-- Pilih Bank Soal Tujuan * --</option>` +
+          state.paketBankSoal.map(p => `<option value="${p.judul_bank_soal}">${p.judul_bank_soal} (${p.mata_pelajaran} • ${p.tingkat_kelas})</option>`).join("");
+        if (prevBank && Array.from(upBankTujuan.options).some(o => o.value === prevBank)) upBankTujuan.value = prevBank;
+      }
+      sinkronkanDropdownJadwalLaporan();
     }
 
-    function ekstrakTeksDariFileWord(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          try {
-            const buf = e.target.result;
-            const bytes = new Uint8Array(buf);
-            // Deteksi ZIP / DOCX
-            if (bytes[0] === 0x50 && bytes[1] === 0x4b && window.JSZip) {
-              JSZip.loadAsync(buf).then(async (zip) => {
-                const docXmlFile = zip.file("word/document.xml");
-                if (!docXmlFile) { reject(new Error("Dokumen Word (.docx) tidak memiliki word/document.xml.")); return; }
-                const xmlStr = await docXmlFile.async("string");
-                const parser = new DOMParser();
-                const xmlDoc = parser.parseFromString(xmlStr, "application/xml");
-                const paragraphs = Array.from(xmlDoc.getElementsByTagNameNS("*", "p"));
-                const lines = paragraphs.map(p => {
-                  const texts = Array.from(p.getElementsByTagNameNS("*", "t")).map(t => t.textContent || "");
-                  return texts.join("").trim();
-                }).filter(Boolean);
-                resolve(lines.join("\n"));
-              }).catch(reject);
-              return;
-            }
+    let _validWordCandidates = [];
 
-            // Fallback untuk .doc / HTML / teks Word
-            const decoder = new TextDecoder("utf-8", { fatal: false });
-            const rawText = decoder.decode(bytes);
-            if (rawText.includes("<w:t") || rawText.includes("<html") || rawText.includes("<body")) {
-              const cleaned = rawText
-                .replace(/<w:p[^>]*>/gi, "\n")
-                .replace(/<br\s*\/?>/gi, "\n")
-                .replace(/<\/p>/gi, "\n")
-                .replace(/<[^>]+>/g, " ")
-                .replace(/&nbsp;/gi, " ")
-                .replace(/&amp;/gi, "&")
-                .replace(/&lt;/gi, "<")
-                .replace(/&gt;/gi, ">")
-                .replace(/[ \t]+/g, " ")
-                .split(/\r?\n/)
-                .map(l => l.trim())
-                .filter(Boolean);
-              resolve(cleaned.join("\n"));
-              return;
-            }
+    function bersihkanTeksWord(rawText) {
+      return String(rawText || "")
+        .replace(/\r\n/g, "\n")
+        .replace(/\r/g, "\n")
+        .replace(/<style[\s\S]*?<\/style>/gi, " ")
+        .replace(/<script[\s\S]*?<\/script>/gi, " ")
+        .replace(/<\/(p|div|h1|h2|h3|h4|li|tr|br)>/gi, "\n")
+        .replace(/<br\s*\/?>/gi, "\n")
+        .replace(/<[^>]+>/g, " ")
+        .replace(/&nbsp;/gi, " ")
+        .replace(/&amp;/gi, "&")
+        .replace(/&lt;/gi, "<")
+        .replace(/&gt;/gi, ">")
+        .replace(/&quot;/gi, '"')
+        .replace(/&#39;/gi, "'")
+        .replace(/[ \t]+/g, " ")
+        .replace(/\n[ \t]+/g, "\n")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
+    }
 
-            const printable = rawText
-              .replace(/[^\x20-\x7E\xA0-\u024F\u0600-\u06FF\r\n]+/g, "\n")
-              .split(/\r?\n/)
-              .map(l => l.trim())
-              .filter(l => l.length >= 6);
-            resolve(printable.join("\n"));
-          } catch (err) {
-            reject(err);
+    async function ekstrakTeksDariFileWord(file) {
+      const lower = (file.name || "").toLowerCase();
+      const buf = await file.arrayBuffer();
+
+      if (lower.endsWith(".docx") || lower.endsWith(".doc")) {
+        try {
+          const zip = await JSZip.loadAsync(buf);
+          const docXmlFile = zip.file("word/document.xml");
+          if (docXmlFile) {
+            const xmlText = await docXmlFile.async("string");
+            const withBreaks = xmlText
+              .replace(/<w:br\b[^>]*\/>/gi, "\n")
+              .replace(/<w:tab\b[^>]*\/>/gi, " ")
+              .replace(/<\/w:p>/gi, "\n")
+              .replace(/<\/w:tr>/gi, "\n")
+              .replace(/<[^>]+>/g, "");
+            const cleanedXml = bersihkanTeksWord(withBreaks);
+            if (cleanedXml.length > 10) return cleanedXml;
           }
-        };
-        reader.onerror = reject;
-        reader.readAsArrayBuffer(file);
-      });
+        } catch (_) {}
+      }
+
+      const utf8Text = new TextDecoder("utf-8", { fatal: false }).decode(new Uint8Array(buf));
+      return bersihkanTeksWord(utf8Text);
     }
 
-    function parseSoalDariTeksWord(teks, bankSoalJudul, paketObj) {
-      const lines = teks.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      const parsed = [];
+    function parseSoalDariTeksWord(teks, bankJudul, mapelDefault, kelasDefault) {
+      const lines = teks.split(/\n+/).map(l => l.trim()).filter(Boolean);
+      const blocks = [];
       let current = null;
 
-      const isHeaderTemplate = (line) => {
-        return /^(?:TEMPLATE SOAL UJIAN CBT|Petunjuk Pengisian:|A\. CONTOH SOAL|B\. CONTOH SOAL|C\. CONTOH SOAL)/i.test(line);
-      };
-
-      const pushCurrent = () => {
-        if (current && current.pertanyaan) {
-          let detectedJenis = current.jenis || "PG";
-          const punyaOpsi = [current.opsi_a, current.opsi_b, current.opsi_c, current.opsi_d, current.opsi_e].filter(Boolean).length;
-          if (!current.jenis) {
-            if (/^(?:benar|salah)$/i.test(current.kunci || "")) detectedJenis = "Benar/Salah";
-            else if (punyaOpsi === 0) detectedJenis = "Essay";
-          }
-          if (detectedJenis === "Benar/Salah" && !current.opsi_a && !current.opsi_b) {
-            current.opsi_a = "Benar";
-            current.opsi_b = "Salah";
-          }
-          const kunciNormalized = detectedJenis === "Essay"
-            ? (current.kunci || "").trim()
-            : (current.kunci || "A").trim().toUpperCase();
-
-          parsed.push({
-            id: Date.now() + parsed.length + Math.floor(Math.random() * 100),
-            bank_soal: bankSoalJudul,
-            mapel: paketObj?.mata_pelajaran || "Umum",
-            tingkat_kelas: paketObj?.tingkat_kelas || "Kelas 10",
-            jenis: detectedJenis,
-            materi: paketObj?.materi || "Impor Word",
-            pertanyaan: current.pertanyaan.trim(),
-            gambar_url: "",
-            kunci: kunciNormalized,
-            bobot: Number(current.bobot || (detectedJenis === "Essay" ? 5 : 1)),
-            kesulitan: "Sedang",
-            opsi_a: current.opsi_a || "",
-            opsi_b: current.opsi_b || "",
-            opsi_c: current.opsi_c || "",
-            opsi_d: current.opsi_d || "",
-            opsi_e: current.opsi_e || ""
-          });
-        }
-      };
-
       for (const line of lines) {
-        if (isHeaderTemplate(line)) continue;
-        const qMatch = line.match(/^(?:soal\s*)?(\d+)[\.)\:]\s*(.+)$/i);
-        const jenisMatch = line.match(/^(?:jenis(?:\s*soal)?|tipe)\s*[\:\=]\s*(.+)$/i);
-        const optMatch = line.match(/^([A-Ea-e])[\.)\:]\s*(.+)$/);
-        const kunciMatch = line.match(/^(?:kunci(?:\s*jawaban)?|jawaban)\s*[\:\=]\s*(.+)$/i);
-        const bobotMatch = line.match(/^bobot\s*[\:\=]\s*([0-9\.]+)/i);
-
-        if (qMatch && !line.toLowerCase().startsWith("kunci")) {
-          pushCurrent();
-          current = { jenis: "", pertanyaan: qMatch[2], opsi_a: "", opsi_b: "", opsi_c: "", opsi_d: "", opsi_e: "", kunci: "", bobot: null };
-        } else if (jenisMatch && current) {
-          const jRaw = jenisMatch[1].trim().toLowerCase();
-          if (jRaw.includes("essay") || jRaw.includes("uraian")) current.jenis = "Essay";
-          else if (jRaw.includes("benar") || jRaw.includes("salah") || jRaw === "bs") current.jenis = "Benar/Salah";
-          else if (jRaw.includes("pgk") || jRaw.includes("kompleks")) current.jenis = "PGK";
-          else if (jRaw.includes("jodoh")) current.jenis = "Menjodohkan";
-          else current.jenis = "PG";
-        } else if (optMatch && current && current.jenis !== "Essay") {
-          const huruf = optMatch[1].toLowerCase();
-          current["opsi_" + huruf] = optMatch[2];
-        } else if (kunciMatch && current) {
-          current.kunci = kunciMatch[1].trim();
-        } else if (bobotMatch && current) {
-          current.bobot = Number(bobotMatch[1]);
+        if (/^(TEMPLATE SOAL|PETUNJUK PENGISIAN|CONTOH SOAL|A\.\s*CONTOH|B\.\s*CONTOH|C\.\s*CONTOH)/i.test(line)) continue;
+        const startMatch = line.match(/^(?:SOAL\s*)?(\d+)[\.\)]\s*(.+)$/i);
+        if (startMatch) {
+          if (current && current.pertanyaan) blocks.push(current);
+          current = { nomor: Number(startMatch[1]), pertanyaan: startMatch[2].trim(), jenis: "PG", opsi_a: "", opsi_b: "", opsi_c: "", opsi_d: "", opsi_e: "", kunci: "", bobot: 2, errors: [] };
         } else if (current) {
-          if (current.kunci && current.jenis === "Essay") {
-            current.kunci += " " + line;
-          } else {
+          const jenisMatch = line.match(/^JENIS(?:\s*SOAL)?\s*[:=]\s*(.+)$/i);
+          const kunciMatch = line.match(/^(?:KUNCI(?:\s*JAWABAN)?|JAWABAN)\s*[:=]\s*(.+)$/i);
+          const bobotMatch = line.match(/^BOBOT\s*[:=]\s*([0-9]+(?:\.[0-9]+)?)$/i);
+          const opsiMatch = line.match(/^([A-E])[\.\)]\s*(.+)$/i);
+
+          if (jenisMatch) {
+            const jRaw = jenisMatch[1].trim().toLowerCase();
+            if (jRaw.includes("essay") || jRaw.includes("uraian")) current.jenis = "Essay";
+            else if (jRaw.includes("benar") || jRaw.includes("salah") || jRaw.includes("b/s")) current.jenis = "Benar/Salah";
+            else if (jRaw.includes("kompleks") || jRaw.includes("pgk")) current.jenis = "PGK";
+            else current.jenis = "PG";
+          } else if (kunciMatch) {
+            current.kunci = kunciMatch[1].trim();
+          } else if (bobotMatch) {
+            current.bobot = Number(bobotMatch[1]) || 1;
+          } else if (opsiMatch) {
+            const huruf = opsiMatch[1].toUpperCase();
+            current["opsi_" + huruf.toLowerCase()] = opsiMatch[2].trim();
+          } else if (!current.kunci && !current.opsi_a) {
             current.pertanyaan += " " + line;
           }
         }
       }
-      pushCurrent();
-      return parsed;
+      if (current && current.pertanyaan) blocks.push(current);
+
+      return blocks.map((b, i) => {
+        const errs = [];
+        if (!b.pertanyaan || b.pertanyaan.length < 5) errs.push("Pertanyaan terlalu pendek/kosong");
+        if (!b.kunci) errs.push("Kunci jawaban belum diisi");
+        if (b.jenis === "PG" && (!b.opsi_a || !b.opsi_b)) errs.push("Opsi PG minimal A dan B harus ada");
+        return {
+          id: Date.now() + i,
+          bank_soal: bankJudul,
+          mapel: mapelDefault,
+          tingkat_kelas: kelasDefault,
+          jenis: b.jenis,
+          materi: "Upload Word",
+          pertanyaan: b.pertanyaan,
+          gambar_url: "",
+          opsi_a: b.opsi_a,
+          opsi_b: b.opsi_b,
+          opsi_c: b.opsi_c,
+          opsi_d: b.opsi_d,
+          opsi_e: b.opsi_e,
+          kunci: b.kunci,
+          bobot: b.bobot,
+          kesulitan: "Sedang",
+          _valid: errs.length === 0,
+          _errors: errs
+        };
+      });
     }
 
     async function bacaDanValidasiDokumenWord() {
-      const bankSelect = document.getElementById("up_bank_soal_tujuan");
-      const bankJudul = (bankSelect?.value || "").trim();
-      if (!bankJudul) {
-        bankSelect?.focus();
-        showToast("Wajib memilih Bank Soal Tujuan Impor / Upload (*) terlebih dahulu.");
-        return;
-      }
-
-      const fileInput = document.getElementById("wordUploadSoalFile");
-      const file = fileInput?.files?.[0];
-      if (!file) {
-        fileInput?.focus();
-        showToast("Pilih file Microsoft Word (.doc / .docx) terlebih dahulu.");
-        return;
-      }
-
-      const hasilBox = document.getElementById("hasilValidasiWordBox");
+      const bankJudul = document.getElementById("up_bank_soal_tujuan")?.value || "";
+      const file = document.getElementById("wordUploadSoalFile")?.files?.[0];
+      const box = document.getElementById("hasilValidasiWordBox");
       const btnSimpan = document.getElementById("btnSimpanHasilValidasiWord");
-      hasilBox.style.display = "block";
-      hasilBox.innerHTML = `<div style="font-size:0.86rem;color:#334155;">&#128269; Membaca dan memvalidasi dokumen <strong>${file.name}</strong>...</div>`;
-      btnSimpan.style.display = "none";
-      _hasilValidasiWordPending = null;
+
+      if (!bankJudul) { showToast("Silakan pilih Bank Soal Tujuan terlebih dahulu."); return; }
+      if (!file) { showToast("Silakan pilih file Word (.doc / .docx) terlebih dahulu."); return; }
 
       try {
-        const teksWord = await ekstrakTeksDariFileWord(file);
-        const paketObj = state.paketBankSoal.find(p => p.judul_bank_soal === bankJudul);
-        const soalTerbaca = parseSoalDariTeksWord(teksWord, bankJudul, paketObj);
+        const teks = await ekstrakTeksDariFileWord(file);
+        const paket = state.paketBankSoal.find(p => p.judul_bank_soal === bankJudul);
+        const parsed = parseSoalDariTeksWord(teks, bankJudul, paket?.mata_pelajaran || "Umum", paket?.tingkat_kelas || "Kelas 10");
+        _validWordCandidates = parsed;
 
-        if (!soalTerbaca.length) {
-          hasilBox.innerHTML = `
-            <div style="color:#991b1b;font-weight:700;font-size:0.88rem;margin-bottom:4px;">&#9888; Validasi Gagal: Tidak ditemukan butir soal yang dapat dibaca.</div>
-            <div style="font-size:0.82rem;color:#475569;">Pastikan format soal bernomor (contoh: <code>1. Pertanyaan...</code>, opsi <code>A. ... E.</code>, <code>Jenis: PG / Benar/Salah / Essay</code>, dan <code>Kunci: A</code>).</div>
-          `;
-          showToast("Validasi gagal: tidak ada butir soal terbaca.");
-          return;
-        }
+        const validCount = parsed.filter(x => x._valid).length;
+        const invalidCount = parsed.length - validCount;
 
-        const masalah = [];
-        soalTerbaca.forEach((s, i) => {
-          const jenis = s.jenis || "PG";
-          const punyaOpsi = [s.opsi_a, s.opsi_b, s.opsi_c, s.opsi_d, s.opsi_e].filter(Boolean).length;
-          if (!s.pertanyaan || s.pertanyaan.length < 5) masalah.push(`Soal #${i + 1}: pertanyaan terlalu pendek.`);
-          if (jenis === "PG" && punyaOpsi < 2) masalah.push(`Soal #${i + 1} (PG): opsi jawaban A-E kurang dari 2.`);
-          if (jenis === "PG" && !["A", "B", "C", "D", "E"].includes(String(s.kunci).toUpperCase())) {
-            masalah.push(`Soal #${i + 1} (PG): kunci jawaban "${s.kunci}" harus A, B, C, D, atau E.`);
-          }
-          if (jenis === "Benar/Salah" && !["A", "B", "BENAR", "SALAH"].includes(String(s.kunci).toUpperCase())) {
-            masalah.push(`Soal #${i + 1} (Benar/Salah): kunci jawaban "${s.kunci}" harus Benar atau Salah.`);
-          }
-          if (jenis === "Essay" && !String(s.kunci || "").trim()) {
-            masalah.push(`Soal #${i + 1} (Essay): pedoman/kunci jawaban uraian masih kosong.`);
-          }
-        });
-
-        _hasilValidasiWordPending = { bankJudul, soalTerbaca, namaFile: file.name };
-
-        hasilBox.innerHTML = `
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-            <div>
-              <span class="badge ${masalah.length ? "badge-warn" : "badge-ok"}">
-                ${masalah.length ? "Validasi dengan Catatan" : "Validasi Berhasil"}
-              </span>
-              <strong style="margin-left:6px;font-size:0.9rem;">${file.name}</strong>
-              <span style="font-size:0.82rem;color:var(--muted);"> &rarr; Tujuan: <strong>${bankJudul}</strong></span>
-            </div>
-            <span class="soal-count-pill">${soalTerbaca.length} Butir Soal Terbaca</span>
+        box.style.display = "block";
+        box.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <div><strong>Hasil Validasi File:</strong> ${file.name} &rarr; <strong>${bankJudul}</strong></div>
+            <div><span class="badge badge-ok">${validCount} Valid</span> <span class="badge ${invalidCount > 0 ? "badge-warn" : "badge-info"}">${invalidCount} Catatan</span></div>
           </div>
-          ${masalah.length ? `
-            <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:8px 10px;margin-bottom:10px;font-size:0.8rem;color:#92400e;">
-              <strong>Catatan Validasi:</strong> ${masalah.join(" • ")}
+          ${parsed.length ? parsed.map((item, idx) => `
+            <div style="padding:8px 10px;border:1px solid ${item._valid ? "#bbf7d0" : "#fde68a"};background:${item._valid ? "#f0fdf4" : "#fffbeb"};border-radius:8px;margin-bottom:6px;font-size:0.84rem;">
+              <strong>${idx + 1}. [${item.jenis}]</strong> ${item.pertanyaan}
+              <div style="font-size:0.78rem;color:#334155;margin-top:2px;">Kunci: <strong>${item.kunci || "-"}</strong> &bull; Bobot: <strong>${item.bobot}</strong>${item._errors.length ? ` &bull; <span style="color:#b45309;font-weight:700;">${item._errors.join(", ")}</span>` : ""}</div>
             </div>
-          ` : ""}
-          <div style="max-height:180px;overflow-y:auto;font-size:0.82rem;border-top:1px solid #e2e8f0;padding-top:8px;">
-            ${soalTerbaca.slice(0, 8).map((s, idx) => `
-              <div style="margin-bottom:6px;">
-                <strong>${idx + 1}.</strong> ${s.pertanyaan} <span class="badge badge-ok">Kunci: ${s.kunci}</span>
-              </div>
-            `).join("")}
-            ${soalTerbaca.length > 8 ? `<div style="color:var(--muted);">...dan ${soalTerbaca.length - 8} butir soal lainnya.</div>` : ""}
-          </div>
+          `).join("") : `<div style="color:var(--danger);font-size:0.86rem;">Tidak ditemukan butir soal bernomor pada dokumen ini. Pastikan soal diawali angka seperti <code>1.</code> dan menyertakan <code>Kunci: ...</code>.</div>`}
         `;
-        btnSimpan.style.display = "inline-flex";
-        showToast(`Validasi selesai: ${soalTerbaca.length} soal siap disimpan ke "${bankJudul}".`);
+        btnSimpan.style.display = validCount > 0 ? "inline-flex" : "none";
+        showToast(parsed.length ? `Validasi selesai: ${validCount} soal valid ditemukan.` : "Tidak ada soal valid terdeteksi.");
       } catch (err) {
         console.error(err);
-        hasilBox.innerHTML = `<div style="color:#991b1b;font-weight:700;font-size:0.86rem;">&#10060; Gagal membaca dokumen Word: ${err.message || err}</div>`;
-        showToast("Gagal membaca dan memvalidasi dokumen Word.");
+        showToast("Gagal membaca isi dokumen Word.");
       }
     }
 
-    function simpanHasilValidasiWordKeBankSoal() {
-      if (!_hasilValidasiWordPending) {
-        showToast("Jalankan 'Baca dan Validasi Dokumen Word' terlebih dahulu.");
-        return;
-      }
-      const { bankJudul, soalTerbaca } = _hasilValidasiWordPending;
-      state.butirEditor.push(...soalTerbaca);
-      simpanDataLokalTambahan();
-      renderPaketBankSoal();
-      renderTabelEditorSoal();
-      renderDasbor();
+    async function simpanHasilValidasiWordKeBankSoal() {
+      const bankJudul = document.getElementById("up_bank_soal_tujuan")?.value || "";
+      const validItems = _validWordCandidates.filter(x => x._valid).map(({ _valid, _errors, ...clean }) => ({ ...clean, bank_soal: bankJudul || clean.bank_soal }));
+      if (!validItems.length) { showToast("Tidak ada soal valid untuk disimpan."); return; }
 
-      _hasilValidasiWordPending = null;
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from("butir_soal_detail").insert(validItems);
+        if (error) { showToast("Gagal simpan ke Supabase: " + error.message); return; }
+        await muatSemuaData();
+      } else {
+        state.butirEditor.push(...validItems);
+        simpanDataLokalTambahan();
+        renderPaketBankSoal(); renderTabelEditorSoal(); renderDasbor();
+      }
+
+      _validWordCandidates = [];
       document.getElementById("btnSimpanHasilValidasiWord").style.display = "none";
       document.getElementById("wordUploadSoalFile").value = "";
-      document.getElementById("hasilValidasiWordBox").innerHTML = `
-        <div style="color:#15803d;font-weight:700;font-size:0.86rem;">
-          &#10003; ${soalTerbaca.length} butir soal berhasil disimpan ke Bank Soal "<strong>${bankJudul}</strong>".
-        </div>
-      `;
-      showToast(`${soalTerbaca.length} soal tersimpan ke "${bankJudul}".`);
+      showToast(`${validItems.length} butir soal berhasil ditambahkan ke "${bankJudul}".`);
+      bukaSoalDariBankSoal(bankJudul);
     }
 
-    function isiDropdownRelasi() {
-      const ujianOpts = state.ujian.map(u => `<option value="${u.id}">${u.judul_ujian}</option>`).join("");
-      const mapelOpts = state.mapel.map(m => `<option value="${m.id}">${m.nama_mapel}</option>`).join("");
-      const bankOpts = `<option value="">-- Otomatis (Sesuai Mapel / Semua Soal) --</option>` + state.paketBankSoal.map(p => `<option value="${p.judul_bank_soal}">${p.judul_bank_soal}</option>`).join("");
-
-      const upBankSel = document.getElementById("up_bank_soal_tujuan");
-      if (upBankSel) {
-        const prevBank = upBankSel.value;
-        const semuaBank = Array.from(new Set([...state.paketBankSoal.map(p => p.judul_bank_soal), ...state.butirEditor.map(b => b.bank_soal)])).filter(Boolean);
-        upBankSel.innerHTML = `<option value="">-- Pilih Bank Soal Tujuan * --</option>` + semuaBank.map(b => `<option value="${b}">${b}</option>`).join("");
-        if (prevBank && semuaBank.includes(prevBank)) upBankSel.value = prevBank;
+    window.addEventListener("DOMContentLoaded", async () => {
+      await muatSemuaData();
+      const savedUser = sessionStorage.getItem("cbt_pro_user");
+      if (savedUser) {
+        try {
+          state.sessionUser = JSON.parse(savedUser);
+          if (state.sessionUser?.tipe === "siswa") { masukKePortalSiswa(); return; }
+          if (state.sessionUser?.username) { masukKeAplikasi(); return; }
+        } catch (_) {}
       }
-
-      document.getElementById("u_mapel").innerHTML = mapelOpts || `<option value="">-</option>`;
-      document.getElementById("u_bank_soal").innerHTML = bankOpts;
-      document.getElementById("ba_ujian").innerHTML = ujianOpts || `<option value="">-</option>`;
-    }
-
-    async function hapusRecord(tableName, stateKey, id) {
-      if (!confirm("Yakin ingin menghapus data ini?")) return;
-      state[stateKey] = state[stateKey].filter(item => String(item.id) !== String(id));
-      simpanDataLokalTambahan();
-      renderSemua();
-      if (supabaseClient) {
-        const { error } = await supabaseClient.from(tableName).delete().eq("id", id);
-        if (error) { showToast("Catatan database: " + error.message); return; }
-      }
-      showToast("Data dihapus.");
-    }
-
-    muatDataLokalTambahan();
-    if (!state.profil) muatDataPratinjau();
-    renderProfil();
-
-    const savedSession = sessionStorage.getItem("cbt_pro_user");
-    if (savedSession) {
-      try {
-        state.sessionUser = JSON.parse(savedSession);
-        if (state.sessionUser?.tipe === "siswa" && state.sessionUser?.nama) {
-          muatSemuaData().then(() => masukKePortalSiswa());
-        } else if (state.sessionUser?.username) {
-          masukKeAplikasi();
-        }
-      } catch (_) { sessionStorage.removeItem("cbt_pro_user"); }
-    }
+      document.getElementById("loginScreen").style.display = "grid";
+      document.getElementById("appShell").classList.remove("active");
+      document.getElementById("studentPortal").classList.remove("active");
+    });
   </script>
 </body>
 </html>

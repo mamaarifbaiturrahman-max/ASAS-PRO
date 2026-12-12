@@ -1303,31 +1303,70 @@
       cursor: pointer;
     }
 
+    .kartu-grid-wrap {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(320px, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 780px) {
+      .kartu-grid-wrap {
+        grid-template-columns: 1fr;
+      }
+    }
     .kartu-peserta {
       border: 2px solid #0f172a;
       border-radius: 12px;
-      padding: 16px;
+      padding: 16px 18px;
       background: linear-gradient(135deg, #ffffff 0%, #f0fdfa 100%);
-      max-width: 440px;
+      break-inside: avoid;
+      page-break-inside: avoid;
     }
     .kartu-kop {
       border-bottom: 2px solid var(--primary);
       padding-bottom: 10px;
       margin-bottom: 12px;
       display: flex;
-      flex-direction: row;
+      flex-direction: column;
       align-items: center;
-      justify-content: flex-start;
-      gap: 12px;
-      text-align: left;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
     }
     .kartu-kop-logo {
-      width: 46px;
-      height: 46px;
+      width: 48px;
+      height: 48px;
       object-fit: contain;
       border-radius: 6px;
       background: #fff;
       padding: 2px;
+    }
+    .kartu-bio-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+    .kartu-bio-table td {
+      border: none;
+      background: transparent !important;
+      padding: 3px 4px;
+      vertical-align: top;
+    }
+    .kartu-bio-label {
+      width: 132px;
+      font-weight: 700;
+      color: #0f172a;
+      white-space: nowrap;
+    }
+    .kartu-bio-colon {
+      width: 14px;
+      font-weight: 700;
+      text-align: center;
+      color: #0f172a;
+    }
+    .kartu-bio-val {
+      color: #1e293b;
+      word-break: break-word;
     }
     .ba-box {
       border: 1px solid #94a3b8;
@@ -1415,8 +1454,10 @@
       .sidebar, .topbar, .no-print, .login-screen, .student-portal, .modal-backdrop { display: none !important; }
       .app-shell { display: block !important; }
       .main-wrap { margin-left: 0 !important; }
-      .content { padding: 0 !important; }
-      .card { border: none !important; box-shadow: none !important; }
+      .content { padding: 0 !important; max-width: none !important; }
+      .card { border: none !important; box-shadow: none !important; padding: 0 !important; }
+      .kartu-grid-wrap { grid-template-columns: repeat(2, 1fr) !important; gap: 12px !important; }
+      .kartu-peserta { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
 
     @media (max-width: 1024px) {
@@ -5829,23 +5870,43 @@ function bukaModalUjianBaru(editId = null) {
       const logoHtml = p.logo_url ? `<img src="${p.logo_url}" alt="Logo Madrasah" class="kartu-kop-logo" />` : "";
 
       area.innerHTML = `
-        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;">
+        <div class="kartu-grid-wrap">
           ${daftarTampil.map(s => `
-            <div class="kartu-peserta" style="max-width:none;">
+            <div class="kartu-peserta">
               <div class="kartu-kop">
                 ${logoHtml}
                 <div>
-                  <div style="font-weight:800;font-size:0.95rem;">${p.nama_madrasah || "MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN"}</div>
-                  <div style="font-size:0.78rem;color:var(--muted);">KARTU PESERTA UJIAN SEMESTER &bull; TA ${p.tahun_ajaran || "2026/2027"}</div>
+                  <div style="font-weight:800;font-size:0.98rem;text-transform:uppercase;color:#0f172a;">${p.nama_madrasah || "MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN"}</div>
+                  <div style="font-size:0.76rem;font-weight:600;color:var(--muted);margin-top:2px;">KARTU PESERTA UJIAN SEMESTER &bull; TA ${p.tahun_ajaran || "2026/2027"}</div>
                 </div>
               </div>
-              <div style="font-size:0.88rem;line-height:1.65;">
-                <div><strong>Nama:</strong> ${s.nama_lengkap}</div>
-                <div><strong>NIS / NISN:</strong> ${s.nis || "-"} / ${s.nisn || "-"}</div>
-                <div><strong>Kelas / Ruang:</strong> ${s.kelas || "-"} / ${s.ruang_ujian || "Ruang 01"}</div>
-                <div><strong>Username Ujian:</strong> <code>${s.username_login || s.nisn || "-"}</code></div>
-                <div><strong>Password Ujian:</strong> <code>${s.password || "siswa123"}</code></div>
-              </div>
+              <table class="kartu-bio-table">
+                <tr>
+                  <td class="kartu-bio-label">Nama Peserta</td>
+                  <td class="kartu-bio-colon">:</td>
+                  <td class="kartu-bio-val"><strong>${s.nama_lengkap || "-"}</strong></td>
+                </tr>
+                <tr>
+                  <td class="kartu-bio-label">NIS / NISN</td>
+                  <td class="kartu-bio-colon">:</td>
+                  <td class="kartu-bio-val">${s.nis || "-"} / ${s.nisn || "-"}</td>
+                </tr>
+                <tr>
+                  <td class="kartu-bio-label">Kelas / Ruang</td>
+                  <td class="kartu-bio-colon">:</td>
+                  <td class="kartu-bio-val">${s.kelas || "-"} / ${s.ruang_ujian || "Ruang 01"}</td>
+                </tr>
+                <tr>
+                  <td class="kartu-bio-label">Username Ujian</td>
+                  <td class="kartu-bio-colon">:</td>
+                  <td class="kartu-bio-val"><code>${s.username_login || s.nisn || "-"}</code></td>
+                </tr>
+                <tr>
+                  <td class="kartu-bio-label">Password Ujian</td>
+                  <td class="kartu-bio-colon">:</td>
+                  <td class="kartu-bio-val"><code>${s.password || "siswa123"}</code></td>
+                </tr>
+              </table>
             </div>
           `).join("")}
         </div>
@@ -5862,11 +5923,40 @@ function bukaModalUjianBaru(editId = null) {
       return `${hari ? hari + ", " : ""}${Number(parts[2])} ${bulan[Number(parts[1]) - 1] || parts[1]} ${parts[0]}`;
     }
 
+    function resolveMapelUjianBeritaAcara(ba) {
+      if (!ba) return null;
+      const rawVal = String(ba.ujian_ref_key || ba.ujian_id || "");
+      if (rawVal.startsWith("mapel:")) {
+        const mId = rawVal.replace("mapel:", "");
+        const mObj = state.mapel.find(m => String(m.id) === mId);
+        return mObj ? { judul_ujian: mObj.nama_mapel, kode_ujian: mObj.kode_mapel || "MAPEL" } : { judul_ujian: ba.nama_ujian_ba || mId, kode_ujian: "MAPEL" };
+      }
+      const cleanId = rawVal.startsWith("ujian:") ? rawVal.replace("ujian:", "") : rawVal;
+      const uObj = state.ujian.find(u => String(u.id) === cleanId);
+      if (uObj) return uObj;
+      const mFallback = state.mapel.find(m => String(m.id) === cleanId);
+      if (mFallback) return { judul_ujian: mFallback.nama_mapel, kode_ujian: mFallback.kode_mapel || "MAPEL" };
+      return ba.nama_ujian_ba ? { judul_ujian: ba.nama_ujian_ba, kode_ujian: "-" } : null;
+    }
+
     async function simpanBeritaAcara(e) {
       e.preventDefault();
+      const selEl = document.getElementById("ba_ujian");
+      const rawSel = selEl ? String(selEl.value || "") : "";
+      if (!rawSel) {
+        showToast("Silakan pilih Ujian / Mata Pelajaran terlebih dahulu.");
+        return;
+      }
+      const labelDipilih = selEl.options[selEl.selectedIndex]?.text || "";
+      const isMapel = rawSel.startsWith("mapel:");
+      const numericPart = Number(rawSel.replace(/^(ujian|mapel):/, ""));
+
       const payload = {
         nomor_ba: document.getElementById("ba_nomor").value.trim(),
-        ujian_id: Number(document.getElementById("ba_ujian").value) || null,
+        ujian_id: Number.isFinite(numericPart) && numericPart > 0 ? numericPart : null,
+        ujian_ref_key: rawSel,
+        nama_ujian_ba: labelDipilih.replace(/^Mapel:\s*/i, ""),
+        jenis_pilihan_ba: isMapel ? "mapel" : "ujian",
         tanggal_pelaksanaan: document.getElementById("ba_tanggal").value || null,
         waktu_pelaksanaan: document.getElementById("ba_waktu").value.trim() || "07.30 - 09.30 WITA",
         ruang: document.getElementById("ba_ruang").value.trim(),
@@ -5878,19 +5968,40 @@ function bukaModalUjianBaru(editId = null) {
         pengawas_2: document.getElementById("ba_pengawas2").value.trim(),
         catatan_kejadian: document.getElementById("ba_catatan").value.trim()
       };
-      if (supabaseClient) await supabaseClient.from("berita_acara").insert([payload]);
-      else state.beritaAcara.unshift({ id: Date.now(), ...payload });
-      await muatSemuaData();
-      showToast("Berita acara disimpan.");
+
+      const recordLokal = { id: Date.now(), ...payload };
+      state.beritaAcara.unshift(recordLokal);
+
+      if (supabaseClient) {
+        const dbPayload = {
+          nomor_ba: payload.nomor_ba,
+          ujian_id: payload.ujian_id,
+          tanggal_pelaksanaan: payload.tanggal_pelaksanaan,
+          waktu_pelaksanaan: payload.waktu_pelaksanaan,
+          ruang: payload.ruang,
+          status_sistem: payload.status_sistem,
+          jumlah_peserta_terdaftar: payload.jumlah_peserta_terdaftar,
+          jumlah_hadir: payload.jumlah_hadir,
+          tidak_hadir_ket: payload.tidak_hadir_ket,
+          pengawas_1: payload.pengawas_1,
+          pengawas_2: payload.pengawas_2,
+          catatan_kejadian: payload.catatan_kejadian
+        };
+        const { error } = await supabaseClient.from("berita_acara").insert([dbPayload]);
+        if (error) {
+          console.warn("Insert berita_acara ke Supabase:", error.message);
+        }
+      }
+
+      renderBeritaAcara();
+      showToast("Berita acara berhasil dibuat dan disimpan.");
     }
 
     function renderBeritaAcara() {
       const ba = state.beritaAcara[0];
       const p = state.profil || {};
       if (!ba) { document.getElementById("areaPreviewBA").innerHTML = `<p style="color:var(--muted);">Belum ada berita acara tersimpan.</p>`; return; }
-      const uObj = state.ujian.find(u => String(u.id) === String(ba.ujian_id))
-        || state.mapel.find(m => String(m.id) === String(ba.ujian_id))
-        || (ba.ujian_id ? { judul_ujian: ba.ujian_id, kode_ujian: "-" } : null);
+      const uObj = resolveMapelUjianBeritaAcara(ba);
       const terdaftar = Number(ba.jumlah_peserta_terdaftar ?? 0);
       const hadir = Number(ba.jumlah_hadir ?? 0);
       const tidakHadir = Math.max(0, terdaftar - hadir);
@@ -5972,15 +6083,22 @@ function bukaModalUjianBaru(editId = null) {
       const baUjian = document.getElementById("ba_ujian");
       if (baUjian) {
         const prevBa = baUjian.value;
-        let baOpts = state.ujian.map(u => `<option value="${u.id}">${u.judul_ujian}</option>`);
-        if (!baOpts.length && state.mapel.length) {
-          baOpts = state.mapel.map(m => `<option value="${m.id}">${m.nama_mapel}</option>`);
-        }
-        baUjian.innerHTML = baOpts.length
-          ? baOpts.join("")
+        const opts = [];
+        state.ujian.forEach(u => {
+          const label = u.judul_ujian || u.nama_ujian || u.kode_ujian || ("Ujian #" + u.id);
+          opts.push(`<option value="ujian:${u.id}">${label}</option>`);
+        });
+        state.mapel.forEach(m => {
+          const label = m.nama_mapel || m.kode_mapel || ("Mapel #" + m.id);
+          opts.push(`<option value="mapel:${m.id}">Mapel: ${label}</option>`);
+        });
+        baUjian.innerHTML = opts.length
+          ? `<option value="">-- Pilih Ujian / Mata Pelajaran --</option>` + opts.join("")
           : `<option value="">-- Belum ada Ujian / Mata Pelajaran --</option>`;
         if (prevBa && Array.from(baUjian.options).some(o => o.value === prevBa)) {
           baUjian.value = prevBa;
+        } else if (opts.length) {
+          baUjian.selectedIndex = 1;
         }
       }
 

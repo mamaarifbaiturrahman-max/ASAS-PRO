@@ -5941,15 +5941,45 @@ function bukaModalUjianBaru(editId = null) {
 
     async function simpanBeritaAcara(e) {
       e.preventDefault();
-      const selEl = document.getElementById("ba_ujian");
-      const rawSel = selEl ? String(selEl.value || "") : "";
+      let selEl = document.getElementById("ba_ujian");
+      if ((!selEl || selEl.options.length <= 1) && ((state.ujian && state.ujian.length) || (state.mapel && state.mapel.length))) {
+        isiDropdownRelasi();
+        selEl = document.getElementById("ba_ujian");
+      }
+
+      let rawSel = selEl ? String(selEl.value || "").trim() : "";
+      if (!rawSel && selEl && selEl.options.length > 1) {
+        const firstValid = Array.from(selEl.options).find(opt => String(opt.value || "").trim() !== "");
+        if (firstValid) {
+          selEl.value = firstValid.value;
+          rawSel = String(firstValid.value || "").trim();
+        }
+      }
+      if (!rawSel) {
+        if (Array.isArray(state.ujian) && state.ujian.length > 0) {
+          rawSel = `ujian:${state.ujian[0].id}`;
+        } else if (Array.isArray(state.mapel) && state.mapel.length > 0) {
+          rawSel = `mapel:${state.mapel[0].id}`;
+        }
+      }
       if (!rawSel) {
         showToast("Silakan pilih Ujian / Mata Pelajaran terlebih dahulu.");
         return;
       }
-      const labelDipilih = selEl.options[selEl.selectedIndex]?.text || "";
+
+      const selectedOpt = selEl ? selEl.options[selEl.selectedIndex] : null;
       const isMapel = rawSel.startsWith("mapel:");
       const numericPart = Number(rawSel.replace(/^(ujian|mapel):/, ""));
+      let labelDipilih = selectedOpt?.text || "";
+      if (!labelDipilih || labelDipilih.startsWith("--")) {
+        if (isMapel) {
+          const mFound = (state.mapel || []).find(m => String(m.id) === String(numericPart));
+          labelDipilih = mFound?.nama_mapel || "Mata Pelajaran";
+        } else {
+          const uFound = (state.ujian || []).find(u => String(u.id) === String(numericPart));
+          labelDipilih = uFound?.judul_ujian || uFound?.nama_ujian || "Ujian";
+        }
+      }
 
       const payload = {
         nomor_ba: document.getElementById("ba_nomor").value.trim(),

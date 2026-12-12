@@ -1992,10 +1992,22 @@
           </div>
 
           <div class="card">
-            <h2 class="card-title">Daftar Mata Pelajaran</h2>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+              <h2 class="card-title" style="margin:0;">Daftar Mata Pelajaran</h2>
+              <button class="btn btn-danger btn-sm no-print" id="btnHapusMapelTerpilih" type="button" style="display:none;" onclick="hapusMapelTerpilih()">
+                &#128465; Hapus Mapel Terpilih (<span id="countMapelTerpilih">0</span>)
+              </button>
+            </div>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>Kode</th><th>Nama Mapel</th><th>Kelompok</th><th>KKM</th><th>Aksi</th></tr></thead>
+                <thead>
+                  <tr>
+                    <th style="width:38px;text-align:center;" class="no-print">
+                      <input type="checkbox" id="chkAllMapel" title="Pilih Semua Mata Pelajaran" onchange="togglePilihSemuaMapel(this.checked)" style="width:auto;cursor:pointer;" />
+                    </th>
+                    <th>Kode</th><th>Nama Mapel</th><th>Kelompok</th><th>KKM</th><th>Aksi</th>
+                  </tr>
+                </thead>
                 <tbody id="tabelMapelBody"></tbody>
               </table>
             </div>
@@ -2248,14 +2260,23 @@
           <div class="page-header">
             <div>
               <h1 class="page-title">Kartu Peserta Ujian Siswa</h1>
-              <p class="page-desc">Cetak kartu peserta ujian semester berisi identitas siswa, ruang, dan kredensial ujian.</p>
+              <p class="page-desc">Buat dan cetak kartu peserta ujian semester berdasarkan kelas agar lebih rapi dan massal.</p>
             </div>
-            <button class="btn btn-primary no-print" type="button" onclick="window.print()">Cetak Kartu</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
+              <button class="btn btn-blue" type="button" onclick="buatKartuSiswa()">Buat Kartu Kelas</button>
+              <button class="btn btn-primary" type="button" onclick="window.print()">Cetak Kartu</button>
+            </div>
           </div>
           <div class="card no-print">
-            <div class="field" style="max-width:360px;">
-              <label>Pilih Siswa</label>
-              <select id="pilihKartuSiswa" onchange="renderKartuSiswa()"></select>
+            <div class="form-grid" style="align-items:end;max-width:720px;margin-bottom:0;">
+              <div class="field" style="margin-bottom:0;">
+                <label for="pilihKartuKelas">Pilih Kelas</label>
+                <select id="pilihKartuKelas" onchange="buatKartuSiswa()"></select>
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label for="pilihKartuSiswa">Filter Siswa Tertentu (Opsional)</label>
+                <select id="pilihKartuSiswa" onchange="renderKartuSiswa()"></select>
+              </div>
             </div>
           </div>
           <div id="areaKartuSiswa"></div>
@@ -2276,7 +2297,7 @@
             <form id="formBeritaAcara" onsubmit="simpanBeritaAcara(event)">
               <div class="form-grid">
                 <div class="field"><label>Nomor Berita Acara</label><input id="ba_nomor" placeholder="BA/CBT/XII/2026-01" required /></div>
-                <div class="field"><label>Ujian / Mata Pelajaran</label><select id="ba_ujian"></select></div>
+                <div class="field"><label>Ujian / Mata Pelajaran</label><select id="ba_ujian" onchange="renderBeritaAcara()"></select></div>
                 <div class="field"><label>Hari &amp; Tanggal Pelaksanaan</label><input id="ba_tanggal" type="date" /></div>
                 <div class="field"><label>Waktu Pelaksanaan</label><input id="ba_waktu" placeholder="07.30 - 09.30 WITA" /></div>
                 <div class="field"><label>Ruang Ujian</label><input id="ba_ruang" placeholder="Ruang 01 / Lab Komputer" /></div>
@@ -5067,16 +5088,86 @@
       }
     }
 
+    let _selectedMapelIds = new Set();
+
+    function updateToolbarMapelTerpilih() {
+      const btn = document.getElementById("btnHapusMapelTerpilih");
+      const cnt = document.getElementById("countMapelTerpilih");
+      if (!btn || !cnt) return;
+      cnt.textContent = _selectedMapelIds.size;
+      btn.style.display = _selectedMapelIds.size > 0 ? "inline-flex" : "none";
+    }
+
+    function togglePilihMapel(id, checked) {
+      const key = String(id);
+      if (checked) _selectedMapelIds.add(key);
+      else _selectedMapelIds.delete(key);
+      updateToolbarMapelTerpilih();
+    }
+
+    function togglePilihSemuaMapel(checked) {
+      document.querySelectorAll(".chk-row-mapel").forEach(cb => {
+        cb.checked = checked;
+        const key = String(cb.dataset.id);
+        if (checked) _selectedMapelIds.add(key);
+        else _selectedMapelIds.delete(key);
+      });
+      updateToolbarMapelTerpilih();
+    }
+
     function renderMapel() {
-      document.getElementById("tabelMapelBody").innerHTML = state.mapel.map(m => `
-        <tr>
-          <td>${m.kode_mapel || "-"}</td>
-          <td><strong>${m.nama_mapel}</strong></td>
-          <td>${m.kelompok || "-"}</td>
-          <td>${m.kkm ?? 75}</td>
-          <td><button class="btn btn-danger btn-sm no-print" type="button" onclick="hapusMapel(${m.id})">Hapus</button></td>
-        </tr>
-      `).join("") || `<tr><td colspan="5">Belum ada mata pelajaran.</td></tr>`;
+      const validIds = new Set(state.mapel.map(m => String(m.id)));
+      _selectedMapelIds.forEach(id => { if (!validIds.has(id)) _selectedMapelIds.delete(id); });
+      const chkAll = document.getElementById("chkAllMapel");
+      if (chkAll) chkAll.checked = false;
+
+      document.getElementById("tabelMapelBody").innerHTML = state.mapel.map(m => {
+        const isChecked = _selectedMapelIds.has(String(m.id)) ? "checked" : "";
+        const safeIdArg = JSON.stringify(m.id).replace(/"/g, "&quot;");
+        return `
+          <tr>
+            <td style="text-align:center;" class="no-print">
+              <input type="checkbox" class="chk-row-mapel" data-id="${m.id}" ${isChecked} onchange="togglePilihMapel(${safeIdArg}, this.checked)" style="width:auto;cursor:pointer;" />
+            </td>
+            <td>${m.kode_mapel || "-"}</td>
+            <td><strong>${m.nama_mapel}</strong></td>
+            <td>${m.kelompok || "-"}</td>
+            <td>${m.kkm ?? 75}</td>
+            <td><button class="btn btn-danger btn-sm no-print" type="button" onclick="hapusMapel(${safeIdArg})">Hapus</button></td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="6">Belum ada mata pelajaran.</td></tr>`;
+      updateToolbarMapelTerpilih();
+    }
+
+    async function hapusMapelTerpilih() {
+      const ids = state.mapel.filter(m => _selectedMapelIds.has(String(m.id))).map(m => m.id);
+      if (!ids.length) {
+        showToast("Centang mata pelajaran yang ingin dihapus terlebih dahulu.");
+        return;
+      }
+      if (!confirm(`Yakin ingin menghapus ${ids.length} mata pelajaran terpilih?`)) return;
+
+      if (supabaseClient) {
+        const numericIds = ids.map(Number).filter(n => Number.isFinite(n));
+        if (numericIds.length > 0) {
+          const { error } = await supabaseClient.from("mata_pelajaran").delete().in("id", numericIds);
+          if (error) {
+            showToast("Gagal menghapus mata pelajaran: " + error.message);
+            return;
+          }
+        }
+        ids.forEach(id => _selectedMapelIds.delete(String(id)));
+        await muatSemuaData();
+      } else {
+        const idSet = new Set(ids.map(String));
+        state.mapel = state.mapel.filter(m => !idSet.has(String(m.id)));
+        idSet.forEach(id => _selectedMapelIds.delete(id));
+        simpanDataLokalTambahan();
+        renderMapel();
+        isiDropdownRelasi();
+      }
+      showToast(`${ids.length} mata pelajaran berhasil dihapus.`);
     }
 
     async function simpanMapel(e) {
@@ -5666,31 +5757,97 @@ function bukaModalUjianBaru(editId = null) {
       showToast("Semua laporan hasil ujian berhasil dihapus.");
     }
 
+    function buatKartuSiswa() {
+      const selKelas = document.getElementById("pilihKartuKelas");
+      const selSiswa = document.getElementById("pilihKartuSiswa");
+      if (!selKelas || !selSiswa) return;
+
+      const kelasList = Array.from(new Set([
+        ...state.kelas.map(k => k.nama_kelas),
+        ...state.siswa.map(s => s.kelas)
+      ])).filter(Boolean);
+
+      const prevKelas = selKelas.value;
+      selKelas.innerHTML = `<option value="">-- Semua Kelas --</option>` +
+        kelasList.map(k => `<option value="${k}">Kelas ${k}</option>`).join("");
+      if (prevKelas && Array.from(selKelas.options).some(o => o.value === prevKelas)) {
+        selKelas.value = prevKelas;
+      }
+
+      const kelasAktif = selKelas.value;
+      const siswaDiKelas = kelasAktif
+        ? state.siswa.filter(s => String(s.kelas || "").toLowerCase() === String(kelasAktif).toLowerCase())
+        : state.siswa;
+
+      const prevSiswa = selSiswa.value;
+      selSiswa.innerHTML = `<option value="">-- Semua Siswa di Kelas (${siswaDiKelas.length}) --</option>` +
+        siswaDiKelas.map(s => `<option value="${s.id}">${s.nama_lengkap} (${s.kelas || "-"})</option>`).join("");
+      if (prevSiswa && Array.from(selSiswa.options).some(o => o.value === prevSiswa)) {
+        selSiswa.value = prevSiswa;
+      } else {
+        selSiswa.value = "";
+      }
+
+      renderKartuSiswa();
+    }
+
     function renderKartuSiswa() {
-      const sel = document.getElementById("pilihKartuSiswa");
-      const prev = sel.value;
-      sel.innerHTML = state.siswa.map(s => `<option value="${s.id}">${s.nama_lengkap} (${s.kelas || "-"})</option>`).join("");
-      if (prev) sel.value = prev;
-      const s = state.siswa.find(x => String(x.id) === String(sel.value)) || state.siswa[0];
-      if (!s) { document.getElementById("areaKartuSiswa").innerHTML = `<div class="card">Belum ada data siswa.</div>`; return; }
+      const selKelas = document.getElementById("pilihKartuKelas");
+      const selSiswa = document.getElementById("pilihKartuSiswa");
+      const area = document.getElementById("areaKartuSiswa");
+      if (!selKelas || !selSiswa || !area) return;
+
+      if (!selKelas.options.length) {
+        const kelasList = Array.from(new Set([
+          ...state.kelas.map(k => k.nama_kelas),
+          ...state.siswa.map(s => s.kelas)
+        ])).filter(Boolean);
+        selKelas.innerHTML = `<option value="">-- Semua Kelas --</option>` +
+          kelasList.map(k => `<option value="${k}">Kelas ${k}</option>`).join("");
+      }
+
+      const kelasAktif = selKelas.value;
+      const kandidat = kelasAktif
+        ? state.siswa.filter(s => String(s.kelas || "").toLowerCase() === String(kelasAktif).toLowerCase())
+        : state.siswa;
+
+      if (!selSiswa.options.length) {
+        selSiswa.innerHTML = `<option value="">-- Semua Siswa di Kelas (${kandidat.length}) --</option>` +
+          kandidat.map(s => `<option value="${s.id}">${s.nama_lengkap} (${s.kelas || "-"})</option>`).join("");
+      }
+
+      const daftarTampil = selSiswa.value
+        ? kandidat.filter(x => String(x.id) === String(selSiswa.value))
+        : kandidat;
+
+      if (!daftarTampil.length) {
+        area.innerHTML = `<div class="card">Belum ada data siswa untuk kelas yang dipilih.</div>`;
+        return;
+      }
+
       const p = state.profil || {};
       const logoHtml = p.logo_url ? `<img src="${p.logo_url}" alt="Logo Madrasah" class="kartu-kop-logo" />` : "";
-      document.getElementById("areaKartuSiswa").innerHTML = `
-        <div class="kartu-peserta">
-          <div class="kartu-kop">
-            ${logoHtml}
-            <div>
-              <div style="font-weight:800;font-size:0.95rem;">${p.nama_madrasah || "MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN"}</div>
-              <div style="font-size:0.78rem;color:var(--muted);">KARTU PESERTA UJIAN SEMESTER &bull; TA ${p.tahun_ajaran || "2026/2027"}</div>
+
+      area.innerHTML = `
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;">
+          ${daftarTampil.map(s => `
+            <div class="kartu-peserta" style="max-width:none;">
+              <div class="kartu-kop">
+                ${logoHtml}
+                <div>
+                  <div style="font-weight:800;font-size:0.95rem;">${p.nama_madrasah || "MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN"}</div>
+                  <div style="font-size:0.78rem;color:var(--muted);">KARTU PESERTA UJIAN SEMESTER &bull; TA ${p.tahun_ajaran || "2026/2027"}</div>
+                </div>
+              </div>
+              <div style="font-size:0.88rem;line-height:1.65;">
+                <div><strong>Nama:</strong> ${s.nama_lengkap}</div>
+                <div><strong>NIS / NISN:</strong> ${s.nis || "-"} / ${s.nisn || "-"}</div>
+                <div><strong>Kelas / Ruang:</strong> ${s.kelas || "-"} / ${s.ruang_ujian || "Ruang 01"}</div>
+                <div><strong>Username Ujian:</strong> <code>${s.username_login || s.nisn || "-"}</code></div>
+                <div><strong>Password Ujian:</strong> <code>${s.password || "siswa123"}</code></div>
+              </div>
             </div>
-          </div>
-          <div style="font-size:0.88rem;line-height:1.65;">
-            <div><strong>Nama:</strong> ${s.nama_lengkap}</div>
-            <div><strong>NIS / NISN:</strong> ${s.nis || "-"} / ${s.nisn || "-"}</div>
-            <div><strong>Kelas / Ruang:</strong> ${s.kelas || "-"} / ${s.ruang_ujian || "Ruang 01"}</div>
-            <div><strong>Username Ujian:</strong> <code>${s.username_login || s.nisn || "-"}</code></div>
-            <div><strong>Password Ujian:</strong> <code>${s.password || "siswa123"}</code></div>
-          </div>
+          `).join("")}
         </div>
       `;
     }
@@ -5731,7 +5888,9 @@ function bukaModalUjianBaru(editId = null) {
       const ba = state.beritaAcara[0];
       const p = state.profil || {};
       if (!ba) { document.getElementById("areaPreviewBA").innerHTML = `<p style="color:var(--muted);">Belum ada berita acara tersimpan.</p>`; return; }
-      const uObj = state.ujian.find(u => u.id === ba.ujian_id);
+      const uObj = state.ujian.find(u => String(u.id) === String(ba.ujian_id))
+        || state.mapel.find(m => String(m.id) === String(ba.ujian_id))
+        || (ba.ujian_id ? { judul_ujian: ba.ujian_id, kode_ujian: "-" } : null);
       const terdaftar = Number(ba.jumlah_peserta_terdaftar ?? 0);
       const hadir = Number(ba.jumlah_hadir ?? 0);
       const tidakHadir = Math.max(0, terdaftar - hadir);
@@ -5811,7 +5970,19 @@ function bukaModalUjianBaru(editId = null) {
       if (uBank) uBank.innerHTML = bankOpts;
 
       const baUjian = document.getElementById("ba_ujian");
-      if (baUjian) baUjian.innerHTML = state.ujian.map(u => `<option value="${u.id}">${u.judul_ujian}</option>`).join("");
+      if (baUjian) {
+        const prevBa = baUjian.value;
+        let baOpts = state.ujian.map(u => `<option value="${u.id}">${u.judul_ujian}</option>`);
+        if (!baOpts.length && state.mapel.length) {
+          baOpts = state.mapel.map(m => `<option value="${m.id}">${m.nama_mapel}</option>`);
+        }
+        baUjian.innerHTML = baOpts.length
+          ? baOpts.join("")
+          : `<option value="">-- Belum ada Ujian / Mata Pelajaran --</option>`;
+        if (prevBa && Array.from(baUjian.options).some(o => o.value === prevBa)) {
+          baUjian.value = prevBa;
+        }
+      }
 
       const upBankTujuan = document.getElementById("up_bank_soal_tujuan");
       if (upBankTujuan) {

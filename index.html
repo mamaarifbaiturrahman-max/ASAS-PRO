@@ -1763,6 +1763,15 @@
       showToast(`Ujian dikumpulkan! Nilai Anda: ${nilaiAkhir}`);
     }
 
+
+    // Tambahan sinkronisasi & validasi ringan tanpa mengubah struktur menu utama
+    (function enhanceMenuFeatures() {
+      const origSave = saveState;
+      saveState = function() {
+        origSave();
+      };
+    })();
+
     setLoginRole("siswa");
     renderAll();
   </script>

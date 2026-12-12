@@ -4969,64 +4969,84 @@
       }).join("") || `<tr><td colspan="8">Belum ada jadwal ujian.</td></tr>`;
     }
 
-    function bukaModalUjianBaru(editId = null) {
+   JavaScript
+function bukaModalUjianBaru(editId = null) {
+  const setVal = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.value = val;
+  };
+  const setCheck = (id, checked) => {
+    const el = document.getElementById(id);
+    if (el) el.checked = !!checked;
+  };
+
   try {
-    if (typeof isiDropdownRelasi === "function") isiDropdownRelasi();
+    try { if (typeof isiDropdownRelasi === "function") isiDropdownRelasi(); } catch (e) { console.warn("isiDropdownRelasi:", e); }
+
     const formEl = document.getElementById("formUjian");
     if (formEl) formEl.reset();
-    const editIdEl = document.getElementById("u_edit_id");
-    if (editIdEl) editIdEl.value = "";
+    setVal("u_edit_id", "");
 
     if (editId !== null && editId !== undefined) {
-      const raw = state.ujian.find(x => String(x.id) === String(editId));
+      const raw = (state.ujian || []).find(x => String(x.id) === String(editId));
       if (!raw) return;
-      const u = normalisasiUjian(raw);
-      document.getElementById("modalUjianTitle").textContent = "Edit Jadwal Ujian";
-      if (editIdEl) editIdEl.value = u.id;
-      document.getElementById("u_kode").value = u.kode_ujian || "";
-      document.getElementById("u_judul").value = u.judul_ujian || "";
-      if (u.mapel_id) document.getElementById("u_mapel").value = u.mapel_id;
-      if (u.bank_soal_judul) document.getElementById("u_bank_soal").value = u.bank_soal_judul;
-      document.getElementById("u_status").value = u.status_ujian || "aktif";
-      document.getElementById("u_token").value = u.token_ujian || "";
-      document.getElementById("u_durasi").value = u.durasi_menit || 90;
-      document.getElementById("u_mulai").value = u.tanggal_mulai || "";
-      document.getElementById("u_selesai").value = u.tanggal_selesai || "";
-      document.getElementById("u_mode_penyusunan").value = u.mode_penyusunan || "otomatis";
-      document.getElementById("u_jumlah_otomatis").value = u.jumlah_otomatis || 25;
-      document.getElementById("u_batas_percobaan").value = u.batas_percobaan || 1;
-      document.getElementById("u_standar_kkm").value = u.standar_kkm ?? 75;
-      document.getElementById("u_nilai_max_essay").value = u.nilai_max_essay ?? 20;
-      document.getElementById("u_batas_kecurangan").value = u.batas_kecurangan ?? 3;
-      document.getElementById("u_batas_min_selesai").value = u.batas_min_selesai ?? 100;
-      document.getElementById("u_acak_soal").checked = !!u.acak_soal;
-      document.getElementById("u_acak_opsi").checked = !!u.acak_opsi;
+      const u = typeof normalisasiUjian === "function" ? normalisasiUjian(raw) : raw;
 
-      if (typeof renderKelasCheckboxUjian === "function") renderKelasCheckboxUjian(u.kelas_terpilih);
-      if (typeof onModePenyusunanChange === "function") onModePenyusunanChange();
-      if (typeof renderDaftarSoalManualUjian === "function") renderDaftarSoalManualUjian(u.soal_manual_keys);
+      setVal("modalUjianTitle", "Edit Jadwal Ujian");
+      const titleEl = document.getElementById("modalUjianTitle");
+      if (titleEl) titleEl.textContent = "Edit Jadwal Ujian";
+
+      setVal("u_edit_id", u.id ?? "");
+      setVal("u_kode", u.kode_ujian || "");
+      setVal("u_judul", u.judul_ujian || "");
+      if (u.mapel_id) setVal("u_mapel", u.mapel_id);
+      if (u.bank_soal_judul) setVal("u_bank_soal", u.bank_soal_judul);
+      setVal("u_status", u.status_ujian || "aktif");
+      setVal("u_token", u.token_ujian || "");
+      setVal("u_durasi", u.durasi_menit || 90);
+      setVal("u_mulai", u.tanggal_mulai || "");
+      setVal("u_selesai", u.tanggal_selesai || "");
+      setVal("u_mode_penyusunan", u.mode_penyusunan || "otomatis");
+      setVal("u_jumlah_otomatis", u.jumlah_otomatis || 25);
+      setVal("u_batas_percobaan", u.batas_percobaan || 1);
+      setVal("u_standar_kkm", u.standar_kkm ?? 75);
+      setVal("u_nilai_max_essay", u.nilai_max_essay ?? 20);
+      setVal("u_batas_kecurangan", u.batas_kecurangan ?? 3);
+      setVal("u_batas_min_selesai", u.batas_min_selesai ?? 100);
+      setCheck("u_acak_soal", u.acak_soal);
+      setCheck("u_acak_opsi", u.acak_opsi);
+
+      try { if (typeof renderKelasCheckboxUjian === "function") renderKelasCheckboxUjian(u.kelas_terpilih || []); } catch (e) { console.warn(e); }
+      try { if (typeof onModePenyusunanChange === "function") onModePenyusunanChange(); } catch (e) { console.warn(e); }
+      try { if (typeof renderDaftarSoalManualUjian === "function") renderDaftarSoalManualUjian(u.soal_manual_keys || []); } catch (e) { console.warn(e); }
     } else {
-      document.getElementById("modalUjianTitle").textContent = "+ Buat Ujian Baru";
-      document.getElementById("u_status").value = "aktif";
-      document.getElementById("u_durasi").value = 90;
-      document.getElementById("u_mode_penyusunan").value = "otomatis";
-      document.getElementById("u_jumlah_otomatis").value = 25;
-      document.getElementById("u_batas_percobaan").value = 1;
-      document.getElementById("u_standar_kkm").value = state.mapel?.[0]?.kkm ?? 75;
-      document.getElementById("u_nilai_max_essay").value = 20;
-      document.getElementById("u_batas_kecurangan").value = 3;
-      document.getElementById("u_batas_min_selesai").value = 100;
+      const titleEl = document.getElementById("modalUjianTitle");
+      if (titleEl) titleEl.textContent = "+ Buat Ujian Baru";
 
-      if (typeof renderKelasCheckboxUjian === "function") renderKelasCheckboxUjian([]);
-      if (typeof onModePenyusunanChange === "function") onModePenyusunanChange();
-      if (typeof renderDaftarSoalManualUjian === "function") renderDaftarSoalManualUjian([]);
+      setVal("u_status", "aktif");
+      setVal("u_durasi", 90);
+      setVal("u_mode_penyusunan", "otomatis");
+      setVal("u_jumlah_otomatis", 25);
+      setVal("u_batas_percobaan", 1);
+      setVal("u_standar_kkm", state.mapel?.[0]?.kkm ?? 75);
+      setVal("u_nilai_max_essay", 20);
+      setVal("u_batas_kecurangan", 3);
+      setVal("u_batas_min_selesai", 100);
+
+      try { if (typeof renderKelasCheckboxUjian === "function") renderKelasCheckboxUjian([]); } catch (e) { console.warn(e); }
+      try { if (typeof onModePenyusunanChange === "function") onModePenyusunanChange(); } catch (e) { console.warn(e); }
+      try { if (typeof renderDaftarSoalManualUjian === "function") renderDaftarSoalManualUjian([]); } catch (e) { console.warn(e); }
     }
 
     const modalEl = document.getElementById("modalUjianBaruBackdrop");
-    if (modalEl) modalEl.classList.add("open");
+    if (modalEl) {
+      modalEl.classList.add("open");
+    } else {
+      console.error("Elemen #modalUjianBaruBackdrop tidak ditemukan di HTML.");
+    }
   } catch (err) {
     console.error("Gagal membuka modal ujian:", err);
-    if (typeof showToast === "function") showToast("Terjadi kendala saat membuka form ujian baru.");
+    if (typeof showToast === "function") showToast("Terjadi kendala saat membuka form ujian baru: " + (err?.message || ""));
   }
 }
     function tutupModalUjianBaru() {

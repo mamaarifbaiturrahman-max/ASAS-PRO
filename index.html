@@ -2853,7 +2853,51 @@
       tutupModalUbahPassword();
       showToast(`Password akun ${uname} diperbarui.`);
     }
+// Simpan sesi ke sessionStorage & localStorage saat login
+    function simpanSesiAktif(userObj) {
+      const raw = JSON.stringify(userObj);
+      sessionStorage.setItem("cbt_pro_user", raw);
+      localStorage.setItem("cbt_pro_user", raw);
+    }
 
+    function ambilSesiAktif() {
+      try {
+        const s1 = sessionStorage.getItem("cbt_pro_user");
+        if (s1) return JSON.parse(s1);
+      } catch (_) {}
+      try {
+        const s2 = localStorage.getItem("cbt_pro_user");
+        if (s2) return JSON.parse(s2);
+      } catch (_) {}
+      return null;
+    }
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      const savedUser = ambilSesiAktif();
+      if (savedUser) {
+        state.sessionUser = savedUser;
+        if (savedUser.tipe === "siswa") {
+          await muatSemuaData();
+          masukKePortalSiswa();
+          return;
+        }
+        if (savedUser.username) {
+          document.getElementById("loginScreen").style.display = "none";
+          document.getElementById("studentPortal").classList.remove("active");
+          document.getElementById("appShell").classList.add("active");
+          document.getElementById("userInfoChip").textContent = `${savedUser.nama} (${savedUser.role})`;
+          const menuAktif = getMenuAktifTersimpan();
+          bukaHalaman(menuAktif);
+          await muatSemuaData();
+          bukaHalaman(menuAktif);
+          return;
+        }
+      }
+
+      document.getElementById("loginScreen").style.display = "grid";
+      document.getElementById("appShell").classList.remove("active");
+      document.getElementById("studentPortal").classList.remove("active");
+    });
     async function prosesLoginAdmin(e) {
       e.preventDefault();
       const username = document.getElementById("loginUsername").value.trim();
@@ -5056,10 +5100,11 @@ function bukaModalUjianBaru(editId = null) {
       }
     }
 
-    async function simpanUjian(e) {
+   async function simpanUjian(e) {
       e.preventDefault();
+      const editId = document.getElementById("u_edit_id")?.value || "";
+
       try {
-        const editId = document.getElementById("u_edit_id")?.value || "";
         const kelasTerpilih = Array.from(document.querySelectorAll(".u-chk-kelas:checked")).map(cb => cb.value);
         const modePenyusunan = document.getElementById("u_mode_penyusunan")?.value || "otomatis";
         const soalManualKeys = Array.from(document.querySelectorAll(".u-chk-soal-manual:checked")).map(cb => cb.value);
@@ -5089,29 +5134,34 @@ function bukaModalUjianBaru(editId = null) {
 
         const payload = typeof normalisasiUjian === "function" ? normalisasiUjian(rawPayload) : rawPayload;
 
+        if (!Array.isArray(state.ujian)) state.ujian = [];
+
         if (editId) {
           const idx = state.ujian.findIndex(x => String(x.id) === String(editId));
           if (idx > -1) state.ujian[idx] = { ...state.ujian[idx], ...payload };
+          else state.ujian.push({ id: editId, ...payload });
         } else {
           state.ujian.push({ id: Date.now(), ...payload });
         }
 
-        if (typeof simpanDataLokalTambahan === "function") simpanDataLokalTambahan();
-        if (typeof renderUjian === "function") renderUjian();
-        if (typeof renderDasbor === "function") renderDasbor();
-        if (typeof isiDropdownRelasi === "function") isiDropdownRelasi();
+        try { if (typeof simpanDataLokalTambahan === "function") simpanDataLokalTambahan(); } catch (err) { console.warn("simpanDataLokalTambahan:", err); }
+        try { if (typeof renderUjian === "function") renderUjian(); } catch (err) { console.warn("renderUjian:", err); }
+        try { if (typeof renderDasbor === "function") renderDasbor(); } catch (err) { console.warn("renderDasbor:", err); }
+        try { if (typeof isiDropdownRelasi === "function") isiDropdownRelasi(); } catch (err) { console.warn("isiDropdownRelasi:", err); }
 
         tutupModalUjianBaru();
+
         if (typeof showToast === "function") {
           showToast(editId ? "Jadwal ujian berhasil diperbarui." : "Jadwal ujian baru berhasil disimpan.");
         }
       } catch (err) {
-        console.error("Gagal menyimpan ujian:", err);
+        console.error("Error saat menyimpan ujian:", err);
         tutupModalUjianBaru();
-        if (typeof showToast === "function") showToast("Terjadi kendala saat menyimpan jadwal ujian.");
+        if (typeof showToast === "function") {
+          showToast("Terjadi kendala saat menyimpan: " + (err?.message || "cek console"));
+        }
       }
     }
-
     function hapusUjian(id) {
       if (!confirm("Yakin ingin menghapus jadwal ujian ini?")) return;
       state.ujian = state.ujian.filter(x => String(x.id) !== String(id));

@@ -4003,30 +4003,62 @@
     }
 
     async function hapusSiswaByIds(idsList, skipConfirm = false) {
-      const targetStrIds = idsList.map(id => String(id));
-      if (!targetStrIds.length) return;
-      if (!skipConfirm && !confirm(`Yakin ingin menghapus ${targetStrIds.length} data siswa ini?`)) return;
+  const targetStrIds = (Array.isArray(idsList) ? idsList : [idsList])
+    .filter(id => id !== null && id !== undefined && String(id).trim() !== "")
+    .map(id => String(id));
 
-      state.siswa = state.siswa.filter(s => !targetStrIds.includes(String(s.id)));
-      state.sesi = state.sesi.filter(s => !targetStrIds.includes(String(s.siswa_id)));
-      state.jawaban = state.jawaban.filter(j => !targetStrIds.includes(String(j.siswa_id)));
-      state.hasil = state.hasil.filter(h => !targetStrIds.includes(String(h.siswa_id)));
-      targetStrIds.forEach(id => _selectedSiswaIds.delete(id));
-      simpanDataLokalTambahan();
-      renderSemua();
+  if (!targetStrIds.length) return;
+  if (!skipConfirm && !confirm(`Yakin ingin menghapus ${targetStrIds.length} data siswa ini?`)) return;
 
-      if (supabaseClient) {
-        for (const relTbl of ["jawaban_siswa", "sesi_peserta", "hasil_ujian"]) {
-          try { await supabaseClient.from(relTbl).delete().in("siswa_id", idsList); } catch (_) {}
+  try {
+    // Pisahkan ID angka/numeric untuk query .in("id", ...) di Supabase
+    const numericIds = targetStrIds
+      .map(id => Number(id))
+      .filter(n => Number.isFinite(n));
+
+    if (typeof supabaseClient !== "undefined" && supabaseClient && numericIds.length > 0) {
+      const { error } = await supabaseClient
+        .from("data_siswa")
+        .delete()
+        .in("id", numericIds);
+
+      if (error) {
+        console.error("Gagal menghapus siswa di Supabase:", error);
+        if (typeof showToast === "function") {
+          showToast("Gagal menghapus siswa di database: " + error.message);
         }
-        const { error } = await supabaseClient.from("data_siswa").delete().in("id", idsList);
-        if (error) {
-          showToast("Catatan database: " + error.message);
-          return;
-        }
+        return;
       }
+    }
+
+    const idSet = new Set(targetStrIds);
+    if (Array.isArray(state.siswa)) {
+      state.siswa = state.siswa.filter(s => !idSet.has(String(s.id)));
+    }
+    if (typeof _selectedSiswaIds !== "undefined" && _selectedSiswaIds) {
+      idSet.forEach(id => _selectedSiswaIds.delete(id));
+    }
+
+    if (typeof simpanDataLokalTambahan === "function") {
+      simpanDataLokalTambahan();
+    }
+    if (typeof renderSiswa === "function") {
+      renderSiswa();
+    }
+    if (typeof renderDasbor === "function") {
+      renderDasbor();
+    }
+
+    if (typeof showToast === "function") {
       showToast(`${targetStrIds.length} data siswa berhasil dihapus.`);
     }
+  } catch (err) {
+    console.error("Error hapusSiswaByIds:", err);
+    if (typeof showToast === "function") {
+      showToast("Terjadi kendala saat menghapus siswa.");
+    }
+  }
+}
 
     async function hapusSiswaTerpilih() {
       const ids = state.siswa

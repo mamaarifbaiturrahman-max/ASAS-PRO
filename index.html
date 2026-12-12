@@ -3559,6 +3559,31 @@
     window.addEventListener("blur", () => {
       catatPelanggaranKecuranganSiswa("Keluar dari fokus jendela ujian.");
     });
+    const MENU_KHUSUS_ADMIN = new Set([
+      "profil-madrasah",
+      "data-guru",
+      "data-siswa",
+      "data-kelas",
+      "mata-pelajaran",
+      "kartu-siswa",
+      "berita-acara"
+    ]);
+
+    function isRoleGuru() {
+      return String(state.sessionUser?.role || "").toLowerCase().trim() === "guru";
+    }
+
+    function terapkanHakAksesSidebarGuru() {
+      const hideGuru = isRoleGuru();
+      document.querySelectorAll("#sidebarMenuScroll .nav-item").forEach(btn => {
+        const target = String(btn.dataset.target || "").toLowerCase();
+        if (MENU_KHUSUS_ADMIN.has(target)) {
+          btn.style.display = hideGuru ? "none" : "";
+        } else {
+          btn.style.display = "";
+        }
+      });
+    }
 
     function masukKeAplikasi() {
       document.getElementById("loginScreen").style.display = "none";
@@ -3606,20 +3631,15 @@
       return "dasbor";
     }
 
-    function bukaHalaman(target) {
-      const validKeys = Object.keys(pageMeta);
-      const safeTarget = validKeys.includes(target) ? target : "dasbor";
-      sessionStorage.setItem(ACTIVE_MENU_KEY, safeTarget);
-      localStorage.setItem(ACTIVE_MENU_KEY, safeTarget);
-
-      document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.target === safeTarget));
-      document.querySelectorAll(".page-section").forEach(sec => sec.classList.toggle("active", sec.id === "sec-" + safeTarget));
-      const [title, sub] = pageMeta[safeTarget] || ["CBT PRO", ""];
-      document.getElementById("topbarTitle").textContent = title;
-      document.getElementById("topbarSubtitle").textContent = sub;
-      document.getElementById("sidebar").classList.remove("open");
-      window.scrollTo({ top: 0, behavior: "instant" });
-    }
+   function bukaHalaman(target) {
+      if (isRoleGuru() && MENU_KHUSUS_ADMIN.has(String(target || "").toLowerCase())) {
+        if (typeof showToast === "function") {
+          showToast("Menu tersebut khusus untuk Admin.");
+        }
+        target = "dasbor";
+      }
+      terapkanHakAksesSidebarGuru();
+      // ... lanjutkan kode bukaHalaman(target) Anda ...
 
     async function refreshHalamanAktif() {
       const btn = document.getElementById("btnTopbarRefresh");
@@ -5040,8 +5060,7 @@
       }).join("") || `<tr><td colspan="8">Belum ada jadwal ujian.</td></tr>`;
     }
 
-   JavaScript
-function bukaModalUjianBaru(editId = null) {
+  function bukaModalUjianBaru(editId = null) {
   const setVal = (id, val) => {
     const el = document.getElementById(id);
     if (el) el.value = val;

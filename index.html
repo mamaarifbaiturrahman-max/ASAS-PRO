@@ -2881,9 +2881,11 @@
           document.getElementById("studentPortal").classList.remove("active");
           document.getElementById("appShell").classList.add("active");
           document.getElementById("userInfoChip").textContent = `${savedUser.nama} (${savedUser.role})`;
+          terapkanHakAksesSidebarGuru();
           const menuAktif = getMenuAktifTersimpan();
           bukaHalaman(menuAktif);
           await muatSemuaData();
+          terapkanHakAksesSidebarGuru();
           bukaHalaman(menuAktif);
           return;
         }
@@ -2925,7 +2927,7 @@
       }
 
       state.sessionUser = { ...matchedUser, tipe: "admin", tahunAjaran: taDipilih };
-      sessionStorage.setItem("cbt_pro_user", JSON.stringify(state.sessionUser));
+      simpanSesiAktif(state.sessionUser);
       masukKeAplikasi();
     }
 
@@ -2967,7 +2969,7 @@
         kelas: siswaMatch.kelas,
         tahunAjaran: taDipilih
       };
-      sessionStorage.setItem("cbt_pro_user", JSON.stringify(state.sessionUser));
+      simpanSesiAktif(state.sessionUser);
       masukKePortalSiswa();
     }
 
@@ -3559,6 +3561,7 @@
     window.addEventListener("blur", () => {
       catatPelanggaranKecuranganSiswa("Keluar dari fokus jendela ujian.");
     });
+
     const MENU_KHUSUS_ADMIN = new Set([
       "profil-madrasah",
       "data-guru",
@@ -3590,9 +3593,13 @@
       document.getElementById("studentPortal").classList.remove("active");
       document.getElementById("appShell").classList.add("active");
       document.getElementById("userInfoChip").textContent = `${state.sessionUser.nama} (${state.sessionUser.role})`;
+      terapkanHakAksesSidebarGuru();
       const menuAktif = getMenuAktifTersimpan();
       bukaHalaman(menuAktif);
-      muatSemuaData().then(() => bukaHalaman(menuAktif));
+      muatSemuaData().then(() => {
+        terapkanHakAksesSidebarGuru();
+        bukaHalaman(menuAktif);
+      });
       showToast(`Selamat datang, ${state.sessionUser.nama}.`);
     }
 
@@ -3610,6 +3617,7 @@
       }
       state.sessionUser = null;
       sessionStorage.removeItem("cbt_pro_user");
+      localStorage.removeItem("cbt_pro_user");
       sessionStorage.setItem(ACTIVE_MENU_KEY, "dasbor");
       localStorage.setItem(ACTIVE_MENU_KEY, "dasbor");
       document.getElementById("appShell").classList.remove("active");
@@ -3631,15 +3639,31 @@
       return "dasbor";
     }
 
-   function bukaHalaman(target) {
-      if (isRoleGuru() && MENU_KHUSUS_ADMIN.has(String(target || "").toLowerCase())) {
-        if (typeof showToast === "function") {
-          showToast("Menu tersebut khusus untuk Admin.");
+    function bukaHalaman(target) {
+      if (typeof isRoleGuru === "function" && typeof MENU_KHUSUS_ADMIN !== "undefined") {
+        if (isRoleGuru() && MENU_KHUSUS_ADMIN.has(String(target || "").toLowerCase())) {
+          if (typeof showToast === "function") {
+            showToast("Menu tersebut khusus untuk Admin.");
+          }
+          target = "dasbor";
         }
-        target = "dasbor";
       }
-      terapkanHakAksesSidebarGuru();
-      // ... lanjutkan kode bukaHalaman(target) Anda ...
+      if (typeof terapkanHakAksesSidebarGuru === "function") {
+        terapkanHakAksesSidebarGuru();
+      }
+      const validKeys = Object.keys(pageMeta);
+      const safeTarget = validKeys.includes(target) ? target : "dasbor";
+      sessionStorage.setItem(ACTIVE_MENU_KEY, safeTarget);
+      localStorage.setItem(ACTIVE_MENU_KEY, safeTarget);
+
+      document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.target === safeTarget));
+      document.querySelectorAll(".page-section").forEach(sec => sec.classList.toggle("active", sec.id === "sec-" + safeTarget));
+      const [title, sub] = pageMeta[safeTarget] || ["CBT PRO", ""];
+      document.getElementById("topbarTitle").textContent = title;
+      document.getElementById("topbarSubtitle").textContent = sub;
+      document.getElementById("sidebar").classList.remove("open");
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
 
     async function refreshHalamanAktif() {
       const btn = document.getElementById("btnTopbarRefresh");
@@ -5059,8 +5083,7 @@
         `;
       }).join("") || `<tr><td colspan="8">Belum ada jadwal ujian.</td></tr>`;
     }
-
-  function bukaModalUjianBaru(editId = null) {
+function bukaModalUjianBaru(editId = null) {
   const setVal = (id, val) => {
     const el = document.getElementById(id);
     if (el) el.value = val;
@@ -5829,20 +5852,6 @@
       bukaSoalDariBankSoal(bankJudul);
     }
 
-    window.addEventListener("DOMContentLoaded", async () => {
-      await muatSemuaData();
-      const savedUser = sessionStorage.getItem("cbt_pro_user");
-      if (savedUser) {
-        try {
-          state.sessionUser = JSON.parse(savedUser);
-          if (state.sessionUser?.tipe === "siswa") { masukKePortalSiswa(); return; }
-          if (state.sessionUser?.username) { masukKeAplikasi(); return; }
-        } catch (_) {}
-      }
-      document.getElementById("loginScreen").style.display = "grid";
-      document.getElementById("appShell").classList.remove("active");
-      document.getElementById("studentPortal").classList.remove("active");
-    });
   </script>
 </body>
 </html>

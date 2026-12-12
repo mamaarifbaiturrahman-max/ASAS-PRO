@@ -3,16 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>e-SUJIAN MADRASAH — MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN (3D Menu Admin v8)</title>
+  <title>e-SUJIAN MADRASAH — MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --primary: #059669;
       --primary-dark: #047857;
       --primary-soft: #ecfdf5;
+      --accent: #0284c7;
+      --accent-dark: #0369a1;
       --danger: #dc2626;
       --warning: #d97706;
       --success: #15803d;
-      --bg: #eef2f6;
+      --bg: #f1f5f9;
       --surface: #ffffff;
       --surface-2: #f8fafc;
       --text: #0f172a;
@@ -22,6 +26,7 @@
     }
 
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
       font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
@@ -29,174 +34,219 @@
       color: var(--text);
     }
 
-    /* LOGIN */
+    /* HALAMAN LOGIN */
     .login-screen {
       min-height: 100vh;
       display: grid;
       grid-template-columns: 1.15fr 0.85fr;
       background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 55%, #e6f7f1 100%);
     }
-    .login-left { padding: 36px 44px; display: flex; flex-direction: column; justify-content: space-between; border-right: 1px solid #d1fae5; }
-    .login-hero-title { margin: 24px 0 18px; font-size: 2.1rem; line-height: 1.18; font-weight: 800; }
+
+    .login-left {
+      padding: 36px 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-right: 1px solid #d1fae5;
+    }
+
+    .login-top-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .login-brand-row { display: flex; align-items: center; gap: 12px; }
+    .login-emblem {
+      width: 44px; height: 44px; border-radius: 50%; background: var(--primary); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.9rem;
+    }
+    .login-brand-kicker { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.06em; color: var(--primary-dark); text-transform: uppercase; }
+    .login-brand-school { font-size: 0.92rem; font-weight: 800; color: var(--text); }
+    .login-tp-pill { background: #fff; color: var(--primary-dark); border: 1px solid #a7f3d0; padding: 6px 14px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+    .login-hero-title { margin: 24px 0 18px; font-size: 2.15rem; line-height: 1.18; font-weight: 800; }
     .login-hero-highlight { display: block; color: var(--primary); margin-top: 4px; }
     .login-features-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-    .login-feat-card {
-      background: #fff; border: 1px solid #d1fae5; border-radius: 16px; padding: 14px;
-      box-shadow: 0 5px 0 #a7f3d0, 0 12px 20px rgba(15, 23, 42, 0.06);
-    }
+    .login-feat-card { background: rgba(255,255,255,0.92); border: 1px solid #d1fae5; border-radius: 14px; padding: 14px; }
     .login-feat-title { font-size: 0.88rem; font-weight: 800; margin-bottom: 4px; }
     .login-feat-desc { font-size: 0.76rem; color: var(--muted); line-height: 1.4; }
+    .login-left-footer { margin-top: 24px; padding-top: 14px; border-top: 1px solid #d1fae5; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 0.8rem; color: #334155; }
+
     .login-right { display: flex; align-items: center; justify-content: center; padding: 32px 24px; }
-    .login-form-wrap {
-      width: 100%; max-width: 430px; background: #fff; border: 1px solid var(--border); border-radius: 20px; padding: 26px;
-      box-shadow: 0 8px 0 #cbd5e1, 0 24px 48px rgba(15,23,42,0.12);
-    }
-    .role-switch-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: #f1f5f9; padding: 6px; border-radius: 13px; margin-bottom: 12px; }
-    .role-tab-btn { border: none; background: transparent; color: #475569; padding: 9px 12px; border-radius: 10px; font-size: 0.86rem; font-weight: 700; cursor: pointer; }
-    .role-tab-btn.active { background: linear-gradient(180deg, #10b981 0%, #059669 100%); color: #fff; box-shadow: 0 4px 0 #065f46; }
-    .role-info-banner { background: var(--primary-soft); border: 1px solid #a7f3d0; color: var(--primary-dark); border-radius: 10px; padding: 9px 12px; font-size: 0.78rem; font-weight: 600; margin-bottom: 14px; }
+    .login-form-wrap { width: 100%; max-width: 430px; background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 26px; box-shadow: 0 20px 45px rgba(15,23,42,0.08); }
+    .role-switch-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #f1f5f9; padding: 5px; border-radius: 11px; margin-bottom: 12px; }
+    .role-tab-btn { border: none; background: transparent; color: #475569; padding: 9px 12px; border-radius: 8px; font-size: 0.86rem; font-weight: 700; cursor: pointer; }
+    .role-tab-btn.active { background: var(--primary); color: #fff; }
+    .role-info-banner { background: var(--primary-soft); border: 1px solid #a7f3d0; color: var(--primary-dark); border-radius: 9px; padding: 9px 12px; font-size: 0.78rem; font-weight: 600; margin-bottom: 14px; }
 
     /* PORTAL SISWA */
     .student-portal { display: none; min-height: 100vh; background: var(--bg); }
     .student-portal.active { display: block; }
     .student-topbar {
-      min-height: 64px; background: var(--surface); border-bottom: 1px solid var(--border);
-      padding: 8px 20px; display: flex; align-items: center; justify-content: space-between;
-      gap: 12px; flex-wrap: wrap; position: sticky; top: 0; z-index: 20;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+      min-height: 64px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 20;
     }
-    .student-topbar-right { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+    .student-topbar-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-left: auto;
+    }
     .cheat-warning-pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: #fffbeb; color: #92400e; border: 1px solid #fcd34d;
-      padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 800;
-      box-shadow: 0 3px 0 #fde68a;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fffbeb;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
     }
-    .cheat-warning-pill.danger { background: #fef2f2; color: #b91c1c; border-color: #fca5a5; box-shadow: 0 3px 0 #fecaca; }
+    .cheat-warning-pill.danger {
+      background: #fef2f2;
+      color: #b91c1c;
+      border-color: #fca5a5;
+    }
     .student-main { max-width: 980px; margin: 22px auto; padding: 0 18px 40px; }
 
     .soal-nav-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
     .soal-nav-btn {
-      width: 38px; height: 38px; border-radius: 10px; border: 1px solid #cbd5e1;
+      width: 36px; height: 36px; border-radius: 8px; border: 1px solid #cbd5e1;
       background: #fff; color: #0f172a; font-weight: 700; font-size: 0.84rem; cursor: pointer;
-      box-shadow: 0 3px 0 #cbd5e1;
     }
-    .soal-nav-btn.answered { background: #dcfce7; border-color: #86efac; color: #15803d; box-shadow: 0 3px 0 #86efac; }
-    .soal-nav-btn.ragu { background: #fef3c7; border-color: #fcd34d; color: #b45309; box-shadow: 0 3px 0 #fcd34d; }
-    .soal-nav-btn.current { background: linear-gradient(180deg, #10b981, #059669); border-color: #059669; color: #fff; box-shadow: 0 3px 0 #065f46; }
+    .soal-nav-btn.answered { background: #dcfce7; border-color: #86efac; color: #15803d; }
+    .soal-nav-btn.ragu { background: #fef3c7; border-color: #fcd34d; color: #b45309; }
+    .soal-nav-btn.current { background: var(--primary); border-color: var(--primary); color: #fff; }
 
+    /* Jenis soal diletakkan di bawah jawaban saja */
     .soal-answer-area {
-      margin-top: 12px; padding: 14px; border: 1px solid #e2e8f0;
-      border-radius: 12px; background: #f8fafc; box-shadow: inset 0 2px 5px rgba(15, 23, 42, 0.04);
+      margin-top: 12px;
+      padding: 12px;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      background: #f8fafc;
     }
     .soal-jenis-footer {
-      margin-top: 14px; padding-top: 10px; border-top: 1px dashed #cbd5e1;
-      display: flex; justify-content: flex-start; align-items: center; gap: 8px; flex-wrap: wrap;
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px dashed #cbd5e1;
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
-    /* ADMIN / GURU 3D MENU */
+    /* ADMIN / GURU SHELL */
     .app-shell { display: none; min-height: 100vh; }
     .app-shell.active { display: flex; }
 
     .sidebar {
       width: var(--sidebar-w);
-      background: linear-gradient(165deg, #065f46 0%, #047857 55%, #064e3b 100%);
-      color: #ecfdf5; position: fixed; top: 0; left: 0; bottom: 0; height: 100vh;
-      display: flex; flex-direction: column; overflow: hidden; z-index: 40;
-      border-right: 1px solid rgba(167, 243, 208, 0.25);
-      box-shadow: 8px 0 28px rgba(6, 78, 59, 0.22);
+      background: linear-gradient(180deg, #065f46 0%, #047857 52%, #064e3b 100%);
+      color: #ecfdf5;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 40;
       transition: transform 0.2s ease;
     }
     .brand {
-      padding: 14px 16px; margin: 12px 12px 6px; border-radius: 16px;
-      background: linear-gradient(145deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.07));
-      border: 1px solid rgba(167, 243, 208, 0.32);
-      box-shadow: 0 5px 0 rgba(2, 44, 34, 0.55), 0 10px 18px rgba(0, 0, 0, 0.2);
-      display: flex; align-items: center; gap: 10px;
+      padding: 14px 16px;
+      margin: 12px 12px 6px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(167, 243, 208, 0.24);
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
     .brand-badge {
-      background: linear-gradient(180deg, #6ee7b7 0%, #34d399 100%);
-      color: #052e16; font-weight: 800; border-radius: 12px; padding: 9px 11px;
-      font-size: 0.84rem; flex-shrink: 0; box-shadow: 0 4px 0 #047857;
+      background: #34d399;
+      color: #052e16;
+      font-weight: 800;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.84rem;
+      flex-shrink: 0;
     }
     .brand-title { font-weight: 800; font-size: 0.8rem; line-height: 1.25; color: #fff; }
-    .brand-sub { font-size: 0.72rem; color: #a7f3d0; font-weight: 600; }
+    .brand-sub { font-size: 0.72rem; color: #a7f3d0; }
 
-    .sidebar-menu-scroll { flex: 1; overflow-y: auto; padding: 4px 2px 14px; }
-    .nav-group-label {
-      padding: 12px 18px 6px; font-size: 0.7rem; font-weight: 800;
-      text-transform: uppercase; letter-spacing: 0.09em; color: #a7f3d0;
+    .sidebar-menu-scroll { flex: 1; overflow-y: auto; padding-bottom: 12px; }
+    .nav-group-label { padding: 12px 18px 6px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #a7f3d0; }
+    .nav-item {
+      width: calc(100% - 20px);
+      margin: 3px 10px;
+      border: none;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #ecfdf5;
+      padding: 10px 14px;
+      text-align: left;
+      font-size: 0.87rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
+    .nav-item:hover { background: rgba(167, 243, 208, 0.2); }
+    .nav-item.active { background: #34d399; color: #052e16; font-weight: 800; }
 
-    .nav-item-3d {
-      width: calc(100% - 22px); margin: 6px 11px;
-      border: 1px solid rgba(167, 243, 208, 0.28); border-radius: 13px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.06) 100%);
-      color: #ecfdf5; padding: 10px 14px; text-align: left; font-size: 0.87rem; font-weight: 700;
-      cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      box-shadow: 0 4px 0 rgba(2, 44, 34, 0.65), 0 8px 14px rgba(0, 0, 0, 0.18);
-      transform: translateY(0); transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+    .sidebar-logout-footer {
+      flex-shrink: 0;
+      padding: 12px;
+      background: #450a0a;
+      border-top: 1px solid rgba(254, 202, 202, 0.25);
     }
-    .nav-item-3d:hover {
-      transform: translateY(-2px);
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.11) 100%);
-      box-shadow: 0 6px 0 rgba(2, 44, 34, 0.75), 0 12px 18px rgba(0, 0, 0, 0.24);
-    }
-    .nav-item-3d:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(2, 44, 34, 0.65); }
-    .nav-item-3d.active {
-      background: linear-gradient(180deg, #6ee7b7 0%, #34d399 100%);
-      color: #052e16; border-color: #a7f3d0; font-weight: 800; transform: translateY(-1px);
-      box-shadow: 0 5px 0 #047857, 0 10px 18px rgba(16, 185, 129, 0.35);
-    }
-    .nav-3d-left { display: inline-flex; align-items: center; gap: 9px; }
-    .nav-3d-icon {
-      width: 26px; height: 26px; border-radius: 8px; background: rgba(255, 255, 255, 0.16);
-      display: inline-flex; align-items: center; justify-content: center; font-size: 0.85rem;
-    }
-    .nav-item-3d.active .nav-3d-icon { background: rgba(5, 46, 22, 0.14); }
-
-    .sidebar-logout-footer { flex-shrink: 0; padding: 12px; background: #450a0a; border-top: 1px solid rgba(254, 202, 202, 0.25); }
     .btn-sidebar-logout-red {
-      width: 100%; border: none; border-radius: 12px; padding: 10px 14px;
-      background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
-      color: #fff; font-weight: 800; font-size: 0.88rem; cursor: pointer;
-      box-shadow: 0 4px 0 #7f1d1d, 0 8px 14px rgba(127, 29, 29, 0.35);
+      width: 100%; border: none; border-radius: 10px; padding: 10px 14px;
+      background: #dc2626; color: #fff; font-weight: 800; font-size: 0.88rem; cursor: pointer;
     }
-    .btn-sidebar-logout-red:active { transform: translateY(2px); box-shadow: 0 1px 0 #7f1d1d; }
 
     .main-wrap { margin-left: var(--sidebar-w); flex: 1; min-width: 0; display: flex; flex-direction: column; }
     .topbar {
-      height: 62px; background: var(--surface); border-bottom: 1px solid var(--border);
+      height: 60px; background: var(--surface); border-bottom: 1px solid var(--border);
       padding: 0 20px; display: flex; align-items: center; justify-content: space-between;
-      position: sticky; top: 0; z-index: 20; gap: 10px; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+      position: sticky; top: 0; z-index: 20; gap: 10px;
     }
     .topbar-left { display: flex; align-items: center; gap: 10px; }
-    .hamburger { display: none; border: 1px solid var(--border); background: var(--surface); border-radius: 10px; padding: 6px 10px; font-size: 1rem; cursor: pointer; }
-    .user-chip { font-size: 0.8rem; background: #f1f5f9; padding: 6px 12px; border-radius: 999px; font-weight: 700; }
-    .status-pill { font-size: 0.76rem; padding: 5px 11px; border-radius: 999px; font-weight: 700; background: #dcfce7; color: var(--success); }
+    .hamburger { display: none; border: 1px solid var(--border); background: var(--surface); border-radius: 8px; padding: 6px 10px; font-size: 1rem; cursor: pointer; }
+    .user-chip { font-size: 0.8rem; background: #f1f5f9; padding: 5px 10px; border-radius: 999px; font-weight: 600; }
+    .status-pill { font-size: 0.76rem; padding: 4px 10px; border-radius: 999px; font-weight: 600; background: #dcfce7; color: var(--success); }
 
     .content { padding: 22px; max-width: 1280px; width: 100%; margin: 0 auto; }
     .page-section { display: none; }
     .page-section.active { display: block; }
     .page-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
-    .page-title { margin: 0; font-size: 1.35rem; font-weight: 800; }
+    .page-title { margin: 0; font-size: 1.35rem; }
     .page-desc { margin: 4px 0 0; color: var(--muted); font-size: 0.88rem; }
 
-    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 18px; }
-    .card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 16px;
-      box-shadow: 0 5px 0 #e2e8f0, 0 12px 24px rgba(15, 23, 42, 0.06);
-    }
-    .card-title { margin: 0 0 12px; font-size: 1rem; font-weight: 800; }
-    .kpi-label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
-    .kpi-value { font-size: 1.7rem; font-weight: 800; margin-top: 6px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+    .card-title { margin: 0 0 12px; font-size: 1rem; }
+    .kpi-label { font-size: 0.8rem; color: var(--muted); }
+    .kpi-value { font-size: 1.65rem; font-weight: 700; margin-top: 6px; }
     .kpi-sub { font-size: 0.76rem; color: var(--muted); margin-top: 4px; }
 
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
     .field { margin-bottom: 12px; }
-    .field label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 5px; }
+    .field label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 5px; }
     .field input, .field select, .field textarea {
-      width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 10px;
+      width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 8px;
       font-size: 0.88rem; font-family: inherit; background: #fff;
     }
     .field textarea { min-height: 76px; resize: vertical; }
@@ -205,37 +255,59 @@
     .inline-gen-row input { flex: 1; }
 
     .kelas-checkbox-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
-      gap: 8px; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 12px; background: #f8fafc;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #f8fafc;
     }
     .kelas-check-item {
-      display: inline-flex; align-items: center; gap: 7px; padding: 6px 8px;
-      border-radius: 9px; background: #fff; border: 1px solid #e2e8f0;
-      font-size: 0.84rem; font-weight: 600; cursor: pointer; box-shadow: 0 2px 0 #e2e8f0;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
     }
     .kelas-check-item input { width: auto; margin: 0; cursor: pointer; }
 
     .manual-soal-list {
-      margin-top: 8px; max-height: 190px; overflow-y: auto;
-      padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 12px; background: #f8fafc;
+      margin-top: 8px;
+      max-height: 190px;
+      overflow-y: auto;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #f8fafc;
     }
     .manual-soal-item {
-      display: flex; align-items: flex-start; gap: 8px;
-      padding: 6px 4px; border-bottom: 1px dashed #e2e8f0; font-size: 0.83rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 6px 4px;
+      border-bottom: 1px dashed #e2e8f0;
+      font-size: 0.83rem;
     }
     .manual-soal-item:last-child { border-bottom: none; }
     .manual-soal-item input { width: auto; margin-top: 3px; }
 
     .btn {
-      border: none; border-radius: 10px; padding: 9px 14px; font-size: 0.86rem;
-      font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: none; border-radius: 8px; padding: 9px 14px; font-size: 0.86rem;
+      font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
-    .btn:active { transform: translateY(2px); }
-    .btn-primary { background: linear-gradient(180deg, #10b981 0%, #059669 100%); color: #fff; box-shadow: 0 4px 0 #065f46; }
-    .btn-danger { background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%); color: #fff; box-shadow: 0 4px 0 #991b1b; }
-    .btn-warning { background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%); color: #fff; box-shadow: 0 4px 0 #92400e; }
-    .btn-light { background: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%); color: var(--text); box-shadow: 0 3px 0 #cbd5e1; }
-    .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-blue { background: var(--accent); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-light { background: #e2e8f0; color: var(--text); }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
 
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
@@ -255,18 +327,16 @@
     .modal-backdrop.open { display: flex; }
     .modal-card {
       width: 100%; max-width: 820px; max-height: 90vh; overflow-y: auto;
-      background: var(--surface); border-radius: 18px; padding: 22px;
-      box-shadow: 0 8px 0 #cbd5e1, 0 24px 60px rgba(0, 0, 0, 0.32);
+      background: var(--surface); border-radius: 14px; padding: 22px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
     }
     .modal-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; margin-bottom: 16px; border-bottom: 1px solid var(--border); }
-    .modal-close-x { background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; width: 34px; height: 34px; cursor: pointer; }
+    .modal-close-x { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; width: 34px; height: 34px; cursor: pointer; }
     .modal-footer-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
 
     .toast {
       position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
-      background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 12px;
+      background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 10px;
       font-size: 0.86rem; font-weight: 700; z-index: 120; display: none;
-      box-shadow: 0 4px 0 #334155, 0 12px 24px rgba(0,0,0,0.25);
     }
 
     @media (max-width: 900px) {
@@ -289,12 +359,15 @@
   <section id="loginScreen" class="login-screen">
     <div class="login-left">
       <div>
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-          <div>
-            <div style="font-size:0.72rem;font-weight:800;letter-spacing:0.06em;color:var(--primary-dark);">E-UJIAN MADRASAH DIGITAL</div>
-            <div style="font-size:0.95rem;font-weight:800;">MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN</div>
+        <div class="login-top-bar">
+          <div class="login-brand-row">
+            <div class="login-emblem">CBT</div>
+            <div>
+              <div class="login-brand-kicker">E-UJIAN MADRASAH DIGITAL</div>
+              <div class="login-brand-school">MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN</div>
+            </div>
           </div>
-          <span class="badge badge-ok">TP. 2026/2027</span>
+          <span class="login-tp-pill">TP. 2026/2027</span>
         </div>
 
         <h1 class="login-hero-title">
@@ -303,21 +376,35 @@
         </h1>
 
         <div class="login-features-grid">
-          <div class="login-feat-card"><div class="login-feat-title">3D Menu Admin</div><div class="login-feat-desc">Navigasi admin &amp; guru dengan tombol 3D tactile.</div></div>
-          <div class="login-feat-card"><div class="login-feat-title">Token &amp; Password</div><div class="login-feat-desc">Token soal otomatis; password siswa/guru auto atau manual.</div></div>
-          <div class="login-feat-card"><div class="login-feat-title">Anti-Curang</div><div class="login-feat-desc">Batas pelanggaran &amp; peringatan di kanan atas siswa.</div></div>
-          <div class="login-feat-card"><div class="login-feat-title">Aturan Ujian</div><div class="login-feat-desc">Status, centang kelas, mode soal, KKM, essay &amp; min selesai.</div></div>
+          <div class="login-feat-card">
+            <div class="login-feat-title">Token Otomatis</div>
+            <div class="login-feat-desc">Generate otomatis per jadwal ujian, bisa dibuat ulang atau manual.</div>
+          </div>
+          <div class="login-feat-card">
+            <div class="login-feat-title">Akun Fleksibel</div>
+            <div class="login-feat-desc">Password siswa &amp; guru bisa digenerate otomatis atau diketik manual.</div>
+          </div>
+          <div class="login-feat-card">
+            <div class="login-feat-title">Anti-Curang Real-Time</div>
+            <div class="login-feat-desc">Batas pelanggaran &amp; peringatan di kanan atas layar siswa.</div>
+          </div>
+          <div class="login-feat-card">
+            <div class="login-feat-title">Aturan Selesai</div>
+            <div class="login-feat-desc">KKM, batas percobaan, nilai max essay, &amp; batas minimum selesai.</div>
+          </div>
         </div>
       </div>
 
-      <div style="font-size:0.8rem;color:#334155;border-top:1px solid #d1fae5;padding-top:12px;">
-        <strong>MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN</strong> • Sistem Ujian Madrasah v8
+      <div class="login-left-footer">
+        <div>Portal Ujian Madrasah • Keamanan &amp; Validitas Penilaian</div>
+        <div><strong>MAS MA'ARIF BAITURRAHMAN</strong></div>
       </div>
     </div>
 
     <div class="login-right">
       <div class="login-form-wrap">
-        <h2 style="margin:0;">Masuk Sistem</h2>
+        <h2 class="login-panel-title" style="margin:0;">Masuk Sistem</h2>
+        <div style="font-size:0.78rem;font-weight:800;color:var(--primary);margin-top:4px;">MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN</div>
         <div style="font-size:0.83rem;color:var(--muted);margin:4px 0 14px;">Pilih peran masuk sesuai akun Anda</div>
 
         <div class="role-switch-bar">
@@ -326,12 +413,13 @@
         </div>
 
         <div id="roleInfoBanner" class="role-info-banner">Masuk menggunakan NISN / Username Siswa dan Password.</div>
-        <div id="loginError" style="display:none;background:#fee2e2;color:#991b1b;padding:9px 12px;border-radius:8px;margin-bottom:12px;font-size:0.82rem;font-weight:600;"></div>
+
+        <div id="loginError" class="error-msg" style="display:none;background:#fee2e2;color:#991b1b;padding:9px 12px;border-radius:8px;margin-bottom:12px;font-size:0.82rem;font-weight:600;"></div>
 
         <form id="loginForm">
           <div class="field">
             <label id="loginUserLabel" for="loginUser">NISN / Username Siswa</label>
-            <input id="loginUser" type="text" required placeholder="Contoh: s001" />
+            <input id="loginUser" type="text" required placeholder="Contoh: 0081234567 atau s001" />
           </div>
           <div class="field">
             <label for="loginPass">Password</label>
@@ -341,7 +429,7 @@
         </form>
 
         <div style="margin-top:12px;padding:9px 11px;border-radius:8px;background:#f8fafc;border:1px dashed #cbd5e1;font-size:0.75rem;color:#475569;">
-          Demo Admin: <strong>admin</strong> / <strong>123</strong> • Demo Guru: <strong>guru1</strong> / <strong>123</strong> • Demo Siswa: <strong>s001</strong> / <strong>123</strong>
+          Demo Admin: <strong>admin</strong> / <strong>admin123</strong> • Demo Guru: <strong>guru1</strong> / <strong>guru123</strong> • Demo Siswa: <strong>s001</strong> / <strong>siswa123</strong>
         </div>
       </div>
     </div>
@@ -364,7 +452,7 @@
     <main class="student-main">
       <div id="studentExamListView">
         <div class="card">
-          <h3 class="card-title">Daftar Ujian Aktif</h3>
+          <h3 class="card-title">Daftar Ujian Tersedia</h3>
           <div class="table-wrap">
             <table>
               <thead>
@@ -407,51 +495,30 @@
     </main>
   </section>
 
-  <!-- APLIKASI ADMIN / GURU (3D MENU v8) -->
+  <!-- APLIKASI ADMIN / GURU -->
   <div id="appShell" class="app-shell">
     <aside id="sidebar" class="sidebar">
       <div class="brand">
-        <div class="brand-badge">3D</div>
+        <div class="brand-badge">CBT</div>
         <div>
           <div class="brand-title">MAS MA'ARIF BAITURRAHMAN BAGIK PAPAN</div>
-          <div class="brand-sub">3D Menu Admin • v8</div>
+          <div class="brand-sub">e-Ujian Madrasah v8.3</div>
         </div>
       </div>
 
       <div class="sidebar-menu-scroll">
-        <div class="nav-group-label">Menu Utama</div>
-        <button type="button" class="nav-item-3d active" data-page="dashboard">
-          <span class="nav-3d-left"><span class="nav-3d-icon">📊</span><span>Dashboard</span></span>
-          <span>›</span>
-        </button>
+        <div class="nav-group-label">Utama</div>
+        <button type="button" class="nav-item active" data-page="dashboard">Dashboard</button>
 
         <div class="nav-group-label">Data &amp; Akun</div>
-        <button type="button" class="nav-item-3d" data-page="siswa">
-          <span class="nav-3d-left"><span class="nav-3d-icon">🎓</span><span>Data Siswa</span></span>
-          <span>›</span>
-        </button>
-        <button type="button" class="nav-item-3d" data-page="guru">
-          <span class="nav-3d-left"><span class="nav-3d-icon">👨‍🏫</span><span>Data Guru</span></span>
-          <span>›</span>
-        </button>
-        <button type="button" class="nav-item-3d" data-page="kelas">
-          <span class="nav-3d-left"><span class="nav-3d-icon">🏫</span><span>Data Kelas</span></span>
-          <span>›</span>
-        </button>
+        <button type="button" class="nav-item" data-page="siswa">Data Siswa</button>
+        <button type="button" class="nav-item" data-page="guru">Data Guru</button>
+        <button type="button" class="nav-item" data-page="kelas">Data Kelas</button>
 
-        <div class="nav-group-label">Ujian &amp; Penilaian</div>
-        <button type="button" class="nav-item-3d" data-page="banksoal">
-          <span class="nav-3d-left"><span class="nav-3d-icon">📝</span><span>Bank Soal</span></span>
-          <span>›</span>
-        </button>
-        <button type="button" class="nav-item-3d" data-page="ujian">
-          <span class="nav-3d-left"><span class="nav-3d-icon">⏱️</span><span>Manajemen Ujian</span></span>
-          <span>›</span>
-        </button>
-        <button type="button" class="nav-item-3d" data-page="nilai">
-          <span class="nav-3d-left"><span class="nav-3d-icon">🏆</span><span>Rekap Nilai &amp; Essay</span></span>
-          <span>›</span>
-        </button>
+        <div class="nav-group-label">Ujian &amp; Soal</div>
+        <button type="button" class="nav-item" data-page="banksoal">Bank Soal</button>
+        <button type="button" class="nav-item" data-page="ujian">Manajemen Ujian</button>
+        <button type="button" class="nav-item" data-page="nilai">Rekap Nilai &amp; Essay</button>
       </div>
 
       <div class="sidebar-logout-footer">
@@ -464,16 +531,17 @@
         <div class="topbar-left">
           <button type="button" class="hamburger" onclick="toggleSidebar()">☰</button>
           <span id="currentUserChip" class="user-chip">Admin</span>
-          <span class="status-pill">3D Admin v8 Aktif</span>
+          <span id="dbStatusPill" class="status-pill">Mode Lokal Aktif</span>
         </div>
       </header>
 
       <main class="content">
+        <!-- DASHBOARD -->
         <section id="page-dashboard" class="page-section active">
           <div class="page-header">
             <div>
               <h2 class="page-title">Dashboard Ujian Madrasah</h2>
-              <p class="page-desc">Ringkasan data akun, bank soal, dan jadwal ujian.</p>
+              <p class="page-desc">Ringkasan data akun, bank soal, dan jadwal ujian aktif.</p>
             </div>
           </div>
           <div class="kpi-grid">
@@ -484,6 +552,7 @@
           </div>
         </section>
 
+        <!-- DATA SISWA -->
         <section id="page-siswa" class="page-section">
           <div class="page-header">
             <div>
@@ -495,13 +564,22 @@
           <div class="card">
             <div class="table-wrap">
               <table>
-                <thead><tr><th>NISN / Username</th><th>Nama Lengkap</th><th>Kelas</th><th>Password</th><th>Aksi</th></tr></thead>
+                <thead>
+                  <tr>
+                    <th>NISN / Username</th>
+                    <th>Nama Lengkap</th>
+                    <th>Kelas</th>
+                    <th>Password</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
                 <tbody id="tabelSiswaBody"></tbody>
               </table>
             </div>
           </div>
         </section>
 
+        <!-- DATA GURU -->
         <section id="page-guru" class="page-section">
           <div class="page-header">
             <div>
@@ -513,13 +591,22 @@
           <div class="card">
             <div class="table-wrap">
               <table>
-                <thead><tr><th>NIP / Username</th><th>Nama Guru</th><th>Mapel</th><th>Password</th><th>Aksi</th></tr></thead>
+                <thead>
+                  <tr>
+                    <th>NIP / Username</th>
+                    <th>Nama Guru</th>
+                    <th>Mapel</th>
+                    <th>Password</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
                 <tbody id="tabelGuruBody"></tbody>
               </table>
             </div>
           </div>
         </section>
 
+        <!-- DATA KELAS -->
         <section id="page-kelas" class="page-section">
           <div class="page-header">
             <div>
@@ -546,11 +633,12 @@
           </div>
         </section>
 
+        <!-- BANK SOAL -->
         <section id="page-banksoal" class="page-section">
           <div class="page-header">
             <div>
               <h2 class="page-title">Bank Soal</h2>
-              <p class="page-desc">Tambah dan kelola soal PG, PGK, Benar/Salah, dan Essay.</p>
+              <p class="page-desc">Tambah dan kelola soal PG, PGK, Benar/Salah, Menjodohkan, dan Essay.</p>
             </div>
             <button type="button" class="btn btn-primary" onclick="bukaModalSoal()">+ Tambah Soal</button>
           </div>
@@ -564,6 +652,7 @@
           </div>
         </section>
 
+        <!-- MANAJEMEN UJIAN -->
         <section id="page-ujian" class="page-section">
           <div class="page-header">
             <div>
@@ -593,6 +682,7 @@
           </div>
         </section>
 
+        <!-- REKAP NILAI -->
         <section id="page-nilai" class="page-section">
           <div class="page-header">
             <div>
@@ -603,7 +693,16 @@
           <div class="card">
             <div class="table-wrap">
               <table>
-                <thead><tr><th>Siswa</th><th>Ujian</th><th>Nilai</th><th>KKM</th><th>Pelanggaran</th><th>Status</th></tr></thead>
+                <thead>
+                  <tr>
+                    <th>Siswa</th>
+                    <th>Ujian</th>
+                    <th>Nilai</th>
+                    <th>KKM</th>
+                    <th>Pelanggaran</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
                 <tbody id="tabelNilaiBody"></tbody>
               </table>
             </div>
@@ -622,9 +721,18 @@
       </div>
       <form id="formSiswa" onsubmit="simpanSiswa(event)">
         <input type="hidden" id="s_edit_id" />
-        <div class="field"><label for="s_username">NISN / Username</label><input id="s_username" type="text" required /></div>
-        <div class="field"><label for="s_nama">Nama Lengkap</label><input id="s_nama" type="text" required /></div>
-        <div class="field"><label for="s_kelas">Kelas</label><select id="s_kelas" required></select></div>
+        <div class="field">
+          <label for="s_username">NISN / Username</label>
+          <input id="s_username" type="text" required placeholder="Contoh: s002 atau 0089991112" />
+        </div>
+        <div class="field">
+          <label for="s_nama">Nama Lengkap</label>
+          <input id="s_nama" type="text" required placeholder="Nama siswa" />
+        </div>
+        <div class="field">
+          <label for="s_kelas">Kelas</label>
+          <select id="s_kelas" required></select>
+        </div>
         <div class="field">
           <label for="s_pass_mode">Mode Password</label>
           <select id="s_pass_mode" onchange="onPassModeChange('s')">
@@ -656,9 +764,18 @@
       </div>
       <form id="formGuru" onsubmit="simpanGuru(event)">
         <input type="hidden" id="g_edit_id" />
-        <div class="field"><label for="g_username">NIP / Username</label><input id="g_username" type="text" required /></div>
-        <div class="field"><label for="g_nama">Nama Guru</label><input id="g_nama" type="text" required /></div>
-        <div class="field"><label for="g_mapel">Mata Pelajaran</label><input id="g_mapel" type="text" required /></div>
+        <div class="field">
+          <label for="g_username">NIP / Username</label>
+          <input id="g_username" type="text" required placeholder="Contoh: guru2" />
+        </div>
+        <div class="field">
+          <label for="g_nama">Nama Guru</label>
+          <input id="g_nama" type="text" required placeholder="Nama lengkap guru" />
+        </div>
+        <div class="field">
+          <label for="g_mapel">Mata Pelajaran</label>
+          <input id="g_mapel" type="text" required placeholder="Contoh: Fiqih" />
+        </div>
         <div class="field">
           <label for="g_pass_mode">Mode Password</label>
           <select id="g_pass_mode" onchange="onPassModeChange('g')">
@@ -690,7 +807,10 @@
       </div>
       <form id="formSoal" onsubmit="simpanSoal(event)">
         <div class="form-grid">
-          <div class="field"><label for="soal_mapel">Mata Pelajaran</label><input id="soal_mapel" type="text" required /></div>
+          <div class="field">
+            <label for="soal_mapel">Mata Pelajaran</label>
+            <input id="soal_mapel" type="text" required placeholder="Contoh: Al-Qur'an Hadits" />
+          </div>
           <div class="field">
             <label for="soal_jenis">Jenis Soal</label>
             <select id="soal_jenis">
@@ -701,14 +821,20 @@
             </select>
           </div>
         </div>
-        <div class="field"><label for="soal_teks">Teks Pertanyaan</label><textarea id="soal_teks" required></textarea></div>
+        <div class="field">
+          <label for="soal_teks">Teks Pertanyaan</label>
+          <textarea id="soal_teks" required placeholder="Tuliskan pertanyaan soal..."></textarea>
+        </div>
         <div class="form-grid">
           <div class="field"><label for="opsi_a">Opsi A</label><input id="opsi_a" type="text" value="Pilihan A" /></div>
           <div class="field"><label for="opsi_b">Opsi B</label><input id="opsi_b" type="text" value="Pilihan B" /></div>
           <div class="field"><label for="opsi_c">Opsi C</label><input id="opsi_c" type="text" value="Pilihan C" /></div>
           <div class="field"><label for="opsi_d">Opsi D</label><input id="opsi_d" type="text" value="Pilihan D" /></div>
         </div>
-        <div class="field"><label for="soal_kunci">Kunci Jawaban</label><input id="soal_kunci" type="text" value="A" /></div>
+        <div class="field">
+          <label for="soal_kunci">Kunci Jawaban / Catatan</label>
+          <input id="soal_kunci" type="text" value="A" />
+        </div>
         <div class="modal-footer-actions">
           <button type="button" class="btn btn-light" onclick="tutupModal('modalSoalBackdrop')">Batal</button>
           <button type="submit" class="btn btn-primary">Simpan Soal</button>
@@ -728,11 +854,18 @@
         <input type="hidden" id="u_edit_id" />
 
         <div class="form-grid">
-          <div class="field"><label for="u_judul">Judul Ujian</label><input id="u_judul" type="text" required /></div>
-          <div class="field"><label for="u_mapel">Mata Pelajaran</label><input id="u_mapel" type="text" required /></div>
+          <div class="field">
+            <label for="u_judul">Judul Ujian</label>
+            <input id="u_judul" type="text" required placeholder="Contoh: Asesmen Sumatif Tengah Semester" />
+          </div>
+          <div class="field">
+            <label for="u_mapel">Mata Pelajaran</label>
+            <input id="u_mapel" type="text" required placeholder="Contoh: Fiqih" />
+          </div>
         </div>
 
         <div class="form-grid">
+          <!-- Token soal otomatis dari sistem + opsi generate ulang & manual -->
           <div class="field">
             <label for="u_token">Token Soal (Otomatis dari Sistem)</label>
             <div class="inline-gen-row">
@@ -741,6 +874,7 @@
             </div>
           </div>
 
+          <!-- 1) Status ujian -->
           <div class="field">
             <label for="u_status">1. Status Ujian</label>
             <select id="u_status" onchange="onUjianStatusChange()">
@@ -752,16 +886,27 @@
         </div>
 
         <div class="form-grid">
-          <div class="field"><label for="u_mulai">Waktu Mulai Jadwal</label><input id="u_mulai" type="datetime-local" /></div>
-          <div class="field"><label for="u_selesai">Waktu Selesai Jadwal</label><input id="u_selesai" type="datetime-local" /></div>
-          <div class="field"><label for="u_durasi">Durasi (Menit)</label><input id="u_durasi" type="number" min="5" max="300" value="60" required /></div>
+          <div class="field">
+            <label for="u_mulai">Waktu Mulai Jadwal</label>
+            <input id="u_mulai" type="datetime-local" />
+          </div>
+          <div class="field">
+            <label for="u_selesai">Waktu Selesai Jadwal</label>
+            <input id="u_selesai" type="datetime-local" />
+          </div>
+          <div class="field">
+            <label for="u_durasi">Durasi (Menit)</label>
+            <input id="u_durasi" type="number" min="5" max="300" value="60" required />
+          </div>
         </div>
 
+        <!-- 2) Pilihan kelas dicentang -->
         <div class="field">
           <label>2. Pilihan Kelas Peserta (Centang Kelas)</label>
           <div id="u_kelas_checkbox_container" class="kelas-checkbox-grid"></div>
         </div>
 
+        <!-- 3) Mode penyusunan ujian: ambil otomatis / pilih manual -->
         <div class="field">
           <label for="u_mode_susun">3. Mode Penyusunan Ujian</label>
           <select id="u_mode_susun" onchange="onModeSusunChange()">
@@ -780,15 +925,32 @@
           </div>
         </div>
 
+        <!-- 4) Batas percobaan, 5) Standar KKM, 6) Nilai maksimal essay -->
         <div class="form-grid">
-          <div class="field"><label for="u_batas_percobaan">4. Batas Percobaan Siswa</label><input id="u_batas_percobaan" type="number" min="1" max="20" value="1" required /></div>
-          <div class="field"><label for="u_kkm">5. Standar KKM</label><input id="u_kkm" type="number" min="0" max="100" value="75" required /></div>
-          <div class="field"><label for="u_nilai_max_essay">6. Nilai Maksimal Essay</label><input id="u_nilai_max_essay" type="number" min="0" max="100" value="25" required /></div>
+          <div class="field">
+            <label for="u_batas_percobaan">4. Batas Percobaan Siswa</label>
+            <input id="u_batas_percobaan" type="number" min="1" max="20" value="1" required />
+          </div>
+          <div class="field">
+            <label for="u_kkm">5. Standar KKM</label>
+            <input id="u_kkm" type="number" min="0" max="100" value="75" required />
+          </div>
+          <div class="field">
+            <label for="u_nilai_max_essay">6. Nilai Maksimal Essay</label>
+            <input id="u_nilai_max_essay" type="number" min="0" max="100" value="25" required />
+          </div>
         </div>
 
+        <!-- 7) Batas maksimal kecurangan & 8) Batas minimum selesai -->
         <div class="form-grid">
-          <div class="field"><label for="u_max_kecurangan">7. Batas Maksimal Kecurangan</label><input id="u_max_kecurangan" type="number" min="0" max="20" value="3" required /></div>
-          <div class="field"><label for="u_min_selesai">8. Batas Minimum Selesai (% Soal Terjawab)</label><input id="u_min_selesai" type="number" min="0" max="100" value="100" required /></div>
+          <div class="field">
+            <label for="u_max_kecurangan">7. Batas Maksimal Kecurangan</label>
+            <input id="u_max_kecurangan" type="number" min="0" max="20" value="3" required />
+          </div>
+          <div class="field">
+            <label for="u_min_selesai">8. Batas Minimum Selesai (% Soal Terjawab)</label>
+            <input id="u_min_selesai" type="number" min="0" max="100" value="100" required />
+          </div>
         </div>
 
         <div class="modal-footer-actions">
@@ -800,7 +962,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "HTML_3D_MENU_ADMIN_V8_DATA";
+    const STORAGE_KEY = "ESUJIAN_MADRASAH_V83_DATA";
 
     function randomPassword(len = 8) {
       const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
@@ -818,20 +980,37 @@
 
     const defaultState = {
       kelas: ["X IPA 1", "XI IPA 1", "XII IPA 1"],
-      siswa: [{ id: "s1", username: "s001", nama: "Ahmad Fauzi", kelas: "XII IPA 1", passwordMode: "manual", password: "123" }],
-      guru: [{ id: "g1", username: "guru1", nama: "Ustadz Ridwan", mapel: "Fiqih", passwordMode: "manual", password: "123" }],
+      siswa: [
+        { id: "s1", username: "s001", nama: "Ahmad Fauzi", kelas: "XII IPA 1", passwordMode: "manual", password: "123" }
+      ],
+      guru: [
+        { id: "g1", username: "guru1", nama: "Ustadz Ridwan", mapel: "Fiqih", passwordMode: "manual", password: "123" }
+      ],
       admin: { username: "admin", nama: "Administrator Madrasah", password: "123" },
       soal: [
         { id: "q1", mapel: "Fiqih", jenis: "PG", teks: "Rukun Islam yang kelima adalah...", opsi: ["Syahadat", "Shalat", "Zakat", "Haji"], kunci: "Haji" },
         { id: "q2", mapel: "Fiqih", jenis: "BS", teks: "Wudhu membatalkan shalat jika dilakukan dengan sengaja.", opsi: ["Benar", "Salah"], kunci: "Benar" },
-        { id: "q3", mapel: "Fiqih", jenis: "ESSAY", teks: "Jelaskan hikmah zakat bagi kehidupan sosial masyarakat.", opsi: [], kunci: "Membantu fakir miskin" }
+        { id: "q3", mapel: "Fiqih", jenis: "ESSAY", teks: "Jelaskan hikmah zakat bagi kehidupan sosial masyarakat.", opsi: [], kunci: "Membantu fakir miskin dan membersihkan harta." }
       ],
       ujian: [
         {
-          id: "u1", judul: "Ujian Harian Fiqih", mapel: "Fiqih", token: "TKN-FIQ101", status: "aktif",
-          mulai: "", selesai: "", durasi: 45, kelasList: ["XII IPA 1"], modeSusun: "otomatis",
-          jumlahOtomatis: 3, soalManualIds: [], batasPercobaan: 2, kkm: 75,
-          nilaiMaxEssay: 25, maxKecurangan: 3, minSelesai: 100
+          id: "u1",
+          judul: "Ujian Harian Fiqih",
+          mapel: "Fiqih",
+          token: "TKN-FIQ101",
+          status: "aktif",
+          mulai: "",
+          selesai: "",
+          durasi: 45,
+          kelasList: ["XII IPA 1"],
+          modeSusun: "otomatis",
+          jumlahOtomatis: 3,
+          soalManualIds: [],
+          batasPercobaan: 2,
+          kkm: 75,
+          nilaiMaxEssay: 25,
+          maxKecurangan: 3,
+          minSelesai: 100
         }
       ],
       hasil: []
@@ -927,11 +1106,13 @@
       document.getElementById("loginScreen").style.display = "grid";
     }
 
-    function toggleSidebar() { document.getElementById("sidebar").classList.toggle("open"); }
+    function toggleSidebar() {
+      document.getElementById("sidebar").classList.toggle("open");
+    }
 
-    document.querySelectorAll(".nav-item-3d[data-page]").forEach(btn => {
+    document.querySelectorAll(".nav-item[data-page]").forEach(btn => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".nav-item-3d[data-page]").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".nav-item[data-page]").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         const page = btn.dataset.page;
         document.querySelectorAll(".page-section").forEach(sec => sec.classList.toggle("active", sec.id === "page-" + page));
@@ -942,11 +1123,15 @@
     function bukaModal(id) { document.getElementById(id).classList.add("open"); }
     function tutupModal(id) { document.getElementById(id).classList.remove("open"); }
 
+    /* PASSWORD OTOMATIS & MANUAL SISWA / GURU */
     function onPassModeChange(prefix) {
       const modeEl = document.getElementById(`${prefix}_pass_mode`);
       const passEl = document.getElementById(`${prefix}_password`);
-      if (modeEl.value === "auto") passEl.value = randomPassword(8);
-      else passEl.focus();
+      if (modeEl.value === "auto") {
+        passEl.value = randomPassword(8);
+      } else {
+        passEl.focus();
+      }
     }
 
     function generatePasswordField(inputId, modeSelectId) {
@@ -956,7 +1141,8 @@
     }
 
     function bukaModalSiswa(id = null) {
-      document.getElementById("s_kelas").innerHTML = state.kelas.map(k => `<option value="${k}">${k}</option>`).join("");
+      const selKelas = document.getElementById("s_kelas");
+      selKelas.innerHTML = state.kelas.map(k => `<option value="${k}">${k}</option>`).join("");
       if (id) {
         const s = state.siswa.find(x => x.id === id);
         document.getElementById("modalSiswaTitle").textContent = "Edit Siswa";
@@ -988,7 +1174,11 @@
         passwordMode: document.getElementById("s_pass_mode").value,
         password: document.getElementById("s_password").value.trim()
       };
-      state.siswa = editId ? state.siswa.map(x => x.id === editId ? item : x) : [...state.siswa, item];
+      if (editId) {
+        state.siswa = state.siswa.map(x => x.id === editId ? item : x);
+      } else {
+        state.siswa.push(item);
+      }
       saveState();
       tutupModal("modalSiswaBackdrop");
       showToast("Data siswa tersimpan");
@@ -1027,7 +1217,11 @@
         passwordMode: document.getElementById("g_pass_mode").value,
         password: document.getElementById("g_password").value.trim()
       };
-      state.guru = editId ? state.guru.map(x => x.id === editId ? item : x) : [...state.guru, item];
+      if (editId) {
+        state.guru = state.guru.map(x => x.id === editId ? item : x);
+      } else {
+        state.guru.push(item);
+      }
       saveState();
       tutupModal("modalGuruBackdrop");
       showToast("Data guru tersimpan");
@@ -1036,9 +1230,11 @@
     function simpanKelas(e) {
       e.preventDefault();
       const nama = document.getElementById("inputNamaKelas").value.trim();
-      if (nama && !state.kelas.includes(nama)) state.kelas.push(nama);
+      if (!nama) return;
+      if (!state.kelas.includes(nama)) state.kelas.push(nama);
       document.getElementById("inputNamaKelas").value = "";
       saveState();
+      showToast("Kelas ditambahkan");
     }
 
     function hapusKelas(nama) {
@@ -1054,12 +1250,16 @@
     function simpanSoal(e) {
       e.preventDefault();
       const jenis = document.getElementById("soal_jenis").value;
-      const opsi = jenis === "ESSAY" ? [] : jenis === "BS" ? ["Benar", "Salah"] : [
-        document.getElementById("opsi_a").value.trim() || "A",
-        document.getElementById("opsi_b").value.trim() || "B",
-        document.getElementById("opsi_c").value.trim() || "C",
-        document.getElementById("opsi_d").value.trim() || "D"
-      ];
+      const opsi = jenis === "ESSAY"
+        ? []
+        : jenis === "BS"
+          ? ["Benar", "Salah"]
+          : [
+              document.getElementById("opsi_a").value.trim() || "A",
+              document.getElementById("opsi_b").value.trim() || "B",
+              document.getElementById("opsi_c").value.trim() || "C",
+              document.getElementById("opsi_d").value.trim() || "D"
+            ];
       state.soal.push({
         id: "q_" + Date.now(),
         mapel: document.getElementById("soal_mapel").value.trim(),
@@ -1070,18 +1270,17 @@
       });
       saveState();
       tutupModal("modalSoalBackdrop");
-      showToast("Soal ditambahkan");
+      showToast("Soal ditambahkan ke Bank Soal");
     }
 
-    function hapusSoal(id) {
-      state.soal = state.soal.filter(q => q.id !== id);
-      saveState();
+    /* MANAJEMEN UJIAN */
+    function generateTokenUjian() {
+      document.getElementById("u_token").value = randomToken();
     }
-
-    function generateTokenUjian() { document.getElementById("u_token").value = randomToken(); }
 
     function onUjianStatusChange() {
-      if (document.getElementById("u_status").value === "aktif" && !document.getElementById("u_mulai").value) {
+      const st = document.getElementById("u_status").value;
+      if (st === "aktif" && !document.getElementById("u_mulai").value) {
         const now = new Date();
         now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
         document.getElementById("u_mulai").value = now.toISOString().slice(0, 16);
@@ -1095,12 +1294,20 @@
     }
 
     function renderUjianFormControls(selectedKelas = [], selectedSoalIds = []) {
-      document.getElementById("u_kelas_checkbox_container").innerHTML = state.kelas.length
-        ? state.kelas.map(k => `<label class="kelas-check-item"><input type="checkbox" name="u_kelas_chk" value="${k}" ${selectedKelas.includes(k) ? "checked" : ""} /><span>${k}</span></label>`).join("")
-        : `<div style="font-size:0.82rem;color:var(--muted);">Belum ada kelas.</div>`;
+      const kelasBox = document.getElementById("u_kelas_checkbox_container");
+      kelasBox.innerHTML = state.kelas.length
+        ? state.kelas.map(k => {
+            const checked = selectedKelas.includes(k) ? "checked" : "";
+            return `<label class="kelas-check-item"><input type="checkbox" name="u_kelas_chk" value="${k}" ${checked} /><span>${k}</span></label>`;
+          }).join("")
+        : `<div style="font-size:0.82rem;color:var(--muted);">Belum ada kelas. Tambahkan kelas terlebih dahulu.</div>`;
 
-      document.getElementById("u_manual_soal_container").innerHTML = state.soal.length
-        ? state.soal.map(q => `<label class="manual-soal-item"><input type="checkbox" name="u_soal_chk" value="${q.id}" ${selectedSoalIds.includes(q.id) ? "checked" : ""} /><span><strong>[${q.mapel} • ${q.jenis}]</strong> ${q.teks}</span></label>`).join("")
+      const soalBox = document.getElementById("u_manual_soal_container");
+      soalBox.innerHTML = state.soal.length
+        ? state.soal.map(q => {
+            const checked = selectedSoalIds.includes(q.id) ? "checked" : "";
+            return `<label class="manual-soal-item"><input type="checkbox" name="u_soal_chk" value="${q.id}" ${checked} /><span><strong>[${q.mapel} • ${q.jenis}]</strong> ${q.teks}</span></label>`;
+          }).join("")
         : `<div style="font-size:0.82rem;color:var(--muted);">Belum ada soal di Bank Soal.</div>`;
     }
 
@@ -1152,10 +1359,12 @@
       const editId = document.getElementById("u_edit_id").value;
       const kelasList = [...document.querySelectorAll('input[name="u_kelas_chk"]:checked')].map(el => el.value);
       const soalManualIds = [...document.querySelectorAll('input[name="u_soal_chk"]:checked')].map(el => el.value);
+
       if (!kelasList.length) {
         showToast("Centang minimal satu kelas peserta ujian");
         return;
       }
+
       const item = {
         id: editId || "u_" + Date.now(),
         judul: document.getElementById("u_judul").value.trim(),
@@ -1175,7 +1384,12 @@
         maxKecurangan: Number(document.getElementById("u_max_kecurangan").value) || 0,
         minSelesai: Number(document.getElementById("u_min_selesai").value) || 0
       };
-      state.ujian = editId ? state.ujian.map(x => x.id === editId ? item : x) : [...state.ujian, item];
+
+      if (editId) {
+        state.ujian = state.ujian.map(x => x.id === editId ? item : x);
+      } else {
+        state.ujian.push(item);
+      }
       saveState();
       tutupModal("modalUjianBaruBackdrop");
       showToast("Pengaturan ujian tersimpan");
@@ -1186,6 +1400,7 @@
       saveState();
     }
 
+    /* RENDER ADMIN */
     function renderAll() {
       document.getElementById("kpiSiswa").textContent = state.siswa.length;
       document.getElementById("kpiGuru").textContent = state.guru.length;
@@ -1194,31 +1409,55 @@
 
       document.getElementById("tabelSiswaBody").innerHTML = state.siswa.map(s => `
         <tr>
-          <td>${s.username}</td><td>${s.nama}</td><td><span class="badge badge-info">${s.kelas}</span></td>
+          <td>${s.username}</td>
+          <td>${s.nama}</td>
+          <td><span class="badge badge-info">${s.kelas}</span></td>
           <td><code>${s.password}</code> <span class="badge badge-warn">${s.passwordMode === "auto" ? "Auto" : "Manual"}</span></td>
-          <td><button type="button" class="btn btn-light btn-sm" onclick="bukaModalSiswa('${s.id}')">Edit</button></td>
+          <td>
+            <button type="button" class="btn btn-light btn-sm" onclick="bukaModalSiswa('${s.id}')">Edit</button>
+          </td>
         </tr>
       `).join("");
 
       document.getElementById("tabelGuruBody").innerHTML = state.guru.map(g => `
         <tr>
-          <td>${g.username}</td><td>${g.nama}</td><td>${g.mapel}</td>
+          <td>${g.username}</td>
+          <td>${g.nama}</td>
+          <td>${g.mapel}</td>
           <td><code>${g.password}</code> <span class="badge badge-warn">${g.passwordMode === "auto" ? "Auto" : "Manual"}</span></td>
-          <td><button type="button" class="btn btn-light btn-sm" onclick="bukaModalGuru('${g.id}')">Edit</button></td>
+          <td>
+            <button type="button" class="btn btn-light btn-sm" onclick="bukaModalGuru('${g.id}')">Edit</button>
+          </td>
         </tr>
       `).join("");
 
       document.getElementById("tabelKelasBody").innerHTML = state.kelas.map((k, idx) => `
-        <tr><td>${idx + 1}</td><td>${k}</td><td><button type="button" class="btn btn-danger btn-sm" onclick="hapusKelas('${k}')">Hapus</button></td></tr>
+        <tr>
+          <td>${idx + 1}</td>
+          <td>${k}</td>
+          <td><button type="button" class="btn btn-danger btn-sm" onclick="hapusKelas('${k}')">Hapus</button></td>
+        </tr>
       `).join("");
 
       document.getElementById("tabelSoalBody").innerHTML = state.soal.map((q, idx) => `
-        <tr><td>${idx + 1}</td><td>${q.mapel}</td><td>${q.teks}</td><td><span class="badge badge-info">${q.jenis}</span></td><td><button type="button" class="btn btn-danger btn-sm" onclick="hapusSoal('${q.id}')">Hapus</button></td></tr>
+        <tr>
+          <td>${idx + 1}</td>
+          <td>${q.mapel}</td>
+          <td>${q.teks}</td>
+          <td><span class="badge badge-info">${q.jenis}</span></td>
+          <td><button type="button" class="btn btn-danger btn-sm" onclick="hapusSoal('${q.id}')">Hapus</button></td>
+        </tr>
       `).join("");
 
       document.getElementById("tabelUjianBody").innerHTML = state.ujian.map(u => {
-        const statusBadge = u.status === "aktif" ? `<span class="badge badge-ok">Aktif</span>` : u.status === "selesai" ? `<span class="badge badge-bad">Selesai</span>` : `<span class="badge badge-warn">Terjadwal</span>`;
-        const modeInfo = u.modeSusun === "manual" ? `Manual (${(u.soalManualIds || []).length} soal)` : `Otomatis (${u.jumlahOtomatis || 10} soal)`;
+        const statusBadge = u.status === "aktif"
+          ? `<span class="badge badge-ok">Aktif</span>`
+          : u.status === "selesai"
+            ? `<span class="badge badge-bad">Selesai</span>`
+            : `<span class="badge badge-warn">Terjadwal</span>`;
+        const modeInfo = u.modeSusun === "manual"
+          ? `Manual (${(u.soalManualIds || []).length} soal)`
+          : `Otomatis (${u.jumlahOtomatis || 10} soal)`;
         return `
           <tr>
             <td><strong>${u.judul}</strong><br><span style="color:var(--muted);font-size:0.78rem;">${u.mapel} • ${u.durasi} mnt</span></td>
@@ -1239,31 +1478,49 @@
       document.getElementById("tabelNilaiBody").innerHTML = state.hasil.length
         ? state.hasil.map(h => `
             <tr>
-              <td>${h.namaSiswa} (${h.kelas})</td><td>${h.judulUjian}</td><td><strong>${h.nilai}</strong></td>
-              <td>${h.kkm}</td><td>${h.pelanggaran} / ${h.maxKecurangan}</td>
+              <td>${h.namaSiswa} (${h.kelas})</td>
+              <td>${h.judulUjian}</td>
+              <td><strong>${h.nilai}</strong></td>
+              <td>${h.kkm}</td>
+              <td>${h.pelanggaran} / ${h.maxKecurangan}</td>
               <td><span class="badge ${h.nilai >= h.kkm ? "badge-ok" : "badge-bad"}">${h.nilai >= h.kkm ? "Tuntas" : "Remedial"}</span></td>
             </tr>
           `).join("")
         : `<tr><td colspan="6" style="text-align:center;color:var(--muted);">Belum ada hasil ujian tercatat.</td></tr>`;
     }
 
+    function hapusSoal(id) {
+      state.soal = state.soal.filter(q => q.id !== id);
+      saveState();
+    }
+
+    /* PORTAL SISWA & ANTI-KECURANGAN DI KANAN ATAS */
     function renderStudentPortal() {
       if (!currentUser || currentUser.role !== "siswa") return;
       document.getElementById("studentTopName").textContent = currentUser.nama;
       document.getElementById("studentTopMeta").textContent = `Kelas ${currentUser.kelas} • ${currentUser.username}`;
       updateCheatBadge(0, 3);
 
-      const eligibleExams = state.ujian.filter(u => u.status === "aktif" && Array.isArray(u.kelasList) && u.kelasList.includes(currentUser.kelas));
+      const eligibleExams = state.ujian.filter(u =>
+        u.status === "aktif" && Array.isArray(u.kelasList) && u.kelasList.includes(currentUser.kelas)
+      );
+
       document.getElementById("studentExamTableBody").innerHTML = eligibleExams.length
         ? eligibleExams.map(u => {
             const percobaanTerpakai = state.hasil.filter(h => h.ujianId === u.id && h.siswaId === currentUser.id).length;
             const sisaCoba = Math.max(0, (u.batasPercobaan || 1) - percobaanTerpakai);
             return `
               <tr>
-                <td>${u.mapel}</td><td><strong>${u.judul}</strong></td><td>${u.kelasList.join(", ")}</td>
+                <td>${u.mapel}</td>
+                <td><strong>${u.judul}</strong></td>
+                <td>${u.kelasList.join(", ")}</td>
                 <td><span class="badge badge-ok">Aktif</span></td>
                 <td>KKM ${u.kkm} • Sisa Coba: ${sisaCoba}/${u.batasPercobaan}</td>
-                <td><button type="button" class="btn btn-primary btn-sm" ${sisaCoba <= 0 ? "disabled" : ""} onclick="mulaiUjianSiswa('${u.id}')">${sisaCoba <= 0 ? "Batas Habis" : "Kerjakan"}</button></td>
+                <td>
+                  <button type="button" class="btn btn-primary btn-sm" ${sisaCoba <= 0 ? "disabled" : ""} onclick="mulaiUjianSiswa('${u.id}')">
+                    ${sisaCoba <= 0 ? "Batas Habis" : "Kerjakan"}
+                  </button>
+                </td>
               </tr>
             `;
           }).join("")
@@ -1279,13 +1536,31 @@
     function mulaiUjianSiswa(ujianId) {
       const u = state.ujian.find(x => x.id === ujianId);
       if (!u) return;
-      let pool = u.modeSusun === "manual"
-        ? state.soal.filter(q => (u.soalManualIds || []).includes(q.id))
-        : (state.soal.filter(q => q.mapel.toLowerCase() === u.mapel.toLowerCase()).length ? state.soal.filter(q => q.mapel.toLowerCase() === u.mapel.toLowerCase()) : state.soal).slice(0, u.jumlahOtomatis || state.soal.length);
 
-      if (!pool.length) { showToast("Belum ada soal tersedia"); return; }
+      let pool = [];
+      if (u.modeSusun === "manual") {
+        pool = state.soal.filter(q => (u.soalManualIds || []).includes(q.id));
+      } else {
+        const byMapel = state.soal.filter(q => q.mapel.toLowerCase() === u.mapel.toLowerCase());
+        const sourceSoal = byMapel.length ? byMapel : state.soal;
+        pool = sourceSoal.slice(0, u.jumlahOtomatis || sourceSoal.length);
+      }
 
-      activeExamSession = { ujian: u, soalList: pool, index: 0, jawaban: {}, ragu: {}, pelanggaran: 0, sisaDetik: (u.durasi || 60) * 60 };
+      if (!pool.length) {
+        showToast("Belum ada soal tersedia untuk ujian ini");
+        return;
+      }
+
+      activeExamSession = {
+        ujian: u,
+        soalList: pool,
+        index: 0,
+        jawaban: {},
+        ragu: {},
+        pelanggaran: 0,
+        sisaDetik: (u.durasi || 60) * 60
+      };
+
       document.getElementById("studentExamListView").style.display = "none";
       document.getElementById("studentExamRunnerView").style.display = "block";
       document.getElementById("runnerExamTitle").textContent = `${u.judul} (${u.mapel})`;
@@ -1300,7 +1575,9 @@
         const m = Math.floor(activeExamSession.sisaDetik / 60);
         const s = activeExamSession.sisaDetik % 60;
         timerPill.textContent = `Sisa Waktu: ${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-        if (activeExamSession.sisaDetik <= 0) kumpulkanUjianSiswa(true);
+        if (activeExamSession.sisaDetik <= 0) {
+          kumpulkanUjianSiswa(true);
+        }
       }, 1000);
 
       renderSoalAktif();
@@ -1312,7 +1589,9 @@
         const maxC = activeExamSession.ujian.maxKecurangan ?? 3;
         updateCheatBadge(activeExamSession.pelanggaran, maxC);
         showToast(`Peringatan kecurangan ke-${activeExamSession.pelanggaran} dari ${maxC}`);
-        if (maxC > 0 && activeExamSession.pelanggaran >= maxC) kumpulkanUjianSiswa(true);
+        if (maxC > 0 && activeExamSession.pelanggaran >= maxC) {
+          kumpulkanUjianSiswa(true);
+        }
       }
     });
 
@@ -1335,46 +1614,75 @@
       }).length;
       const pct = soalList.length ? Math.round((terjawabCount / soalList.length) * 100) : 0;
       const minPct = ujian.minSelesai ?? 100;
-      document.getElementById("runnerProgressInfo").textContent = `Terjawab: ${terjawabCount} / ${soalList.length} (${pct}%) • Batas minimum selesai: ${minPct}%`;
+      document.getElementById("runnerProgressInfo").textContent =
+        `Terjawab: ${terjawabCount} / ${soalList.length} (${pct}%) • Batas minimum selesai: ${minPct}%`;
 
       let answerHtml = "";
       if (q.jenis === "PG" || q.jenis === "BS") {
-        answerHtml = (q.opsi || []).map(opt => `<label style="display:block;margin-bottom:8px;cursor:pointer;"><input type="radio" name="ans_${q.id}" value="${opt}" ${jawaban[q.id] === opt ? "checked" : ""} onchange="pilihJawabanSingle('${q.id}', this.value)" /> ${opt}</label>`).join("");
+        answerHtml = (q.opsi || []).map(opt => {
+          const checked = jawaban[q.id] === opt ? "checked" : "";
+          return `<label style="display:block;margin-bottom:8px;cursor:pointer;"><input type="radio" name="ans_${q.id}" value="${opt}" ${checked} onchange="pilihJawabanSingle('${q.id}', this.value)" /> ${opt}</label>`;
+        }).join("");
       } else if (q.jenis === "PGK") {
         const curArr = Array.isArray(jawaban[q.id]) ? jawaban[q.id] : [];
-        answerHtml = (q.opsi || []).map(opt => `<label style="display:block;margin-bottom:8px;cursor:pointer;"><input type="checkbox" value="${opt}" ${curArr.includes(opt) ? "checked" : ""} onchange="pilihJawabanMulti('${q.id}', this.value, this.checked)" /> ${opt}</label>`).join("");
+        answerHtml = (q.opsi || []).map(opt => {
+          const checked = curArr.includes(opt) ? "checked" : "";
+          return `<label style="display:block;margin-bottom:8px;cursor:pointer;"><input type="checkbox" value="${opt}" ${checked} onchange="pilihJawabanMulti('${q.id}', this.value, this.checked)" /> ${opt}</label>`;
+        }).join("");
       } else {
-        answerHtml = `<textarea rows="4" style="width:100%;padding:9px;border-radius:8px;border:1px solid #cbd5e1;" oninput="pilihJawabanSingle('${q.id}', this.value)">${jawaban[q.id] || ""}</textarea>`;
+        const val = jawaban[q.id] || "";
+        answerHtml = `<textarea rows="4" style="width:100%;padding:9px;border-radius:8px;border:1px solid #cbd5e1;" placeholder="Tuliskan jawaban uraian/essay Anda..." oninput="pilihJawabanSingle('${q.id}', this.value)">${val}</textarea>`;
       }
 
+      /* Jenis soal diletakkan di bawah jawaban saja */
       document.getElementById("studentSoalContainer").innerHTML = `
         <div style="font-weight:700;font-size:1rem;margin-bottom:6px;">Soal No. ${index + 1}</div>
         <div style="font-size:0.95rem;line-height:1.5;">${q.teks}</div>
         <div class="soal-answer-area">${answerHtml}</div>
-        <div class="soal-jenis-footer"><span class="badge badge-info">Jenis Soal: ${q.jenis}</span></div>
+        <div class="soal-jenis-footer">
+          <span class="badge badge-info">Jenis Soal: ${q.jenis}</span>
+        </div>
       `;
     }
 
-    function pilihJawabanSingle(soalId, val) { activeExamSession.jawaban[soalId] = val; renderSoalAktif(); }
+    function pilihJawabanSingle(soalId, val) {
+      activeExamSession.jawaban[soalId] = val;
+      renderSoalAktif();
+    }
+
     function pilihJawabanMulti(soalId, val, checked) {
       const arr = Array.isArray(activeExamSession.jawaban[soalId]) ? [...activeExamSession.jawaban[soalId]] : [];
       if (checked && !arr.includes(val)) arr.push(val);
-      if (!checked) { const i = arr.indexOf(val); if (i >= 0) arr.splice(i, 1); }
+      if (!checked) {
+        const idx = arr.indexOf(val);
+        if (idx >= 0) arr.splice(idx, 1);
+      }
       activeExamSession.jawaban[soalId] = arr;
       renderSoalAktif();
     }
-    function lompatSoal(i) { activeExamSession.index = i; renderSoalAktif(); }
+
+    function lompatSoal(i) {
+      activeExamSession.index = i;
+      renderSoalAktif();
+    }
+
     function pindahSoal(delta) {
       const next = activeExamSession.index + delta;
-      if (next >= 0 && next < activeExamSession.soalList.length) { activeExamSession.index = next; renderSoalAktif(); }
+      if (next >= 0 && next < activeExamSession.soalList.length) {
+        activeExamSession.index = next;
+        renderSoalAktif();
+      }
     }
+
     function toggleRaguSoal() {
       const q = activeExamSession.soalList[activeExamSession.index];
       activeExamSession.ragu[q.id] = !activeExamSession.ragu[q.id];
       renderSoalAktif();
     }
+
     function batalMasukRunner() {
-      clearInterval(timerInterval); activeExamSession = null;
+      clearInterval(timerInterval);
+      activeExamSession = null;
       document.getElementById("studentTimerPill").style.display = "none";
       document.getElementById("studentExamRunnerView").style.display = "none";
       document.getElementById("studentExamListView").style.display = "block";
@@ -1383,6 +1691,7 @@
     function kumpulkanUjianSiswa(force = false) {
       if (!activeExamSession) return;
       const { ujian, soalList, jawaban, pelanggaran } = activeExamSession;
+
       const terjawabCount = soalList.filter(item => {
         const val = jawaban[item.id];
         return Array.isArray(val) ? val.length > 0 : Boolean(val && String(val).trim() !== "");
@@ -1395,7 +1704,8 @@
         return;
       }
 
-      let benarObj = 0, totalObj = 0;
+      let benarObj = 0;
+      let totalObj = 0;
       soalList.forEach(q => {
         if (q.jenis === "ESSAY") return;
         totalObj++;
@@ -1410,13 +1720,22 @@
       });
 
       const nilaiAkhir = totalObj > 0 ? Math.round((benarObj / totalObj) * 100) : 80;
+
       state.hasil.push({
-        id: "h_" + Date.now(), ujianId: ujian.id, judulUjian: ujian.judul,
-        siswaId: currentUser.id, namaSiswa: currentUser.nama, kelas: currentUser.kelas,
-        nilai: nilaiAkhir, kkm: ujian.kkm, pelanggaran, maxKecurangan: ujian.maxKecurangan
+        id: "h_" + Date.now(),
+        ujianId: ujian.id,
+        judulUjian: ujian.judul,
+        siswaId: currentUser.id,
+        namaSiswa: currentUser.nama,
+        kelas: currentUser.kelas,
+        nilai: nilaiAkhir,
+        kkm: ujian.kkm,
+        pelanggaran,
+        maxKecurangan: ujian.maxKecurangan
       });
 
-      clearInterval(timerInterval); activeExamSession = null;
+      clearInterval(timerInterval);
+      activeExamSession = null;
       document.getElementById("studentTimerPill").style.display = "none";
       document.getElementById("studentExamRunnerView").style.display = "none";
       document.getElementById("studentExamListView").style.display = "block";

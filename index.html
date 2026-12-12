@@ -2062,10 +2062,9 @@
 
           <div class="toolbar-actions no-print">
             <button class="btn-export-word" type="button" onclick="eksporSoalKeWord()">&#8681; Ekspor Soal ke Word (.doc)</button>
-            <label class="btn-import-word" for="importWordSoalFile">
+            <button class="btn-import-word" type="button" onclick="bukaHalaman('upload-soal')">
               &#128196; Impor dari Word
-              <input id="importWordSoalFile" type="file" accept=".doc,.docx,.txt,.html" style="display:none;" onchange="imporSoalDariWord(event)" />
-            </label>
+            </button>
             <button class="btn-add-soal" type="button" onclick="bukaModalSoal()">+ Tambah Soal Baru</button>
           </div>
 

@@ -429,7 +429,7 @@
         </form>
 
         <div style="margin-top:12px;padding:9px 11px;border-radius:8px;background:#f8fafc;border:1px dashed #cbd5e1;font-size:0.75rem;color:#475569;">
-          Demo Admin: <strong>admin</strong> / <strong>admin123</strong> • Demo Guru: <strong>guru1</strong> / <strong>guru123</strong> • Demo Siswa: <strong>s001</strong> / <strong>siswa123</strong>
+          Demo Admin: <strong>admin</strong> / <strong>123</strong> • Demo Guru: <strong>guru1</strong> / <strong>123</strong> • Demo Siswa: <strong>s001</strong> / <strong>123</strong>
         </div>
       </div>
     </div>
@@ -1016,13 +1016,32 @@
       hasil: []
     };
 
+    function cloneDefault() {
+      if (typeof structuredClone === "function") {
+        return structuredClone(defaultState);
+      }
+      return JSON.parse(JSON.stringify(defaultState));
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(defaultState);
-        return { ...structuredClone(defaultState), ...JSON.parse(raw) };
+        if (!raw) return cloneDefault();
+        const parsed = JSON.parse(raw);
+        const base = cloneDefault();
+        return {
+          ...base,
+          ...parsed,
+          admin: { ...base.admin, ...(parsed.admin || {}) },
+          siswa: Array.isArray(parsed.siswa) && parsed.siswa.length ? parsed.siswa : base.siswa,
+          guru: Array.isArray(parsed.guru) && parsed.guru.length ? parsed.guru : base.guru,
+          kelas: Array.isArray(parsed.kelas) && parsed.kelas.length ? parsed.kelas : base.kelas,
+          soal: Array.isArray(parsed.soal) && parsed.soal.length ? parsed.soal : base.soal,
+          ujian: Array.isArray(parsed.ujian) && parsed.ujian.length ? parsed.ujian : base.ujian,
+          hasil: Array.isArray(parsed.hasil) ? parsed.hasil : base.hasil
+        };
       } catch {
-        return structuredClone(defaultState);
+        return cloneDefault();
       }
     }
 
@@ -1064,7 +1083,7 @@
       errEl.style.display = "none";
 
       if (role === "siswa") {
-        const found = state.siswa.find(s => s.username === u && s.password === p);
+        const found = state.siswa.find(s => String(s.username || '').trim() === u && String(s.password || '').trim() === p.trim());
         if (!found) {
           errEl.textContent = "Akun siswa tidak ditemukan atau password salah.";
           errEl.style.display = "block";
@@ -1077,10 +1096,10 @@
         renderStudentPortal();
       } else {
         let staff = null;
-        if (state.admin.username === u && state.admin.password === p) {
+        if (String(state.admin.username || '').trim() === u && String(state.admin.password || '').trim() === p.trim()) {
           staff = { role: "admin", nama: state.admin.nama, username: state.admin.username };
         } else {
-          const g = state.guru.find(item => item.username === u && item.password === p);
+          const g = state.guru.find(item => String(item.username || '').trim() === u && String(item.password || '').trim() === p.trim());
           if (g) staff = { role: "guru", ...g };
         }
         if (!staff) {

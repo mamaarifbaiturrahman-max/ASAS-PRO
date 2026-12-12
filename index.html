@@ -5050,50 +5050,66 @@ function bukaModalUjianBaru(editId = null) {
   }
 }
     function tutupModalUjianBaru() {
-      document.getElementById("modalUjianBaruBackdrop").classList.remove("open");
+      const modalEl = document.getElementById("modalUjianBaruBackdrop");
+      if (modalEl) {
+        modalEl.classList.remove("open");
+      }
     }
 
     async function simpanUjian(e) {
       e.preventDefault();
-      const editId = document.getElementById("u_edit_id").value;
-      const kelasTerpilih = Array.from(document.querySelectorAll(".u-chk-kelas:checked")).map(cb => cb.value);
-      const modePenyusunan = document.getElementById("u_mode_penyusunan").value || "otomatis";
-      const soalManualKeys = Array.from(document.querySelectorAll(".u-chk-soal-manual:checked")).map(cb => cb.value);
+      try {
+        const editId = document.getElementById("u_edit_id")?.value || "";
+        const kelasTerpilih = Array.from(document.querySelectorAll(".u-chk-kelas:checked")).map(cb => cb.value);
+        const modePenyusunan = document.getElementById("u_mode_penyusunan")?.value || "otomatis";
+        const soalManualKeys = Array.from(document.querySelectorAll(".u-chk-soal-manual:checked")).map(cb => cb.value);
 
-      const payload = normalisasiUjian({
-        kode_ujian: document.getElementById("u_kode").value.trim() || `UJN-${Date.now().toString().slice(-4)}`,
-        judul_ujian: document.getElementById("u_judul").value.trim(),
-        mapel_id: Number(document.getElementById("u_mapel").value) || null,
-        bank_soal_judul: document.getElementById("u_bank_soal").value || null,
-        status_ujian: document.getElementById("u_status").value || "aktif",
-        token_ujian: document.getElementById("u_token").value.trim().toUpperCase() || null,
-        durasi_menit: Number(document.getElementById("u_durasi").value || 90),
-        tanggal_mulai: document.getElementById("u_mulai").value || null,
-        tanggal_selesai: document.getElementById("u_selesai").value || null,
-        kelas_terpilih: kelasTerpilih,
-        mode_penyusunan: modePenyusunan,
-        jumlah_otomatis: Math.max(0, Number(document.getElementById("u_jumlah_otomatis").value || 0)),
-        soal_manual_keys: soalManualKeys,
-        batas_percobaan: Math.max(1, Number(document.getElementById("u_batas_percobaan").value || 1)),
-        standar_kkm: Number(document.getElementById("u_standar_kkm").value ?? 75),
-        nilai_max_essay: Math.max(0, Number(document.getElementById("u_nilai_max_essay").value ?? 20)),
-        batas_kecurangan: Math.max(1, Number(document.getElementById("u_batas_kecurangan").value ?? 3)),
-        batas_min_selesai: Math.min(100, Math.max(0, Number(document.getElementById("u_batas_min_selesai").value ?? 100))),
-        acak_soal: document.getElementById("u_acak_soal").checked,
-        acak_opsi: document.getElementById("u_acak_opsi").checked
-      });
+        const rawPayload = {
+          kode_ujian: document.getElementById("u_kode")?.value.trim() || `UJN-${Date.now().toString().slice(-4)}`,
+          judul_ujian: document.getElementById("u_judul")?.value.trim() || "Ujian Baru",
+          mapel_id: Number(document.getElementById("u_mapel")?.value) || null,
+          bank_soal_judul: document.getElementById("u_bank_soal")?.value || null,
+          status_ujian: document.getElementById("u_status")?.value || "aktif",
+          token_ujian: document.getElementById("u_token")?.value.trim().toUpperCase() || null,
+          durasi_menit: Number(document.getElementById("u_durasi")?.value || 90),
+          tanggal_mulai: document.getElementById("u_mulai")?.value || null,
+          tanggal_selesai: document.getElementById("u_selesai")?.value || null,
+          kelas_terpilih: kelasTerpilih,
+          mode_penyusunan: modePenyusunan,
+          jumlah_otomatis: Math.max(0, Number(document.getElementById("u_jumlah_otomatis")?.value || 0)),
+          soal_manual_keys: soalManualKeys,
+          batas_percobaan: Math.max(1, Number(document.getElementById("u_batas_percobaan")?.value || 1)),
+          standar_kkm: Number(document.getElementById("u_standar_kkm")?.value ?? 75),
+          nilai_max_essay: Math.max(0, Number(document.getElementById("u_nilai_max_essay")?.value ?? 20)),
+          batas_kecurangan: Math.max(1, Number(document.getElementById("u_batas_kecurangan")?.value ?? 3)),
+          batas_min_selesai: Math.min(100, Math.max(0, Number(document.getElementById("u_batas_min_selesai")?.value ?? 100))),
+          acak_soal: !!document.getElementById("u_acak_soal")?.checked,
+          acak_opsi: !!document.getElementById("u_acak_opsi")?.checked
+        };
 
-      if (editId) {
-        const idx = state.ujian.findIndex(x => String(x.id) === String(editId));
-        if (idx > -1) state.ujian[idx] = { ...state.ujian[idx], ...payload };
-      } else {
-        state.ujian.push({ id: Date.now(), ...payload });
+        const payload = typeof normalisasiUjian === "function" ? normalisasiUjian(rawPayload) : rawPayload;
+
+        if (editId) {
+          const idx = state.ujian.findIndex(x => String(x.id) === String(editId));
+          if (idx > -1) state.ujian[idx] = { ...state.ujian[idx], ...payload };
+        } else {
+          state.ujian.push({ id: Date.now(), ...payload });
+        }
+
+        if (typeof simpanDataLokalTambahan === "function") simpanDataLokalTambahan();
+        if (typeof renderUjian === "function") renderUjian();
+        if (typeof renderDasbor === "function") renderDasbor();
+        if (typeof isiDropdownRelasi === "function") isiDropdownRelasi();
+
+        tutupModalUjianBaru();
+        if (typeof showToast === "function") {
+          showToast(editId ? "Jadwal ujian berhasil diperbarui." : "Jadwal ujian baru berhasil disimpan.");
+        }
+      } catch (err) {
+        console.error("Gagal menyimpan ujian:", err);
+        tutupModalUjianBaru();
+        if (typeof showToast === "function") showToast("Terjadi kendala saat menyimpan jadwal ujian.");
       }
-
-      simpanDataLokalTambahan();
-      renderUjian(); renderDasbor(); isiDropdownRelasi();
-      tutupModalUjianBaru();
-      showToast(editId ? "Jadwal ujian berhasil diperbarui." : "Jadwal ujian baru berhasil disimpan.");
     }
 
     function hapusUjian(id) {

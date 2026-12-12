@@ -1809,6 +1809,7 @@
               &#128196; Upload Template Excel (.xlsx)
               <input type="file" id="excelGuruFile" accept=".xlsx,.xls,.csv" style="display:none;" onchange="uploadExcelGuru(event)" />
             </label>
+            <button class="btn-tpl-siswa" type="button" onclick="generatePasswordSemuaGuru()">&#9881; Generate Password Otomatis Semua Guru</button>
             <button class="btn-hapus-semua" id="btnHapusGuruTerpilih" type="button" style="display:none;" onclick="hapusGuruTerpilih()">&#128465; Hapus Guru Terpilih (<span id="countGuruTerpilih">0</span>)</button>
           </div>
 
@@ -1821,7 +1822,13 @@
                 <div class="field"><label>Jabatan</label><input id="g_jabatan" placeholder="Guru Mata Pelajaran" /></div>
                 <div class="field"><label>Mapel Ampuh</label><input id="g_mapel" placeholder="Contoh: Informatika" /></div>
                 <div class="field"><label>Username</label><input id="g_user" placeholder="Username login" /></div>
-                <div class="field"><label>Password</label><input id="g_pass" type="password" placeholder="Password guru" /></div>
+                <div class="field">
+                  <label>Password (Manual / Otomatis)</label>
+                  <div style="display:flex;gap:6px;">
+                    <input id="g_pass" type="text" placeholder="Kosongkan untuk otomatis" />
+                    <button type="button" class="btn btn-light btn-sm" title="Generate Password Otomatis" onclick="isiPasswordOtomatis('g_pass', 'GR')">&#9881; Otomatis</button>
+                  </div>
+                </div>
                 <div class="field">
                   <label>Role</label>
                   <select id="g_role">
@@ -1863,6 +1870,7 @@
               <input type="file" id="excelSiswaFile" accept=".xlsx,.xls,.csv" style="display:none;" onchange="uploadExcelSiswa(event)" />
             </label>
             <button class="btn-add-siswa-modal" type="button" onclick="bukaModalSiswa()">&#128100;+ Tambah Siswa</button>
+            <button class="btn-tpl-siswa" type="button" onclick="generatePasswordSemuaSiswa()">&#9881; Generate Password Otomatis Siswa</button>
           </div>
 
           <div class="siswa-panel-card">
@@ -2336,7 +2344,13 @@
         </div>
         <div class="grid-2">
           <div class="field"><label for="ms_s_user">Username Login</label><input id="ms_s_user" placeholder="Default: NISN jika kosong" /></div>
-          <div class="field"><label for="ms_s_pass">Password *</label><input id="ms_s_pass" value="siswa123" required /></div>
+          <div class="field">
+            <label for="ms_s_pass">Password (Manual / Otomatis) *</label>
+            <div style="display:flex;gap:6px;">
+              <input id="ms_s_pass" placeholder="Isi manual atau klik Otomatis" required />
+              <button type="button" class="btn btn-light btn-sm" title="Generate Password Otomatis" onclick="isiPasswordOtomatis('ms_s_pass', 'SW')">&#9881; Otomatis</button>
+            </div>
+          </div>
         </div>
         <div class="grid-2">
           <div class="field"><label for="ms_s_ruang">Ruang Ujian</label><input id="ms_s_ruang" placeholder="Ruang 01" /></div>
@@ -2482,7 +2496,13 @@
               <option value="selesai">Selesai / Ditutup</option>
             </select>
           </div>
-          <div class="field"><label>Token Ujian</label><input id="u_token" placeholder="BAR26A" /></div>
+          <div class="field">
+            <label>Token Ujian Siswa (Otomatis Sistem)</label>
+            <div style="display:flex;gap:6px;">
+              <input id="u_token" placeholder="Otomatis dibuat sistem" />
+              <button type="button" class="btn btn-light btn-sm" title="Buat Token Otomatis Baru" onclick="isiTokenUjianOtomatis()">&#8635; Acak Token</button>
+            </div>
+          </div>
           <div class="field"><label>Durasi (Menit)</label><input id="u_durasi" type="number" min="1" value="90" /></div>
           <div class="field"><label>Tanggal &amp; Jam Mulai (Jadwal)</label><input id="u_mulai" type="datetime-local" /></div>
           <div class="field"><label>Tanggal &amp; Jam Selesai (Jadwal)</label><input id="u_selesai" type="datetime-local" /></div>
@@ -2648,7 +2668,13 @@
         </div>
         <div class="grid-2">
           <div class="field"><label for="eg_user">Username</label><input id="eg_user" /></div>
-          <div class="field"><label for="eg_pass">Password</label><input id="eg_pass" type="text" placeholder="Password guru" /></div>
+          <div class="field">
+            <label for="eg_pass">Password (Manual / Otomatis)</label>
+            <div style="display:flex;gap:6px;">
+              <input id="eg_pass" type="text" placeholder="Password guru" />
+              <button type="button" class="btn btn-light btn-sm" title="Generate Password Otomatis" onclick="isiPasswordOtomatis('eg_pass', 'GR')">&#9881; Otomatis</button>
+            </div>
+          </div>
         </div>
         <div class="field">
           <label for="eg_role">Role</label>
@@ -2781,6 +2807,72 @@
       "kartu-siswa": ["Kartu Siswa", "Cetak kartu peserta ujian semester"],
       "berita-acara": ["Berita Acara", "Dokumentasi pelaksanaan ujian ruang"]
     };
+
+
+    function generatePasswordAcak(prefix = "USR") {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let rand = "";
+      for (let i = 0; i < 6; i++) {
+        rand += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return `${prefix}-${rand}`;
+    }
+
+    function generateTokenUjianAcak() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let token = "";
+      for (let i = 0; i < 6; i++) {
+        token += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return token;
+    }
+
+    function isiPasswordOtomatis(inputId, prefix = "USR") {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      el.value = generatePasswordAcak(prefix);
+      if (el.type === "password") el.type = "text";
+      showToast("Password otomatis berhasil dibuat.");
+    }
+
+    function isiTokenUjianOtomatis() {
+      const el = document.getElementById("u_token");
+      if (!el) return;
+      el.value = generateTokenUjianAcak();
+      showToast("Token ujian baru berhasil digenerate sistem.");
+    }
+
+    async function generatePasswordSemuaGuru() {
+      if (!state.guru.length) { showToast("Belum ada data guru."); return; }
+      if (!confirm(`Generate password baru otomatis untuk ${state.guru.length} data guru?`)) return;
+      for (const g of state.guru) {
+        const baru = generatePasswordAcak("GR");
+        g.password = baru;
+        if (supabaseClient && g.id) {
+          await supabaseClient.from("data_guru").update({ password: baru }).eq("id", g.id);
+        }
+      }
+      renderGuru();
+      showToast(`Password otomatis berhasil dibuat untuk ${state.guru.length} guru.`);
+    }
+
+    async function generatePasswordSemuaSiswa() {
+      const fKelas = document.getElementById("filterKelasSiswa")?.value || "";
+      const target = fKelas ? state.siswa.filter(s => (s.kelas || "") === fKelas) : state.siswa;
+      if (!target.length) { showToast("Tidak ada data siswa pada filter saat ini."); return; }
+      const label = fKelas ? `kelas "${fKelas}" (${target.length} siswa)` : `semua siswa (${target.length} siswa)`;
+      if (!confirm(`Generate password baru otomatis untuk ${label}?`)) return;
+      for (const s of target) {
+        const baru = generatePasswordAcak("SW");
+        s.password = baru;
+        if (supabaseClient && s.id) {
+          await supabaseClient.from("data_siswa").update({ password: baru }).eq("id", s.id);
+        }
+      }
+      simpanDataLokalTambahan();
+      renderSiswa();
+      showToast(`Password otomatis berhasil dibuat untuk ${target.length} siswa.`);
+    }
 
     function showToast(msg) {
       const el = document.getElementById("toast");
@@ -3967,7 +4059,7 @@
         document.getElementById("ms_s_status").value = s.status_login || "Offline";
       } else {
         document.getElementById("modalSiswaTitle").textContent = "Tambah Siswa";
-        document.getElementById("ms_s_pass").value = "siswa123";
+        document.getElementById("ms_s_pass").value = generatePasswordAcak("SW");
         document.getElementById("ms_s_status").value = "Offline";
       }
       document.getElementById("modalSiswaBackdrop").classList.add("open");
@@ -4147,7 +4239,7 @@
               nama_lengkap: String(r.nama_lengkap || r.nama || r.nama_lengkap_siswa || "").trim(),
               kelas: String(r.kelas || "").trim(),
               username_login: String(r.username_login || r.username || nisnStr || "").trim() || null,
-              password: String(r.password || "siswa123").trim(),
+              password: String(r.password || "").trim() || generatePasswordAcak("SW"),
               status_login: String(r.status_login || "Offline").trim() || "Offline",
               ruang_ujian: String(r.ruang_ujian || r.ruang || "Ruang 01").trim()
             };
@@ -4824,7 +4916,7 @@
         jabatan: document.getElementById("g_jabatan").value.trim() || "Guru Mata Pelajaran",
         mapel_ampuh: document.getElementById("g_mapel").value.trim() || null,
         username: document.getElementById("g_user").value.trim() || null,
-        password: document.getElementById("g_pass").value.trim() || "guru123",
+        password: document.getElementById("g_pass").value.trim() || generatePasswordAcak("GR"),
         role: document.getElementById("g_role").value,
         status: "aktif"
       };
@@ -4919,7 +5011,7 @@
             jabatan: String(r.jabatan || "Guru Mata Pelajaran").trim(),
             mapel_ampuh: String(r.mapel_ampuh || r.mapel || "").trim() || null,
             username: String(r.username || "").trim() || null,
-            password: String(r.password || "guru123").trim(),
+            password: String(r.password || "").trim() || generatePasswordAcak("GR"),
             role: String(r.role || "guru").trim().toLowerCase() || "guru",
             status: "aktif"
           }));
@@ -5155,6 +5247,7 @@ function bukaModalUjianBaru(editId = null) {
       if (titleEl) titleEl.textContent = "+ Buat Ujian Baru";
 
       setVal("u_status", "aktif");
+      setVal("u_token", generateTokenUjianAcak());
       setVal("u_durasi", 90);
       setVal("u_mode_penyusunan", "otomatis");
       setVal("u_jumlah_otomatis", 25);
@@ -5202,7 +5295,7 @@ function bukaModalUjianBaru(editId = null) {
           mapel_id: Number(document.getElementById("u_mapel")?.value) || null,
           bank_soal_judul: document.getElementById("u_bank_soal")?.value || null,
           status_ujian: document.getElementById("u_status")?.value || "aktif",
-          token_ujian: document.getElementById("u_token")?.value.trim().toUpperCase() || null,
+          token_ujian: document.getElementById("u_token")?.value.trim().toUpperCase() || generateTokenUjianAcak(),
           durasi_menit: Number(document.getElementById("u_durasi")?.value || 90),
           tanggal_mulai: document.getElementById("u_mulai")?.value || null,
           tanggal_selesai: document.getElementById("u_selesai")?.value || null,
